@@ -6,6 +6,7 @@
   English status messages and the same seven activity states. Use the Mascot settings to reduce motion or hide it.
 - Start with `goolux`. Existing `xnloom` commands, provider variables, profiles, keyring entries and paired devices
   continue to work. Read [the upgrade guide](docs/installation.md#upgrading-from-xnloom) before replacing packages.
+- Update the desktop D-Bus dependency to zbus 5.19.1 for the connection handling fix in RUSTSEC-2026-0724.
 - Keep the current session settings in view when reopening a form just after a save.
 
 - Choose Auto, Fast, Smart or Deep for one conversation with the Thinking button on supporting servers, including on phones.
