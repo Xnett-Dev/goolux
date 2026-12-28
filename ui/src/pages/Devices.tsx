@@ -107,14 +107,17 @@ function Paired({ fail, client, where }: { fail: (e: unknown) => void; client: C
     return () => clearInterval(timer)
   }, [waiting])
   const title = where === 'this computer' ? 'Devices' : `Devices that use the harness on ${where}`
-  if (!data) return error ? <><h3 id="settings-devices">{title}</h3><p className="error" role="alert">Devices cannot be shown: {error}</p></> : null
+  // Keep the index target and its keyboard focus while the device list loads.
+  const heading = <div className="row"><h3 className="grow" id="settings-devices">{title}</h3>
+    {data && !waiting && <button className="btn" aria-expanded={adding} onClick={() => setAdding(!adding)}>Add a device</button>}</div>
+  if (!data) return <>{heading}{error && <p className="error" role="alert">Devices cannot be shown: {error}</p>}</>
   const ways = data.addresses ?? (data.public_url ? [{ via: 'proxy' as Way, url: data.public_url }] : [])
   const left = waiting ? Math.max(0, Math.round(waiting.expires_at - now)) : 0
   const start = () => client.post('/devices/pairing', { name: name.trim(), ...(via && ways.length > 1 ? { via } : {}) }).then((p: Pairing) => { setWaiting(p); setAdding(false); setNow(Date.now() / 1000) }, fail)
   const remove = (d: Device) => { if (confirm(`Remove ${d.name}? It is signed out at once.`)) client.remove(`/devices/${d.id}`).then(reload, fail) }
   const rename = () => client.patch(`/devices/${renaming!.id}`, { name: renaming!.name }).then(() => { setRenaming(null); reload() }, fail)
   return <>
-    <div className="row"><h3 className="grow" id="settings-devices">{title}</h3>{!waiting && <button className="btn" aria-expanded={adding} onClick={() => setAdding(!adding)}>Add a device</button>}</div>
+    {heading}
     <p className="soft">{data.enabled
       ? <>Use {NAME} on your phone, {ways.map((w, i) => <span key={w.via}>{i ? ' or ' : ''}through {WAY[w.via]} at <span className="mono">{w.url}</span></span>)}. A device never gets a terminal, and each one can be removed here at once.</>
       : <>Your phone can use this harness through Tailscale, or through a TLS proxy on your own network or VPN. See “On your phone” in the guide.</>}</p>

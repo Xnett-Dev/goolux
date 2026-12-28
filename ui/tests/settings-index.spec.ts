@@ -46,6 +46,10 @@ test('searching the settings and jumping between sections keeps drafts until can
 })
 
 test('the settings index stays in reach above the controls in a narrow window', async ({ page }) => {
+  // The index must work even if the device list is still on its way.
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/harness/v1/devices', async route => { await pending; await route.continue() })
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/#token=test-token')
   await page.getByLabel('Open the menu').click()
@@ -53,7 +57,14 @@ test('the settings index stays in reach above the controls in a narrow window', 
   const index = page.getByRole('navigation', { name: 'Parts of the settings' })
   const search = index.getByRole('searchbox')
   await search.fill('Tailscale')
-  await index.getByRole('button', { name: 'Devices' }).click()
+  try {
+    await index.getByRole('button', { name: 'Devices' }).click()
+    await expect(page.locator('#settings-devices')).toBeFocused()
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('button', { name: 'Add a device' })).toBeVisible()
+  await expect(page.locator('#settings-devices')).toBeFocused()
   await expect(page.locator('#settings-devices')).toBeInViewport()
   await expect(index.locator('[aria-current=location]')).toHaveText('Devices')
   await expect(index).toBeInViewport()

@@ -391,8 +391,6 @@ class Harness:
         """Every model that can be used now, and the providers that did not answer with why. A list older than MODELS_FRESH
         is still used, and asked for again in the background, so that a request does not wait for a provider (a second,
         for a platform with many models). Only a request with no list it may use waits."""
-        era = self._era
-
         def ask(row):
             try:
                 found, problem = self.connect(row.name).models(), None
@@ -409,9 +407,10 @@ class Harness:
                 with self._lock:
                     self._asking.discard(row.name)
 
-        rows = [r for r in self.config.providers if r.enabled]
         now, wait, later = time.monotonic(), [], []
         with self._lock:
+            era = self._era
+            rows = [r for r in self.config.providers if r.enabled]
             for row in rows:
                 known = self._models.get(row.name)
                 age = now - known[0] if known else None
@@ -425,11 +424,14 @@ class Harness:
                 list(pool.map(ask, wait))
         for row in later:
             threading.Thread(target=again, args=(row,), daemon=True, name=f"models-{row.name}").start()
-        if era != self._era:        # the providers were changed meanwhile: their lists, as they are now
-            return self.models(fresh)
         measured, out, problems = self.store.measured(), [], {}
+        with self._lock:
+            # Saving settings clears the cache. Check the generation and take the answers together.
+            answers = self._models.copy() if era == self._era else None
+        if answers is None:
+            return self.models(fresh)
         for row in rows:
-            _, found, problem = self._models[row.name]
+            _, found, problem = answers[row.name]
             if problem:
                 problems[row.name] = problem
             for m in found:
