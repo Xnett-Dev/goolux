@@ -1,6 +1,6 @@
-# xnloom agent rules
+# goolux agent rules
 
-xnloom is a stand-alone product of Xnett: it must build, test and run without any other system of the maintainer's. Read
+goolux is a stand-alone product of Xnett: it must build, test and run without any other system of the maintainer's. Read
 `docs/development.md` (layout and commands), `docs/architecture.md` and `CONTRIBUTING.md` before changing it.
 
 - Tests: `.venv/bin/ruff check src tests && .venv/bin/python -m pytest -q`; the interface `cd ui && npm run build && npx playwright
@@ -13,7 +13,7 @@ xnloom is a stand-alone product of Xnett: it must build, test and run without an
   change a user notices. Never describe a feature before it works.
 - Nothing private, anywhere (code, tests, fixtures, screenshots, commit messages): no host names, addresses of private networks,
   user names, keys, tokens, real conversations or personal data. Use documentation addresses (`203.0.113.7`, `build-box`).
-- Built-in skills come from the xnloom skills repository (`packaging/sync-skills.sh`), built-in model profiles from xnloom model
+- Built-in skills come from the goolux skills repository (`packaging/sync-skills.sh`), built-in model profiles from goolux model
   profiles (`packaging/sync-profiles.sh`). Change them there, not here.
 - Commit as `Xnett <45281117+r0lfi@users.noreply.github.com>`, one purpose per commit, on a `feature/` or `fix/` branch. No
   `Co-Authored-By` trailers and no model names. Pushing, tags, releases and any change of a repository's visibility are the

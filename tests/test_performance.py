@@ -129,6 +129,20 @@ def test_an_old_model_list_is_used_at_once_and_asked_for_again_meanwhile(harness
     assert len(asked) == 2
 
 
+def test_changing_providers_while_reading_model_statistics_refreshes_the_list(harness, monkeypatch):
+    """Save settings between the provider lookup and the use of its cached answers."""
+    measured = harness.store.measured
+
+    def change_settings():
+        monkeypatch.setattr(harness.store, "measured", measured)
+        harness.config.providers.clear()
+        harness.save_config()
+        return measured()
+
+    monkeypatch.setattr(harness.store, "measured", change_settings)
+    assert harness.models() == ([], {})
+
+
 def test_a_provider_that_did_not_answer_is_asked_again_once_a_minute_not_at_every_request(harness, monkeypatch):
     from xnloom.config import ProviderConfig
     harness.config.providers.append(ProviderConfig("down", "openai-compatible", "http://127.0.0.1:9/v1"))

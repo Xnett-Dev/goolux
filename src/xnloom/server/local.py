@@ -44,7 +44,7 @@ def running() -> dict | None:
 
 
 def ended(pid: int, seconds: float = 10) -> bool:
-    """Whether the server with this pid has ended within the time. A command that comes right after `xnloom stop` would
+    """Whether the server with this pid has ended within the time. A command that comes right after `goolux stop` would
     otherwise find it still answering while it shuts down, and then be refused."""
     if os.name != "posix":
         return True
@@ -119,7 +119,7 @@ def _server(config, *, on_stopped=None):
 
 
 def _tailscale_funnel(settings: dict) -> str | None:
-    """Why the server must not start: Tailscale puts xnloom's address on the public internet (Funnel). Tailscale that does not
+    """Why the server must not start: Tailscale puts goolux's address on the public internet (Funnel). Tailscale that does not
     answer is no reason: its listener then gets nothing, and refuses a request that Tailscale marks as one from Funnel anyway."""
     from xnloom.server import tailscale
     host, https_port = tailscale.address(settings["tailscale_url"])
@@ -129,8 +129,8 @@ def _tailscale_funnel(settings: dict) -> str | None:
         return None
     on = [f"{h}:{p}" if h else f"port {p}" for h, p in tailscale.funnel_to(config, settings["tailscale_port"])]
     on += [f"{host}:{https_port}"] if tailscale.funnel(config, host, https_port) and f"{host}:{https_port}" not in on else []
-    return (f"Tailscale Funnel is on for {', '.join(on)}, which puts xnloom on the public internet. Turn it off "
-            f"(tailscale funnel --https=<port> off), or turn Tailscale off for xnloom (xnloom device tailscale off).") if on else None
+    return (f"Tailscale Funnel is on for {', '.join(on)}, which puts goolux on the public internet. Turn it off "
+            f"(tailscale funnel --https=<port> off), or turn Tailscale off for goolux (goolux device tailscale off).") if on else None
 
 
 def serve(host: str | None = None, port: int | None = None, *, public_url: str | None = None, trusted_proxies: list[str] | None = None,
@@ -143,7 +143,7 @@ def serve(host: str | None = None, port: int | None = None, *, public_url: str |
     from xnloom.server.devices import Network
     from xnloom.server.runtime import Harness
     if found := running():
-        raise RuntimeError(f"xnloom already runs at {found['url']}")
+        raise RuntimeError(f"goolux already runs at {found['url']}")
     loaded = config.load()
     settings = dict(loaded.network)
     settings.update({k: v for k, v in (("host", host), ("port", port), ("public_url", public_url), ("trusted_proxies", trusted_proxies)) if v is not None})
@@ -154,10 +154,10 @@ def serve(host: str | None = None, port: int | None = None, *, public_url: str |
     only_here = host in config.LOOPBACK
     if not only_here:
         if not network.proxy or not network.public_url.startswith("https://"):
-            raise RuntimeError(f"xnloom listens on {host} only for your other devices, and they sign in through a TLS proxy: give the https "
+            raise RuntimeError(f"goolux listens on {host} only for your other devices, and they sign in through a TLS proxy: give the https "
                                "address they open (--public-url, or network: public_url in the settings). See “On your phone” in the guide.")
         if not settings.get("trusted_proxies"):
-            raise RuntimeError(f"give the address of the proxy in front of xnloom (--trusted-proxy), so that only it may reach {host}")
+            raise RuntimeError(f"give the address of the proxy in front of goolux (--trusted-proxy), so that only it may reach {host}")
     for_tailscale = None
     if settings.get("tailscale"):
         if why := _tailscale_funnel(settings):
@@ -165,7 +165,7 @@ def serve(host: str | None = None, port: int | None = None, *, public_url: str |
         try:    # first: a free port that the server's own might take is not free for it any more
             for_tailscale = _listen("127.0.0.1", settings["tailscale_port"])
         except OSError as exc:
-            raise RuntimeError(f"xnloom cannot listen for Tailscale on 127.0.0.1:{settings['tailscale_port']} ({exc.strerror or exc}). "
+            raise RuntimeError(f"goolux cannot listen for Tailscale on 127.0.0.1:{settings['tailscale_port']} ({exc.strerror or exc}). "
                                "Stop what uses that port, or set tailscale_port in the settings to a free one and turn Tailscale "
                                "off and on again.") from exc
     try:
@@ -212,7 +212,7 @@ def serve(host: str | None = None, port: int | None = None, *, public_url: str |
         if network.tailscale:
             announce(f"Your other devices open {network.tailscale_url} through Tailscale, inside your tailnet only.")
         # The token opens everything this server can do, so it is shown to a person at a terminal and never written to a log.
-        announce(f"xnloom runs at {row['url']}" + (f"/#token={row['token']}" if sys.stdout.isatty() else ""))
+        announce(f"goolux runs at {row['url']}" + (f"/#token={row['token']}" if sys.stdout.isatty() else ""))
         try:
             server.run(sockets=listeners)
         finally:
@@ -242,7 +242,7 @@ def ensure() -> dict:
         if process.poll() is not None:
             break
         time.sleep(0.02)
-    raise RuntimeError(f"xnloom's server did not start; see {log}")
+    raise RuntimeError(f"goolux's server did not start; see {log}")
 
 
 if __name__ == "__main__":
@@ -250,4 +250,4 @@ if __name__ == "__main__":
     try:
         serve()
     except (config.ConfigError, RuntimeError, OSError) as exc:
-        raise SystemExit(f"xnloom: {exc}") from None
+        raise SystemExit(f"goolux: {exc}") from None

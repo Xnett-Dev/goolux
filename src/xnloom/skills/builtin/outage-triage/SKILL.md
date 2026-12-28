@@ -2,9 +2,9 @@
 name: outage-triage
 description: "Tell whether an outage is real and for whom: the local internet line, your own server or site, or a cloud service such as Microsoft 365. Use when monitoring, users or a status check say that something is down."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Operations
   permissions: "read, run, network"

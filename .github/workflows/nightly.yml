@@ -24,7 +24,7 @@ jobs:
       - if: steps.new.outputs.build == 'yes'
         run: packaging/scan.sh dist
       - if: steps.new.outputs.build == 'yes'
-        run: (cd dist && sha256sum *.rpm > SHA256SUMS)
+        run: (cd dist && sha256sum *.rpm goolux.cdx.json > SHA256SUMS)
       - if: steps.new.outputs.build == 'yes'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "xnloom-nightly-${{ github.run_number }}", path: dist/, retention-days: 7 }
+        with: { name: "goolux-nightly-${{ github.run_number }}", path: dist/, retention-days: 7 }

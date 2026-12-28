@@ -1,7 +1,7 @@
 import { ChevronDown, RefreshCw, SlidersHorizontal } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { type Activity, type Health, type Improvements, type Inference, type Metrics, type SessionRow, active, local, useData } from './api'
-import { NAME } from './brand'
+import { NAME, serverName } from './brand'
 import { Menu, Status } from './parts'
 import { type Page, ago, short, useKept, useShared } from './state'
 import { useLive } from './task'
@@ -229,7 +229,7 @@ export default function Monitor({ showContext }: { showContext: () => void }) {
         })}
       </Section>}
 
-      <div className="mon-foot"><span className="cut" title={found?.host}>{found?.version ? `Harness ${found.version}` : s.info ? `${s.info.server ?? 'Harness'} ${s.info.version}` : ''}</span>
+      <div className="mon-foot"><span className="cut" title={found?.host}>{found?.version ? `Harness ${found.version}` : s.info ? `${serverName(s.info.server) ?? 'Harness'} ${s.info.version}` : ''}</span>
         <button className="icon" aria-label="Measure again now" title="Measure again now" onClick={reload}><RefreshCw /></button></div>
     </div>
   )

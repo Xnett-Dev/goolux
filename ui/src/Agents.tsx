@@ -1,5 +1,5 @@
 // The agents of the harness at work (capability agents_live): a part of the context and a page of its own. Rows come from the
-// harness, xnloom's own assistants or another harness's agents; nothing here is made up when the harness does not say it.
+// harness, goolux's own assistants or another harness's agents; nothing here is made up when the harness does not say it.
 import { ChevronDown, ExternalLink, LayoutList, MessageSquare } from 'lucide-react'
 import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { type AgentDetail, type LiveAgent, type LiveAgents, type Session, WORKING, active, changed } from './api'

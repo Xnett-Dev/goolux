@@ -1,8 +1,8 @@
-"""xnloom on another computer of your own, over SSH, the way VS Code and Zed reach a remote machine: xnloom runs there
+"""goolux on another computer of your own, over SSH, the way VS Code and Zed reach a remote machine: goolux runs there
 (started when it is not), and an SSH tunnel brings its server to a socket on this computer. Folders, files, tools and the
 terminal are then that computer's, under that computer's rules and sandbox.
 
-An address is ssh://[user@]host[:port]. SSH decides the rest (keys, agent, ~/.ssh/config, known hosts). xnloom never asks
+An address is ssh://[user@]host[:port]. SSH decides the rest (keys, agent, ~/.ssh/config, known hosts). goolux never asks
 for a password and never accepts a host key SSH does not know already (BatchMode). The other server's token is read over
 SSH each time a tunnel opens and kept in memory only; nothing about it is stored on this computer.
 """
@@ -21,20 +21,21 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from xnloom.environment import setting
 from xnloom.server.runtime import Refused
 
 OPTIONS = ("-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3")
-# Starts xnloom there or finds the one that runs; without a terminal it answers {"url", "token"} as JSON (as for the desktop
+# Starts goolux there or finds the one that runs; without a terminal it answers {"url", "token"} as JSON (as for the desktop
 # app). A login shell, so that a program installed for the user (~/.local/bin) is found as in a terminal there.
-START = "sh -lc 'exec xnloom serve --background'"
+START = "sh -lc 'if command -v goolux >/dev/null; then exec goolux serve --background; else exec xnloom serve --background; fi'"
 USER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
 HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]*|[0-9A-Fa-f:.]+")
-NEAR = "http://xnloom"      # a request through a tunnel goes to its socket; this name is only what it says in Host
+NEAR = "http://goolux"      # a request through a tunnel goes to its socket; this name is only what it says in Host
 
 
 def command() -> str:
     """The ssh program; tests put a stand-in here."""
-    return os.environ.get("XNLOOM_SSH") or "ssh"
+    return setting("SSH") or "ssh"
 
 
 def parse(address: str) -> tuple[str, list[str]]:
@@ -71,7 +72,7 @@ class Tunnel:
         there = urlsplit(found["url"]).port
         # The tunnel ends in a socket in a folder that only this user may enter. A free TCP port could be taken by another
         # user of this computer between finding it and ssh listening on it, and would then be sent the token.
-        self.folder = tempfile.mkdtemp(prefix="xnloom-ssh-")
+        self.folder = tempfile.mkdtemp(prefix="goolux-ssh-")
         self.socket = os.path.join(self.folder, "harness.sock")
         self.process = subprocess.Popen([*self.ssh, "-N", "-o", "ExitOnForwardFailure=yes", "-L", f"{self.socket}:127.0.0.1:{there}",
                                          "--", self.destination], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -93,10 +94,10 @@ class Tunnel:
                     pass
                 time.sleep(0.2)
         self.close()
-        raise Refused("unreachable", f"xnloom on {self.destination} did not answer through the SSH tunnel", 502)
+        raise Refused("unreachable", f"goolux on {self.destination} did not answer through the SSH tunnel", 502)
 
     def _start_there(self) -> dict:
-        """Start xnloom on the other computer, or find the one that runs: its address there and its token."""
+        """Start goolux on the other computer, or find the one that runs: its address there and its token."""
         try:
             done = subprocess.run([*self.ssh, "--", self.destination, START], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
         except FileNotFoundError:
@@ -104,10 +105,10 @@ class Tunnel:
         except subprocess.TimeoutExpired:
             raise Refused("unreachable", f"{self.destination} did not answer over SSH within 90 s", 502) from None
         if done.returncode == 255:
-            raise Refused("unreachable", f"SSH to {self.destination} failed: {_said(done.stderr)}. xnloom uses your SSH keys and "
+            raise Refused("unreachable", f"SSH to {self.destination} failed: {_said(done.stderr)}. goolux uses your SSH keys and "
                                          "known hosts; try `ssh " + self.destination + "` in a terminal once", 502)
         if done.returncode == 127:
-            raise Refused("no_harness", f"xnloom is not installed on {self.destination}: install it there first", 502)
+            raise Refused("no_harness", f"goolux is not installed on {self.destination}: install it there first", 502)
         # A login shell there may print greetings first: the answer is the last line that is a JSON object.
         for line in reversed(done.stdout.splitlines()):
             if line.startswith("{"):
@@ -118,7 +119,7 @@ class Tunnel:
                 if isinstance(row, dict) and isinstance(row.get("url"), str) and isinstance(row.get("token"), str) and urlsplit(row["url"]).port:
                     return row
                 break
-        raise Refused("no_harness", f"xnloom on {self.destination} did not start: {_said(done.stderr or done.stdout)}", 502)
+        raise Refused("no_harness", f"goolux on {self.destination} did not start: {_said(done.stderr or done.stdout)}", 502)
 
     def alive(self) -> bool:
         return self.process is not None and self.process.poll() is None

@@ -108,11 +108,11 @@ def too_wide(folder: Path) -> str | None:
     if SENSITIVE.search(f"{folder}/"):
         return "this folder holds keys or credentials"
     from xnloom import config      # here: the settings import much that imports this
-    # The usual places are below ~/.config and ~/.local, which are checked next; XNLOOM_HOME can put them anywhere.
+    # The usual places are below ~/.config and ~/.local, which are checked next; GOOLUX_HOME can put them anywhere.
     worktrees = config.data_dir() / "worktrees"       # a session's own copy of a project (runtime.worktree) is a project
     if any(_within(folder, place) for place in (config.config_dir(), config.data_dir())) and not (
             folder != worktrees and _within(folder, worktrees)):
-        return "this folder holds xnloom's own settings or data: what can change them can change what xnloom may do"
+        return "this folder holds goolux's own settings or data: what can change them can change what goolux may do"
     # What runs by itself, or in place of a program, when this person logs in or types a command.
     started = [home / name for home in (Path.home(), Path.home().resolve()) for name in (".config", ".local", "bin")]
     if any(_within(folder, place) for place in started):

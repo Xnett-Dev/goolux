@@ -1,5 +1,7 @@
 # Cross-language editing benchmark
 
+These historical measurements retain the product name used in the tests.
+
 Development commit `624050a2f122` compared with build 31 (`57c25b93ffcb`). These results predate the 0.1.0a6 release candidate.
 
 **22 December 2026** · Python and TypeScript · Three runs per task and version

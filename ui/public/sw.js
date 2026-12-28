@@ -1,13 +1,27 @@
-// The service worker of the installed web app. It keeps only the pages' own files (the app shell), so xnloom opens at once
+// The service worker of the installed web app. It keeps only the pages' own files (the app shell), so the app opens at once
 // and says that the harness does not answer when the phone is away from it. It never keeps what the harness answers, never a
 // request that carries a token, and never anything from another site.
 const scope = new URL(self.registration.scope)
-const prefix = 'xnloom-shell:' + encodeURIComponent(scope.pathname) + ':'
+const scopeKey = encodeURIComponent(scope.pathname) + ':'
+const prefix = 'goolux-shell:' + scopeKey
+const previous = 'xnloom-shell:' + scopeKey
 const SHELL = prefix + 'v2'
+const legacy = 'xnloom-shell-v1'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith(prefix) && name !== SHELL) await caches.delete(name)
+  // A host can serve multiple installs. Retire only this installation's public files.
+  for (const name of await caches.keys()) {
+    if (name.startsWith(previous) || (name.startsWith(prefix) && name !== SHELL)) await caches.delete(name)
+  }
+  if (await caches.has(legacy)) {
+    const old = await caches.open(legacy)
+    for (const request of await old.keys()) {
+      const url = new URL(request.url)
+      if (shell(request) && /^(?:[^/]*|(?:assets|icons)\/[^/]+)$/.test(url.pathname.slice(scope.pathname.length))) await old.delete(request)
+    }
+    if (!(await old.keys()).length) await caches.delete(legacy)
+  }
   await self.clients.claim()
 })()))
 

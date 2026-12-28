@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Goolux error" class="gx" data-motion="on" data-visual="error" data-micro="true">
+<style>
+.gx {--a:1}
+.gx[data-intensity=subtle] {--a:.5}
+.gx[data-intensity=lively] {--a:1.6}
+.gx .gx-blink,.gx .gx-tilt {transform-box:fill-box;transform-origin:center}
+.gx .gx-cursor {opacity:0}
+.gx[data-motion=on] .gx-lift {animation:gx-float 4.8s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on] .gx-blink {animation:gx-wink 9.6s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=thinking] .gx-look {animation:gx-glance 2.4s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=working] .gx-tilt {animation:gx-rock 1.2s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=learning] .gx-look {animation:gx-glance 3.2s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=completed] .gx-lift {animation:gx-hop .6s ease-out 1}
+.gx[data-motion=on][data-visual=waiting] .gx-edge {animation:gx-pulse 1.6s ease-in-out infinite}
+.gx[data-motion=on][data-visual=error] .gx-lift {animation:gx-shake .36s ease-out 1}
+.gx[data-motion=on] .gx-cursor {animation:gx-cursor 1.2s steps(1,end) infinite}
+.gx[data-micro=true] .gx-lift {--amp:-.7px}
+.gx[data-micro=true] .gx-lift,.gx[data-micro=true] .gx-blink {transform-box:fill-box;transform-origin:center}
+html[data-loomi-paused] .gx *, .gx.lm-off *, .gx[data-paused=true] * {animation-play-state:paused!important}
+@keyframes gx-float {0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--a) * var(--amp,-9px)))}}
+@keyframes gx-wink {0%,42%,46%,93%,97%,100%{transform:scaleY(1)}44%,95%{transform:scaleY(.08)}}
+@keyframes gx-glance {0%,100%{transform:translateX(0)}25%{transform:translateX(-2.8px)}75%{transform:translateX(3px)}}
+@keyframes gx-rock {0%,100%{transform:rotate(0)}25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}
+@keyframes gx-hop {0%,100%{transform:translateY(0)}45%{transform:translateY(calc(var(--a) * var(--hop,-16px)))}}
+@keyframes gx-pulse {0%,100%{opacity:1}50%{opacity:.48}}
+@keyframes gx-shake {0%,100%{transform:translateX(0)}25%,75%{transform:translateX(var(--shake,-4px))}50%{transform:translateX(var(--shake2,4px))}}
+@keyframes gx-cursor {0%{opacity:1}50%{opacity:0}}
+.gx[data-micro=true]{--hop:-1.2px;--shake:-.5px;--shake2:.5px}
+@media(prefers-reduced-motion:reduce){.gx *{animation:none!important}.gx .gx-cursor{display:none}}
+</style>
+
+<g class="gx-lift" transform="translate(0 0)"><path d="M3 6Q5 1 10 2L16 3L19 0Q27 4 26 14L24 20Q28 30 18 32Q8 32 10 26Q2 27 4 23Q6 20 13 20L14 18Q3 21 2 16Q1 12 9 11L8 5Z" fill="#19a9ff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><path d="M6 18C12 20 16 13 19 14L15 21H6Z" fill="#06101d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><path d="M10 24H22Q18 27 9 26Z" fill="#06101d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><g class="gx-blink" ><path fill="#06101d" d="M8 6Q14 1 16 5Q23 1 24 8V14H8Z"/><path fill="#f2f1ee" d="M10 6H16V12H10ZM18 6H22V12H18Z"/><path fill="#06101d" d="M12 10h2v2h-2ZM18 10h2v2h-2Z"/></g><path d="M9 3L16 6L22 2" fill="none" stroke="#ec5151" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><circle cx="26" cy="23" r="3" fill="#ec5151" stroke="#06101d"/></g>
+</svg>

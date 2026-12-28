@@ -5,7 +5,8 @@ import Palette from './Palette'
 import Workbench from './Workbench'
 import { type Agent, type Info, type Model, type SessionRow, type Settings, type Skill, type ToolRow, type Workspace, WORKING, changed, isDevice, local, unpaired, use, useData } from './api'
 import { LIMITS, LOOK, getLook, setLook, useLook } from './appearance'
-import { Logo, Mountain, Wordmark } from './art'
+import { HeaderBrand, Mountain } from './art'
+import { Banner } from './loomi'
 import { BRAND } from './brand'
 import Compare from './pages/Compare'
 import { AgentsPage } from './Agents'
@@ -34,9 +35,16 @@ export default function App() {
   return unpaired() ? <Pair /> : <Harness />
 }
 
+export function Startup({ error }: { error?: string }) {
+  return <div className="home start">
+    <h1><Banner welcome visual={error ? 'error' : 'idle'} /></h1>
+    <p role="status">{error ? <span className="error">{error}. {window.__TAURI__ ? `Start the app again, or run “${BRAND.command} doctor” in a terminal.` : isDevice() ? `Is this device on your network or VPN? Open ${BRAND.name} again once it is.` : `Open the address that “${BRAND.command} serve” shows.`}</span> : 'Starting…'}</p>
+  </div>
+}
+
 function Harness() {
   const { data: settings, error } = useData<Settings>('/settings', local)
-  if (!settings) return <div className="home start"><div className="hero-logo"><Logo /></div><h1><Wordmark /></h1><p>{error ? <span className="error">{error}. {window.__TAURI__ ? `Start the app again, or run “${BRAND.command} doctor” in a terminal.` : isDevice() ? `Is this device on your network or VPN? Open ${BRAND.name} again once it is.` : `Open the address that “${BRAND.command} serve” shows.`}</span> : 'Starting…'}</p></div>
+  if (!settings) return <Startup error={error} />
   const profile = settings.profiles.find(p => p.name === settings.profile) ?? settings.profiles[0]
   use(profile)
   // A new key starts everything afresh: nothing from one harness stays on screen under another's name.
@@ -149,7 +157,7 @@ function Window({ settings }: { settings: Settings }) {
           <Grip which="side" />
           <main className="main" onClick={() => setSide(false)}>
             <div>
-              <div className="row only-small topbar"><button className="icon" aria-label="Open the menu" onClick={e => { e.stopPropagation(); setSide(true) }}><MenuIcon /></button><Wordmark /></div>
+              <div className="row only-small topbar"><button className="icon" aria-label="Open the menu" onClick={e => { e.stopPropagation(); setSide(true) }}><MenuIcon /></button>{!window.__TAURI__ && <HeaderBrand />}</div>
             </div>
             {page === 'home' ? <DeskView desk={desk} change={change} /> : <div className="scroll"><Body key={page} /></div>}
           </main>
@@ -204,7 +212,7 @@ function TitleBar() {
   const win = window.__TAURI__.window.getCurrentWindow()
   return (
     <div className="titlebar" data-tauri-drag-region onDoubleClick={() => win.toggleMaximize()}>
-      <Logo /><span data-tauri-drag-region className="grow"><Wordmark part="desktop" /></span>
+      <span data-tauri-drag-region className="grow"><HeaderBrand desktop /></span>
       <button aria-label="Minimise" onClick={() => win.minimize()}><Minus /></button>
       <button aria-label="Maximise" onClick={() => win.toggleMaximize()}><Square /></button>
       <button aria-label="Close" className="close" onClick={() => win.close()}><X /></button>
@@ -217,7 +225,7 @@ function Side({ open, rail, fold, showContext }: { open: boolean; rail: boolean;
   const waiting = useWaiting()
   return (
     <nav className={open ? 'side open' : 'side'} aria-label="Main">
-      <div className="brand" title={BRAND.byline}><Logo /><Wordmark /></div>
+      {!window.__TAURI__ && <div className="brand" title={BRAND.byline}><HeaderBrand collapsed={rail && !open} /></div>}
       <button className="nav new" title="New session (Ctrl+N)" onClick={() => s.open(null)}><MessageSquarePlus /><span className="grow">New session</span><kbd>Ctrl+N</kbd></button>
       {NAV.map(([page, title, Icon]) => (
         <button key={page} className={s.page === page ? 'nav on' : 'nav'} aria-current={s.page === page ? 'page' : undefined} title={title} onClick={() => s.go(page)}><Icon /><span>{title}</span></button>

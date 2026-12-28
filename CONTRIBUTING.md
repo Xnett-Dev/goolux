@@ -1,11 +1,11 @@
-# Contributing
+# Contributing to goolux
 
-Version 0.1.0a6 is an alpha release. Contributions remain closed pending a maintainer announcement.
+goolux is in alpha. Contributions remain closed pending a maintainer announcement.
 
 Once contributions open, follow these steps.
 
 - Read [Development](docs/development.md) for the layout, and [Architecture](docs/architecture.md) for how the parts fit.
-- Every change comes with tests, and `packaging/test.sh` passes. A change to the harness also runs `evals/run.py` before and after
+- Check the [artwork](brand/README.md#rebuild) after any visual change. Every change comes with tests, and `packaging/test.sh` passes. A change to the harness also runs `evals/run.py` before and after
   against a local model, and says what `evals/compare.py` found.
 - Clients use only the [Harness Protocol](docs/protocol.md). A change to it keeps older clients working within version 1.
 - Write for the person who uses it: say what happens, plainly, in the interface and in errors.

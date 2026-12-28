@@ -2,9 +2,9 @@
 name: server-hardening
 description: "Harden a Linux server: SSH with keys only, fail2ban, automatic security updates, least privilege with sudo, open ports, and secrets handling, with checks such as sshd -t. Without locking yourself out."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Security
   permissions: "read, edit, run"

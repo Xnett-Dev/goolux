@@ -1,7 +1,7 @@
 """What the harness does now, in one answer for the monitor in the app's sidebar: the machine it runs on, the memory the model
 servers hold, its work, today's model calls and tool runs, the latest speeds, what it learns and the health of its parts.
 
-Every value is measured or counted from what xnloom keeps anyway (metrics.read, the store, the providers' own reports); a value
+Every value is measured or counted from what goolux keeps anyway (metrics.read, the store, the providers' own reports); a value
 that cannot be known is None and the app leaves it out. The answer is built at most every few seconds however many windows
 ask, and the providers are asked which models they hold only in the background, so a slow model server never holds it up.
 """
@@ -47,7 +47,7 @@ class Activity:
         at, held = self._loaded
         if time.monotonic() - at > LOADED_FRESH and not self._asking:
             self._asking = True
-            threading.Thread(target=self._ask_loaded, daemon=True, name="xnloom-loaded").start()
+            threading.Thread(target=self._ask_loaded, daemon=True, name="goolux-loaded").start()
         return held
 
     def _ask_loaded(self) -> None:
@@ -90,7 +90,7 @@ class Activity:
             "today": {k: today[k] for k in ("calls", "failed", "input_tokens", "output_tokens", "remote_calls", "cost")},
             "speeds": [list(s) for s in speeds[-40:]],
             "average_tps": round(statistics.median(v for _, v in speeds), 1) if speeds else None,
-            # xnloom keeps what the assistant is told to remember and the skills you add; it has no learning worker of its own.
+            # goolux keeps what the assistant is told to remember and the skills you add; it has no learning worker of its own.
             "learning": {"engine": False, "enabled": None, "worker": None, "facts": facts,
                          "personal_skills": sum(s.get("source") != "built-in" for s in skills)},
             "health": self._health(models, problems, servers, skills, facts, tools),
@@ -122,7 +122,7 @@ class Activity:
 
     def _health(self, models, problems, servers, skills, facts, tools) -> list[dict]:
         h = self.h
-        out = [{"key": "harness", "state": "ok", "detail": f"xnloom {__version__} answers on {socket.gethostname()}"}]
+        out = [{"key": "harness", "state": "ok", "detail": f"goolux {__version__} answers on {socket.gethostname()}"}]
         try:
             out.append({"key": "memory", "state": "ok", "detail": f"{facts} fact{'s' * (facts != 1)} kept, {h.store.size() // 1024} kB in all"})
         except OSError as exc:
@@ -156,5 +156,5 @@ class Activity:
             state = "ok" if not down else "failed" if len(down) == len(servers) else "degraded"
             out.append({"key": "mcp", "state": state, "detail": "; ".join(f"{s['name']}: {s['error'] or s['status']}" for s in down)
                         or f"{len(servers)} server{'s' * (len(servers) != 1)} connected"})
-        out.append({"key": "learning", "state": "off", "detail": "xnloom has no learning worker; it keeps what it is told to remember"})
+        out.append({"key": "learning", "state": "off", "detail": "goolux has no learning worker; it keeps what it is told to remember"})
         return out

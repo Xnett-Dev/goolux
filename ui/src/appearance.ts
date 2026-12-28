@@ -1,7 +1,7 @@
 // How the window looks: density, text sizes, theme, zoom and the widths of the side panels. Kept on this computer only.
 // Every size in styles.css is computed from the custom properties set here, so nothing else needs to know about them.
 import { useSyncExternalStore } from 'react'
-import { NAME } from './brand'
+import { BRAND, NAME } from './brand'
 
 export type Density = 'compact' | 'comfortable' | 'spacious'
 export type Theme = 'black' | 'dark' | 'light' | 'system'
@@ -37,7 +37,7 @@ let look = kept()
 const told = new Set<() => void>()
 const light = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: light)') : null
 
-/** The theme in use: System follows the computer, dark there being xnloom black. */
+/** The theme in use: System follows the computer, dark there being black. */
 export const shownTheme = (l: Look = look): Exclude<Theme, 'system'> => l.theme === 'system' ? light?.matches ? 'light' : 'black' : l.theme
 
 export function apply(l: Look = look): void {
@@ -46,11 +46,14 @@ export function apply(l: Look = look): void {
   const set = (name: string, value: string) => root.style.setProperty(name, value)
   set('--ui', `${l.ui}px`); set('--chat', `${l.chat}px`); set('--code', `${l.code}px`); set('--zoom', String(l.zoom))
   set('--space', String(space)); set('--tall', String(tall)); set('--w-side', `${l.side}px`); set('--w-context', `${l.context}px`)
+  set('--brand-background', BRAND.colors.background)
+  set('--brand-ink', shownTheme(l) === 'light' ? BRAND.colors.ink_on_light : BRAND.colors.ink_on_dark)
+  set('--brand-accent', BRAND.colors.accent)
   root.dataset.theme = shownTheme(l)
   root.dataset.density = l.density
   root.style.colorScheme = shownTheme(l) === 'light' ? 'light' : 'dark'
   // A phone colours its status bar (Android) and the app's frame like the page.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#0a0a0a')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || BRAND.colors.background)
 }
 
 const tell = () => told.forEach(f => f())

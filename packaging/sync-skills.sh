@@ -1,8 +1,10 @@
 #!/bin/sh
-# Copy the skills of the xnloom-skills repository into the package as the built-in ones. They are changed there, not here.
-#   packaging/sync-skills.sh [path to xnloom-skills]
+# Copy the skills of the goolux-skills repository into the package as the built-in ones. They are changed there, not here.
+#   packaging/sync-skills.sh [path to goolux-skills]
 set -eu
-from=$(cd "${1:-$(dirname "$0")/../../xnloom-skills}" && pwd)
+default=$(dirname "$0")/../../goolux-skills
+if [ ! -d "$default" ]; then default=$(dirname "$0")/../../xnloom-skills; fi
+from=$(cd "${1:-$default}" && pwd)
 to=$(cd "$(dirname "$0")/.." && pwd)/src/xnloom/skills/builtin
 python3 "$from/check.py"
 rm -rf "$to"

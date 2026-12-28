@@ -1,4 +1,4 @@
-"""The `xnloom` command's entry point. It answers --version, which scripts and the desktop app ask often, without loading the
+"""The `goolux` command's entry point. It answers --version, which scripts and the desktop app ask often, without loading the
 rest of the command line; everything else goes to xnloom.cli.main."""
 import sys
 

@@ -58,7 +58,7 @@ def fake(tmp_path, monkeypatch):
 
 
 def _two(app, network):
-    """The server as `xnloom serve` runs it with Tailscale on: its own listener, and the one for Tailscale."""
+    """The server as `goolux serve` runs it with Tailscale on: its own listener, and the one for Tailscale."""
     main, other = local._listen("127.0.0.1", 0), local._listen("127.0.0.1", 0)
     network.tailscale_listener = other.getsockname()[:2]
     server = local._server(uvicorn.Config(app, log_level="error", timeout_graceful_shutdown=1, proxy_headers=False))
@@ -234,7 +234,7 @@ def test_setting_up_tailscale_checks_what_is_needed(fake, monkeypatch):
     assert not [c for c in fake.calls() if "funnel" in c]
 
 
-def test_tailscale_serves_xnloom_and_off_removes_only_its_own_entry(fake):
+def test_tailscale_serves_goolux_and_off_removes_only_its_own_entry(fake):
     made = tailscale.turn_on({"public_url": PUBLIC, "tailscale_port": 8791}, 443)
     port = made["tailscale_port"]
     assert made == {"public_url": PUBLIC, "tailscale": True, "tailscale_url": TS, "tailscale_port": port}
@@ -267,7 +267,7 @@ def test_a_taken_port_and_funnel_are_refused(fake):
     with pytest.raises(tailscale.TailscaleError, match="public internet") as caught:
         tailscale.turn_on({"tailscale_port": 8791})
     assert caught.value.code == "funnel"
-    fake.change(serve={}, funnel_comes_on=True)          # switched on at the same moment: xnloom takes its entry back
+    fake.change(serve={}, funnel_comes_on=True)          # switched on at the same moment: goolux takes its entry back
     with pytest.raises(tailscale.TailscaleError, match="Funnel"):
         tailscale.turn_on({"tailscale_port": 8791})
     assert not fake.read()["serve"].get("Web")
@@ -330,7 +330,7 @@ def test_without_a_running_server_to_listen_it_says_to_restart(fake, harness):
     from starlette.testclient import TestClient
     here = TestClient(app, client=("127.0.0.1", 50000), headers={"Authorization": "Bearer local-token"})
     state = here.post(BASE + "/devices/tailscale", json={"on": True}).json()
-    assert state["on"] and not state["listening"] and "xnloom stop" in state["note"]
+    assert state["on"] and not state["listening"] and "goolux stop" in state["note"]
     assert here.get(BASE + "/devices").json()["enabled"] is False          # not until it listens
 
 
@@ -372,7 +372,7 @@ def test_tailscale_from_the_command_line(cli, fake, model):
     assert "Tailscale: off." in cli("device", "tailscale", "off")
     assert "this computer only" in cli("doctor")
     assert not fake.read()["serve"].get("Web")
-    assert "use: xnloom device tailscale" in cli("device", "tailscale", "maybe", expect=1)
+    assert "use: goolux device tailscale" in cli("device", "tailscale", "maybe", expect=1)
 
 
 def test_an_entry_from_an_earlier_port_is_removed_and_its_funnel_counts(fake, home, monkeypatch):
@@ -398,7 +398,7 @@ def test_an_entry_from_an_earlier_port_is_removed_and_its_funnel_counts(fake, ho
     config.save(found)
     with pytest.raises(RuntimeError, match="10000"):
         local.serve(announce=lambda *_: None)
-    # Off removes every entry of xnloom's, also that one, and only those.
+    # Off removes every entry of goolux's, also that one, and only those.
     served["Web"][f"{NAME}:443"] = {"Handlers": {"/": {"Text": "something else"}}}
     served["AllowFunnel"] = {}
     fake.change(serve=served)
@@ -426,7 +426,7 @@ def test_the_server_never_shares_its_port_with_the_listener_for_tailscale(home, 
 
 
 def _running(harness, network):
-    """A server with an opener, as `xnloom serve` runs it: (this computer's client, stop)."""
+    """A server with an opener, as `goolux serve` runs it: (this computer's client, stop)."""
     app = create_app(harness, "local-token", terminals=True, network=network)
     main = local._listen("127.0.0.1", 0)
     server = local._server(uvicorn.Config(app, log_level="error", timeout_graceful_shutdown=1, proxy_headers=False))
@@ -490,7 +490,7 @@ def test_without_a_running_listener_a_taken_port_is_not_published(fake, harness)
                       headers={"Authorization": "Bearer local-token"})
     try:
         state = here.post(BASE + "/devices/tailscale", json={"on": True}).json()
-        assert state["port"] != taken.getsockname()[1] and "xnloom stop" in state["note"]
+        assert state["port"] != taken.getsockname()[1] and "goolux stop" in state["note"]
         web = fake.read()["serve"]["Web"][f"{NAME}:443"]["Handlers"]["/"]["Proxy"]
         assert web == f"http://127.0.0.1:{state['port']}"
     finally:
@@ -525,7 +525,7 @@ def test_an_open_stream_through_tailscale_ends_when_tailscale_is_turned_off(thro
 
 
 def test_every_way_tailscale_reaches_the_listener_counts(fake):
-    """TCP forwards and every spelling of this computer's address are xnloom's listener; Funnel on any such port counts."""
+    """TCP forwards and every spelling of this computer's address are goolux's listener; Funnel on any such port counts."""
     config_ = {"TCP": {"443": {"HTTPS": True}, "10000": {"TCPForward": "localhost:8791"}},
                "Web": {f"{NAME}:443": {"Handlers": {"/x": {"Proxy": "http://[::1]:8791/sub/"}}},
                        f"{NAME}:8443": {"Handlers": {"/": {"Proxy": "127.0.0.1:8791"}}},

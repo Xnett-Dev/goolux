@@ -50,7 +50,7 @@ def git_folders(workspace: Path) -> list[Path]:
 
 
 def wrap(command: list[str], workspace: Path, network: bool = False, *, git: bool = False) -> list[str]:
-    """`command` as it is started. git: this is one of xnloom's own Git tools, which may write to the Git folder."""
+    """`command` as it is started. git: this is one of goolux's own Git tools, which may write to the Git folder."""
     if not available():
         return command
     home = Path.home()

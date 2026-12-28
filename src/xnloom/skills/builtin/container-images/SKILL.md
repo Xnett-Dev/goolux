@@ -2,9 +2,9 @@
 name: container-images
 description: "Write a Dockerfile or Containerfile and a compose file that follow best practice: pinned small base, layer order, non-root user, health checks, volumes, rootless Podman, and checks with hadolint and compose config."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Containers
   permissions: "read, edit, run"

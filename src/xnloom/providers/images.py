@@ -181,7 +181,7 @@ class ImageClient:
             raise ImageError(f"{self.label} does not answer: {error}", "failed") from error
         if isinstance(error, ImageError):
             raise error
-        raise ImageError(f"{self.label} gave an answer xnloom does not understand", "failed") from error
+        raise ImageError(f"{self.label} gave an answer goolux does not understand", "failed") from error
 
     def _pictures(self, http: httpx.Client, body) -> list[bytes]:
         rows = body.get("data") if isinstance(body, dict) else None
@@ -207,7 +207,7 @@ class ImageClient:
             return _decoded(url.split(",", 1)[-1], self.label)
         address = urlsplit(url)
         if address.scheme not in ("https", "http") or not address.hostname:
-            raise ImageError(f"{self.label} gave a link xnloom does not fetch", "failed")
+            raise ImageError(f"{self.label} gave a link goolux does not fetch", "failed")
         if (address.scheme, address.netloc) == tuple(urlsplit(self.url)[:2]):
             # The server's own address, with its key: the place the person chose.
             with http.stream("GET", url, follow_redirects=False) as response:
@@ -249,5 +249,5 @@ def _read(response: httpx.Response, most: int, label: str) -> bytes:
     for chunk in response.iter_bytes():
         data += chunk
         if len(data) > most:
-            raise ImageError(f"{label} sent more than xnloom reads ({most // 1_000_000} MB)", "failed")
+            raise ImageError(f"{label} sent more than goolux reads ({most // 1_000_000} MB)", "failed")
     return bytes(data)

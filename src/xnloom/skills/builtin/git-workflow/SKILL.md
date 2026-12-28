@@ -2,9 +2,9 @@
 name: git-workflow
 description: "Use Git safely: clean commits, conflicts, finding which change broke something, and getting lost work back."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: Xnett
   category: Git
   permissions: "read, edit, run"

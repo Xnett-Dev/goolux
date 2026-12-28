@@ -1,7 +1,7 @@
-// The first page on another device of yours (a phone): it is paired with a code made on the computer xnloom runs on.
+// The first page on another device of yours (a phone): it is paired with a code made on the computer goolux runs on.
 import { useState } from 'react'
 import { pair, pairing } from './api'
-import { Logo, Wordmark } from './art'
+import { Banner } from './loomi'
 import { NAME } from './brand'
 import { Field } from './parts'
 
@@ -28,8 +28,7 @@ export default function Pair() {
   }
   return (
     <div className="pair">
-      <div className="hero-logo"><Logo /></div>
-      <h1><Wordmark /></h1>
+      <h1><Banner welcome visual={problem ? 'error' : 'idle'} /></h1>
       {asked.signedOut && <p className="notice" role="status">This device was signed out. Pair it again to go on.</p>}
       <p>Pair this device with {NAME} on your computer. There, open Settings, then <b>Devices</b>, and choose <b>Add a device</b>: scan its QR code, or type its code here.</p>
       {inSafariOnIos() && <p className="soft">To keep {NAME} on your home screen, add it first (Share, then Add to Home Screen) and pair it there: the app on the home screen does not see what Safari keeps.</p>}

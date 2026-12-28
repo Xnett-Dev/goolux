@@ -47,6 +47,7 @@ pub struct Live {
     pub model: String,
     pub now: String,
     pub done: bool,
+    pub disconnected: bool,
     /// The measured model calls, the call that runs now, the latest count of tokens and what the harness told about the turn
     /// (skills, memory, context, where, routing).
     pub calls: Vec<Value>,
@@ -61,7 +62,7 @@ pub struct Live {
     pub since: f64,
     pub running_tools: Vec<(String, String, f64)>,
     pub agent: String,
-    /// Loomi's state for this task, from the same events (loomi.rs).
+    /// The mascot's state for this task, from the same events (loomi.rs).
     pub loom: crate::loomi::Loom,
 }
 
@@ -102,7 +103,19 @@ impl Live {
         seconds() - self.skew.unwrap_or(0.0)
     }
 
+    /// The bar and the active pane agree, including questions that arrived during another step.
+    pub fn visual(&self) -> String {
+        if self.disconnected {
+            "error".into()
+        } else if !self.approvals.is_empty() {
+            "waiting".into()
+        } else {
+            self.loom.view(self.clock()).visual
+        }
+    }
+
     pub fn apply(&mut self, event: &Value) {
+        self.disconnected = false;
         self.loom.step(event);
         let data = &event["data"];
         let id = || format!("{}{}", text(data, "helper"), plain(&data["id"]));
@@ -301,7 +314,7 @@ pub fn pictures(made: &[Value]) -> Vec<String> {
         }
     }
     if !out.is_empty() {
-        out.push("Open it with xdg-open <path> in the folder, or in xnloom desktop".into());
+        out.push(format!("Open it with xdg-open <path> in the folder, or in {}", crate::brand::part("desktop")));
     }
     out
 }

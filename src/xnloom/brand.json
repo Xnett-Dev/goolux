@@ -1,34 +1,51 @@
 {
-  "name": "xnloom",
+  "name": "goolux",
   "company": "Xnett",
-  "byline": "xnloom, by Xnett",
+  "byline": "goolux, by Xnett",
   "tagline": "Your models. Your memory. Your intelligence.",
   "description": "The open-source, local-first AI harness.",
-  "command": "xnloom",
+  "command": "goolux",
   "parts": {
-    "desktop": "xnloom desktop",
-    "core": "xnloom core",
-    "harness": "xnloom harness",
-    "skills": "xnloom skills",
-    "cli": "xnloom CLI",
-    "tui": "xnloom TUI",
-    "server": "xnloom server",
-    "model_profiles": "xnloom model profiles"
+    "desktop": "goolux desktop",
+    "core": "goolux core",
+    "harness": "goolux harness",
+    "skills": "goolux skills",
+    "cli": "goolux CLI",
+    "tui": "goolux TUI",
+    "server": "goolux server",
+    "model_profiles": "goolux model profiles"
   },
   "website": null,
   "github": {
     "name": "Xnett",
     "organisation": "Xnett-Dev",
-    "repositories": { "app": "xnloom", "skills": "xnloom-skills", "model_profiles": "xnloom-model-profiles" }
+    "repositories": {
+      "app": "goolux",
+      "skills": "goolux-skills",
+      "model_profiles": "goolux-model-profiles"
+    }
   },
   "typography": {
-    "wordmark": { "family": "Space Grotesk", "weight": 700, "small_weight": 600, "tracking_em": -0.04 },
-    "interface": { "family": "Inter" },
-    "code": { "family": "JetBrains Mono" }
+    "wordmark": {
+      "source": "brand/goolux-banner.svg",
+      "baseline": 299,
+      "format": "paths"
+    },
+    "interface": {
+      "family": "Inter"
+    },
+    "code": {
+      "family": "JetBrains Mono"
+    }
   },
   "colors": {
-    "mark": ["#0530c8", "#1150f0", "#19a9ff", "#1cc4ff"],
-    "background": "#0a0a0a",
+    "mark": [
+      "#0530c8",
+      "#1150f0",
+      "#19a9ff",
+      "#1cc4ff"
+    ],
+    "background": "#000000",
     "ink_on_dark": "#f2f1ee",
     "ink_on_light": "#0b0d12",
     "accent": "#35b7f3",
@@ -36,11 +53,16 @@
     "faint": "#696d73"
   },
   "assets": {
-    "mark": "brand/xnloom-mark.svg",
-    "logo_on_dark": "brand/xnloom-logo-on-dark.svg",
-    "logo_on_light": "brand/xnloom-logo-on-light.svg",
-    "wordmark_on_dark": "brand/xnloom-wordmark-on-dark.svg",
-    "wordmark_on_light": "brand/xnloom-wordmark-on-light.svg",
-    "banner": "brand/xnloom-banner.svg"
+    "mark": "brand/goolux-mascot-transparent.svg",
+    "logo_on_dark": "brand/goolux-logo-on-dark.svg",
+    "logo_on_light": "brand/goolux-logo-on-light.svg",
+    "wordmark_on_dark": "brand/goolux-wordmark-on-dark.svg",
+    "wordmark_on_light": "brand/goolux-wordmark-on-light.svg",
+    "banner": "brand/goolux-banner.svg",
+    "micro": "brand/goolux-micro.svg",
+    "favicon": "brand/favicon.ico",
+    "social": "brand/goolux-social.png",
+    "animated": "brand/goolux-banner-animated.svg",
+    "thinking": "brand/goolux-banner-thinking.svg"
   }
 }

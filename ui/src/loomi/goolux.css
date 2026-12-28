@@ -1,0 +1,27 @@
+/* The shared settings resolve system and per-user motion before any animation starts. */
+.gx {display:inline-block;flex:none;vertical-align:middle;overflow:visible;--a:1}
+.gx[data-intensity=subtle] {--a:.5}
+.gx[data-intensity=lively] {--a:1.6}
+.gx .gx-blink,.gx .gx-tilt {transform-box:fill-box;transform-origin:center}
+.gx .gx-cursor {opacity:0}
+.gx[data-motion=on] .gx-lift {animation:gx-float 4.8s ease-in-out var(--gx-delay,0s) infinite}
+.gx[data-motion=on] .gx-blink {animation:gx-wink 9.6s ease-in-out var(--gx-delay,0s) infinite}
+.gx[data-motion=on][data-visual=thinking] .gx-look {animation:gx-glance 2.4s ease-in-out var(--gx-delay,0s) infinite}
+.gx[data-motion=on][data-visual=working] .gx-tilt {animation:gx-rock 1.2s ease-in-out var(--gx-delay,0s) infinite}
+.gx[data-motion=on][data-visual=learning] .gx-look {animation:gx-glance 3.2s ease-in-out var(--gx-delay,0s) infinite}
+.gx[data-motion=on][data-visual=completed] .gx-lift {animation:gx-hop .6s ease-out 1}
+.gx[data-motion=on][data-visual=waiting] .gx-edge {animation:gx-pulse 1.6s ease-in-out var(--gx-delay,0s) infinite}
+.gx[data-motion=on][data-visual=error] .gx-lift {animation:gx-shake .36s ease-out 1}
+.gx[data-motion=on] .gx-cursor {animation:gx-cursor 1.2s steps(1,end) var(--gx-delay,0s) infinite}
+.gx[data-micro=true] .gx-lift {--amp:-.7px}
+.gx[data-micro=true] .gx-lift,.gx[data-micro=true] .gx-blink {transform-box:fill-box;transform-origin:center}
+html[data-mascot-paused] .gx *, .gx.gx-off *, .gx[data-paused=true] * {animation-play-state:paused!important}
+@keyframes gx-float {0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--a) * var(--amp,-9px)))}}
+@keyframes gx-wink {0%,42%,46%,93%,97%,100%{transform:scaleY(1)}44%,95%{transform:scaleY(.08)}}
+@keyframes gx-glance {0%,100%{transform:translateX(0)}25%{transform:translateX(-2.8px)}75%{transform:translateX(3px)}}
+@keyframes gx-rock {0%,100%{transform:rotate(0)}25%{transform:rotate(calc(var(--a) * 3deg))}75%{transform:rotate(calc(var(--a) * -3deg))}}
+@keyframes gx-hop {0%,100%{transform:translateY(0)}45%{transform:translateY(calc(var(--a) * var(--hop,-16px)))}}
+@keyframes gx-pulse {0%,100%{opacity:1}50%{opacity:.48}}
+@keyframes gx-shake {0%,100%{transform:translateX(0)}25%,75%{transform:translateX(var(--shake,-4px))}50%{transform:translateX(var(--shake2,4px))}}
+@keyframes gx-cursor {0%{opacity:1}50%{opacity:0}}
+.gx[data-micro=true]{--hop:-1.2px;--shake:-.5px;--shake2:.5px}

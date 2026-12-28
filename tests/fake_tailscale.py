@@ -5,7 +5,7 @@
      "listening": a file that gets, for each `serve --bg`, whether its target answered at that moment}
 
 It knows `status --json`, `serve status --json`, `serve --bg --https=<port> <target>` and `serve --https=<port> off`, and
-changes "serve" as tailscale would. Anything else (also `funnel`) fails, so a test sees it if xnloom ever runs it."""
+changes "serve" as tailscale would. Anything else (also `funnel`) fails, so a test sees it if goolux ever runs it."""
 import json
 import os
 import socket

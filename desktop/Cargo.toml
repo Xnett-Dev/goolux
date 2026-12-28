@@ -1,9 +1,9 @@
 [package]
-name = "xnloom-desktop"
+name = "goolux-desktop"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "xnloom desktop: the window of xnloom, by Xnett"
+description = "goolux desktop: the window of goolux, by Xnett"
 license = "Apache-2.0"
 
 [build-dependencies]

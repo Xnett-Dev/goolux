@@ -75,7 +75,7 @@ class Connections:
             kept = json.loads(config.get_secret(f"connection:{profile.name}") or "{}")
             return kept["secret"] if kept.get("url") == profile.url else None
         except (ValueError, AttributeError, KeyError):
-            return None     # not written by xnloom: sign in again
+            return None     # not written by goolux: sign in again
 
     def _keep(self, name: str, url: str, answer: dict) -> str:
         self._store(name, url, answer["refresh"])

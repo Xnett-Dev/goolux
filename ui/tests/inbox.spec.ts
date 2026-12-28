@@ -139,3 +139,47 @@ for (const [why, extra] of [
     await expect(page.getByRole('button', { name: 'Reject selected (1)' })).toBeEnabled()
   })
 }
+
+test('a reject-only request explains where to approve and refreshes on return', async ({ page }) => {
+  const { bodies } = await harnessWithInbox(page)
+  const request = item(K1, { title: 'Create project', can_approve: false, confirm: true, level: 3,
+    note: 'Review all arguments on Approvals', open: '/approvals' })
+  let pending = true
+  await page.route(/\/harness\/v1\/inbox(\?.*)?$/, route =>
+    route.fulfill({ json: { items: pending ? [request] : [], total: Number(pending) } }))
+  await open(page)
+  await page.getByRole('button', { name: /^Approvals/ }).click()
+  await expect(page.getByText('Only rejection is available here.')).toBeVisible()
+  await expect(page.getByText(/Review all arguments on Approvals.*\/approvals/)).toBeVisible()
+  await expect(page.getByText('Needs a second confirmation')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Approve selected (0)' })).toBeDisabled()
+  pending = false
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByText('Nothing waits for your decision.')).toBeVisible()
+  expect(bodies).toEqual([])
+})
+
+test('large project approval needs an open review and a separate confirmation on mobile', async ({ page }) => {
+  const { bodies } = await harnessWithInbox(page)
+  const text = JSON.stringify({ request: 'x'.repeat(7400) + ' END' })
+  const request = item(K1, { title: 'Create project', arguments_text: text, level: 3, confirm: true })
+  await page.route(/\/harness\/v1\/inbox(\?.*)?$/, route =>
+    route.fulfill({ json: { items: bodies.length ? [] : [request], total: bodies.length ? 0 : 1 } }))
+  await open(page)
+  await page.getByRole('button', { name: /^Approvals/ }).click()
+  await page.getByRole('complementary', { name: 'Context' }).getByRole('button', { name: 'Hide the context' }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const approve = page.getByRole('button', { name: /^Approve selected/ })
+  await expect(approve).toBeDisabled()
+  await page.getByRole('button', { name: /Review full request/ }).click()
+  await expect(page.getByLabel('Exact arguments')).toHaveText(text)
+  await expect(approve).toBeEnabled()
+  await page.getByRole('button', { name: /Collapse request/ }).click()
+  await expect(approve).toBeDisabled()
+  await page.getByRole('button', { name: /Review full request/ }).click()
+  await approve.click()
+  expect(bodies).toEqual([])
+  await page.getByRole('button', { name: 'Yes, approve 1' }).click()
+  await expect(page.getByRole('status')).toContainText('1 decided')
+  expect(bodies).toEqual([{ keys: [K1], decision: 'approve', confirm: true, fingerprints: { [K1]: request.fp } }])
+})

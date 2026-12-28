@@ -58,7 +58,7 @@ READ_ONLY = frozenset({"list_files", "read_file", "count_lines", "search_files",
                        "search_memory", "read_skill"})
 CHANGES = frozenset({"write_file", "edit_file", "run_command", "git_commit", "remember"})
 
-SYSTEM = """You are {title}, an assistant running in xnloom on the user's own computer.
+SYSTEM = """You are {title}, an assistant running in goolux on the user's own computer.
 Answer in the language the user writes in. Be direct and correct; say plainly what you do not know or could not do.
 Use the tools to look things up and do the work instead of guessing or describing what could be done. Never say that something
 was done, changed or tested unless a tool did it in this run. When a tool is refused, do not try to reach the same result another way.
@@ -244,7 +244,7 @@ class _Host(loop.Host):
                 return ("No fact was saved. If the user asked to keep a safe fact, call remember before confirming it. "
                         "Respect the requested scope. Never save secrets."), ""
             if not any(t["status"] == "executed" for t in saves):
-                more += "\n\n[xnloom: No fact was saved to memory in this task.]"
+                more += "\n\n[goolux: No fact was saved to memory in this task.]"
         return note, more
 
     def ask(self, tool, arguments, decision, preview):
@@ -284,7 +284,7 @@ class Harness:
                 details = self.store.task(task_id)["details"]
                 details["outcome"] = {"answer": "partial" if written else "none", "verification": "unverified"}
                 self.store.update("tasks", task_id, answer=written or None, details=json.dumps(details))
-                self.store.add_event(task_id, "finished", {"status": "interrupted", "reason": "xnloom stopped while this ran",
+                self.store.add_event(task_id, "finished", {"status": "interrupted", "reason": "goolux stopped while this ran",
                                                             "answer": written or None, "details": details})
                 self.store.drop_deltas(task_id)
 
@@ -391,8 +391,6 @@ class Harness:
         """Every model that can be used now, and the providers that did not answer with why. A list older than MODELS_FRESH
         is still used, and asked for again in the background, so that a request does not wait for a provider (a second,
         for a platform with many models). Only a request with no list it may use waits."""
-        era = self._era
-
         def ask(row):
             try:
                 found, problem = self.connect(row.name).models(), None
@@ -409,9 +407,10 @@ class Harness:
                 with self._lock:
                     self._asking.discard(row.name)
 
-        rows = [r for r in self.config.providers if r.enabled]
         now, wait, later = time.monotonic(), [], []
         with self._lock:
+            era = self._era
+            rows = [r for r in self.config.providers if r.enabled]
             for row in rows:
                 known = self._models.get(row.name)
                 age = now - known[0] if known else None
@@ -425,11 +424,14 @@ class Harness:
                 list(pool.map(ask, wait))
         for row in later:
             threading.Thread(target=again, args=(row,), daemon=True, name=f"models-{row.name}").start()
-        if era != self._era:        # the providers were changed meanwhile: their lists, as they are now
-            return self.models(fresh)
         measured, out, problems = self.store.measured(), [], {}
+        with self._lock:
+            # Saving settings clears the cache. Check the generation and take the answers together.
+            answers = self._models.copy() if era == self._era else None
+        if answers is None:
+            return self.models(fresh)
         for row in rows:
-            _, found, problem = self._models[row.name]
+            _, found, problem = answers[row.name]
             if problem:
                 problems[row.name] = problem
             for m in found:
@@ -856,7 +858,7 @@ class Harness:
             raise Refused("not_git", f"{workspace['path']} is not in a Git repository", 409)
         top = Path(found.stdout.strip())
         short = session_id.rsplit(":", 1)[-1][:8]
-        branch = (branch or f"xnloom/{short}").strip()
+        branch = (branch or f"goolux/{short}").strip()
         if not _BRANCH.match(branch):
             raise Refused("bad_field", "a branch name may hold letters, digits, '/', '.', '_' and '-'")
         folder = self.store.path.parent / "worktrees" / f"{top.name}-{short}"
@@ -903,7 +905,7 @@ class Harness:
                          + ("\nIts plan: " + "; ".join(f"{_plain(s['text'])} ({s['status']})" for s in plan) if plan else ""))
         if undone := turn["details"].get("undone"):
             notes.append(f"the user has put these files back as they were before this answer: {_plain(', '.join(undone))}")
-        return "\n\n".join([turn["answer"] or "", *(f"[xnloom: {n}]" for n in notes)]).strip()
+        return "\n\n".join([turn["answer"] or "", *(f"[goolux: {n}]" for n in notes)]).strip()
 
     def _tools(self, agent, workspace: dict | None, mine: dict | None = None, *, request: str = "") -> dict[str, registry.Tool]:
         mine = mine or {}
@@ -963,15 +965,15 @@ class Harness:
         if note := verification.instruction(plan):
             messages[-1] = {**messages[-1], "content": f"{messages[-1]['content']}\n\n[{note}]"}
         if task["images"] and "edit_image" in tools:
-            messages[-1] = {**messages[-1], "content": f"{messages[-1]['content']}\n\n[xnloom: {len(task['images'])} picture(s) attached. "
+            messages[-1] = {**messages[-1], "content": f"{messages[-1]['content']}\n\n[goolux: {len(task['images'])} picture(s) attached. "
                                                        "To change one, call edit_image with image attached:1 (attached:2 for the second).]"}
         elif "edit_image" in tools and not _names_picture(task["request"]) and (last := _last_picture(self.store.turns(session["id"]), task["id"])):
             # Small models answer "changed" without a call, or make a new picture, when the one to change is only in the history.
-            messages[-1] = {**messages[-1], "content": f"{messages[-1]['content']}\n\n[xnloom: the last picture saved in this session is "
+            messages[-1] = {**messages[-1], "content": f"{messages[-1]['content']}\n\n[goolux: the last picture saved in this session is "
                                                        f"{last}. To change it, call edit_image with image {last}; generate_image makes a new one.]"}
         if files.OPEN_FOLDER.name in tools and (named := policy.named_folders(task["request"])):
             # Small models answer "I have no access" when they are only told that they may ask.
-            messages[-1] = {**messages[-1], "content": f"{messages[-1]['content']}\n\n[xnloom: this computer has the folder {' and '.join(map(str, named))}. "
+            messages[-1] = {**messages[-1], "content": f"{messages[-1]['content']}\n\n[goolux: this computer has the folder {' and '.join(map(str, named))}. "
                                                        "It is not open yet. Call open_folder now; the user is then asked to allow it.]"}
         # The model server reuses its work on the longest beginning that a request shares with the one before (prompt
         # caching), and the tools come before this text. So what stays the same comes first: the instructions, the skills by

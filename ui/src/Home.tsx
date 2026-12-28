@@ -1,9 +1,8 @@
 import { ArrowRight, BarChart3, Code, FlaskConical, Folder, LayoutGrid, Layers, Settings, Sparkles, Zap } from 'lucide-react'
 import { active, changed, isDevice } from './api'
-import { Logo, Wordmark } from './art'
 import { BRAND } from './brand'
 import Composer from './Composer'
-import { Loomi, SPEC, useLoomi } from './loomi'
+import { Banner, SPEC, useMascot } from './loomi'
 import { askFolder, useShared } from './state'
 
 const CARDS: [string, string, typeof Code, string][] = [
@@ -16,20 +15,17 @@ const CARDS: [string, string, typeof Code, string][] = [
 
 export default function Home() {
   const s = useShared()
-  const loomi = useLoomi()
+  const mascot = useMascot()
   const project = async () => {
     const path = await askFolder().catch(s.fail)
     if (path) await active.post('/workspaces', { path }).then(w => { changed('/workspaces'); s.pickWorkspace(w) }, s.fail)
   }
   return (
     <div className="home">
-      {!loomi.welcome && <div className="hero-logo"><Logo /></div>}
-      {loomi.welcome || loomi.loom
-        ? <div className="hero-name">
-            {loomi.welcome && <Loomi visual="idle" place="welcome" hero label={`${SPEC.name}, the harness at work`} />}
-            <div><h1><Wordmark /></h1>{loomi.loom && <span className="hero-ready" role="status">{SPEC.states.idle.message}</span>}</div>
-          </div>
-        : <h1><Wordmark /></h1>}
+      <div className="hero-name" data-size={mascot.settings.size}>
+        <h1><Banner welcome /></h1>
+        {mascot.loom && <span className="hero-ready" role="status">{SPEC.states.idle.message}</span>}
+      </div>
       <h2>{BRAND.tagline}</h2>
       <p>Welcome to {window.__TAURI__ ? BRAND.parts.desktop : BRAND.name}, the open-source AI harness from {BRAND.company}. Chat, build, automate and get things done with your own models, skills and tools.</p>
       <div className="cards">

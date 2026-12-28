@@ -3,16 +3,16 @@
 #   packaging/candidate.sh <version> <out folder>
 #
 # The out folder gets:
-#   xnloom-<version>-source.tar.gz   the files of HEAD that are meant to be public (ALLOW below); no Git history
-#   packages/*.rpm, packages/*.deb                   built from that archive alone, for Fedora (with the desktop app) and EL10
-#   packages/xnloom.cdx.json         the list of contents (CycloneDX), scanned for known vulnerabilities
+#   goolux-<version>-source.tar.gz   the files of HEAD that are meant to be public (ALLOW below); no Git history
+#   packages/*.rpm, packages/*.deb   built from that archive alone for all five Linux targets
+#   packages/goolux.cdx.json         the list of contents (CycloneDX), scanned for known vulnerabilities
 #   CHANGELOG.txt, RELEASE-NOTES.md  what changed since the last tag v*, and the notes for the release
 #   SHA256SUMS                       checksums of all of the above
 #   manifest.json                    {"version","commit","complete","files":[{"name","sha256","bytes"}],"checks":[{"name","ok","detail"}]}
 #
 # It stops (exit 1, manifest.json with the failed check) when the source holds anything that looks private: addresses of
 # private networks, keys, tokens, e-mail addresses other than noreply. A maintainer's own private names (hosts, domains,
-# people) are given in a file outside the repository: XNLOOM_PRIVATE_PATTERNS=<file>, one extended regular expression a line.
+# people) are given in a file outside the repository: GOOLUX_PRIVATE_PATTERNS=<file>, one extended regular expression a line.
 # Lines that must hold such text, such as tests of the redaction, are listed in packaging/candidate-allow.txt.
 #
 # CANDIDATE_PACKAGES=0 skips the packages and the scan; the manifest then says "complete": false.
@@ -56,7 +56,7 @@ check version 1 "$version at $commit"
 # The archive: committed files of the allowed paths only.
 present=()
 for path in "${ALLOW[@]}"; do [ -n "$(git ls-tree --name-only HEAD -- "$path")" ] && present+=("$path"); done
-name="xnloom-$version"
+name="goolux-$version"
 git archive --format=tar --prefix="$name/" HEAD -- "${present[@]}" | gzip -n > "$out/$name-source.tar.gz"
 mkdir "$work/src" && tar -C "$work/src" -xzf "$out/$name-source.tar.gz"
 left=$(git ls-tree -r --name-only HEAD | grep -cvE "^($(IFS='|'; echo "${present[*]}" | sed 's/\./\\./g'))(/|$)" || true)
@@ -72,9 +72,10 @@ cat > "$patterns" <<'EOF'
 \b(sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abp]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16})\b
 [A-Za-z0-9._%+-]+@(gmail|hotmail|outlook|yahoo|icloud|proton(mail)?)\.[a-z]{2,}
 EOF
-if [ -n "${XNLOOM_PRIVATE_PATTERNS:-}" ]; then
-  [ -r "$XNLOOM_PRIVATE_PATTERNS" ] || fail private-data "XNLOOM_PRIVATE_PATTERNS names a file that cannot be read"
-  sed -E '/^[[:space:]]*(#|$)/d' "$XNLOOM_PRIVATE_PATTERNS" >> "$patterns" || fail private-data "cannot read patterns"
+private_patterns=${GOOLUX_PRIVATE_PATTERNS:-${XNLOOM_PRIVATE_PATTERNS:-}}
+if [ -n "$private_patterns" ]; then
+  [ -r "$private_patterns" ] || fail private-data "GOOLUX_PRIVATE_PATTERNS names a file that cannot be read"
+  sed -E '/^[[:space:]]*(#|$)/d' "$private_patterns" >> "$patterns" || fail private-data "cannot read patterns"
 fi
 cp "$out/CHANGELOG.txt" "$work/src/$name/.changelog"
 found=$( (cd "$work/src/$name" && grep -rnIE -f "$patterns" . || test "$?" -eq 1) | python3 -c '
@@ -106,8 +107,8 @@ else
     cp "$file" "$out/packages/$asset"
   done
   # The desktop RPM cannot stand in for a missing core package.
-  for pattern in 'xnloom-[0-9]*.el10.x86_64.rpm' {xnloom,xnloom-desktop}'-[0-9]*.fc45.x86_64.rpm' \
-                 {xnloom,xnloom-desktop}'_*.'{debian13,ubuntu24.04,ubuntu26.04}_amd64.deb; do
+  for pattern in 'goolux-[0-9]*.el10.x86_64.rpm' {goolux,goolux-desktop}'-[0-9]*.fc45.x86_64.rpm' \
+                 {goolux,goolux-desktop}'_*.'{debian13,ubuntu24.04,ubuntu26.04}_amd64.deb; do
     compgen -G "$out/packages/$pattern" >/dev/null || fail packages "missing $pattern"
   done
   [[ $(ls -1 "$out/packages" | wc -l) == 9 ]] || fail packages "unexpected package count"
@@ -117,7 +118,7 @@ else
 fi
 
 {
-  echo "# xnloom $version"
+  echo "# goolux $version"
   echo
   echo "Built from commit \`${commit:0:12}\` on $(date -u +%Y-%m-%d)."
   echo

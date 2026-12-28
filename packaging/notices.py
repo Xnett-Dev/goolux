@@ -2,7 +2,7 @@
 
 The Python packages are installed whole and carry their own licence files; with XN_PYTHON_LIB (the environment they are
 installed in) their licences are checked as well. Stops when a compiled part has no known licence, and when any part can only
-be used under terms that would bind xnloom itself (GPL, AGPL, SSPL, BUSL, non-commercial or proprietary terms)."""
+be used under terms that would bind goolux itself (GPL, AGPL, SSPL, BUSL, non-commercial or proprietary terms)."""
 import json
 import os
 import re
@@ -11,14 +11,14 @@ import sys
 from email.parser import Parser
 from pathlib import Path
 
-# Terms that a part would pass on to xnloom. The LGPL is not among them: it binds changes to the library, not its users.
+# Terms that a part would pass on to goolux. The LGPL is not among them: it binds changes to the library, not its users.
 BINDING = re.compile(r"\bA?GPL|GNU (Affero )?General Public|\bSSPL|Server Side Public|\bBUSL|Business Source|Commons Clause|"
                      r"CC[- ]BY[- ]NC|non-?commercial|Proprietary", re.I)
 LESSER = re.compile(r"\bLGPL|Lesser General|GNU Library", re.I)
 
 
 def refused(licence: str | None) -> bool:
-    """True when every choice the licence offers binds xnloom: "MIT OR GPL-2.0" leaves MIT, "GPL-3.0" and "MIT AND GPL-3.0"
+    """True when every choice the licence offers binds goolux: "MIT OR GPL-2.0" leaves MIT, "GPL-3.0" and "MIT AND GPL-3.0"
     leave nothing. Read as an SPDX expression (AND before OR, brackets group); "/" and "or" also offer a choice, and words side
     by side, such as "GNU General Public License v3 (GPLv3)", count as one term."""
     if not licence:
@@ -135,13 +135,13 @@ def main(source: Path, out: Path, projects: list[str]) -> None:
         sys.exit(f"no licence is given for: {', '.join(unknown)}")
     installed = list(python(Path(os.environ["XN_PYTHON_LIB"]))) if os.environ.get("XN_PYTHON_LIB") else []
     if binding := [f"{name} {version} ({licence})" for name, version, licence, *_ in (*parts, *installed) if refused(licence)]:
-        sys.exit(f"these parts would bind xnloom to their licence: {', '.join(binding)}")
+        sys.exit(f"these parts would bind goolux to their licence: {', '.join(binding)}")
     users: dict[str, list[str]] = {}
     for name, version, _, found in parts:
         for text in found:
             users.setdefault(text, []).append(f"{name} {version}")
     with out.open("w", encoding="utf-8") as f:
-        f.write("xnloom contains these parts. Their licence texts follow the list.\n\n")
+        f.write("goolux contains these parts. Their licence texts follow the list.\n\n")
         f.writelines(f"{name} {version}: {licence or 'see its text'}\n" for name, version, licence, _ in parts)
         for text, names in users.items():
             f.write(f"\n{'=' * 80}\n{', '.join(names)}\n\n{text}\n")

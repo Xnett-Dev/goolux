@@ -19,6 +19,7 @@ packaging/test.sh                     # everything that needs no display, in a c
 packaging/build-rpm.sh 1 fedora       # or el10; the packages end up in dist/
 packaging/build-deb.sh 1              # .deb for Debian 13, Ubuntu 24.04 and 26.04 (or name one), into dist/
 packaging/test-deb.sh                 # installs them with apt in clean containers and uses them, also the desktop app
+packaging/test-upgrade.sh old-packages/ dist/    # install, upgrade, reinstall, remove and roll back in containers
 packaging/test-tray.sh                # after the Fedora build: the desktop app's tray icon, without a screen
 packaging/scan.sh                     # list of contents of the .rpm and .deb, and known vulnerabilities
 ```
@@ -29,7 +30,7 @@ Every client uses only the [Harness Protocol](protocol.md). A change to it keeps
 
 ## The harness inside another program
 
-`xnloom.harness.loop` is the agent loop without any storage, users or screens; xnloom's own server is one user of it. A
+`xnloom.harness.loop` is the agent loop without any storage, users or screens; goolux's own server is one user of it. A
 platform subclasses `Host` (every method says what it is for and has a safe default), describes the run in a `RunSpec` and
 calls `run`. Its own tool names go in `RunSpec.roles`, so the checks of an answer know what changed a file and what is a
 source. The wheel needs only `httpx` and `pyyaml`; the rest of the dependencies belong to the server and the clients.
@@ -57,8 +58,8 @@ Run `python -m pytest -q -s tests/test_runtime_speed.py` on Linux. A test starts
 questions to a simulated model and confirms that the second question reused the same process. It records elapsed
 milliseconds, CPU milliseconds for CLI and Core, and the final Core RSS in KiB. The normal Python test suite includes it.
 
-On a stable runner, set limits with `XNLOOM_MAX_COLD_MS`, `XNLOOM_MAX_WARM_MS`, `XNLOOM_MAX_COLD_CPU_MS`,
-`XNLOOM_MAX_WARM_CPU_MS` and `XNLOOM_MAX_CORE_RSS_KIB`. Each limit is optional. Calibrate them on that runner first.
+On a stable runner, set limits with `GOOLUX_MAX_COLD_MS`, `GOOLUX_MAX_WARM_MS`, `GOOLUX_MAX_COLD_CPU_MS`,
+`GOOLUX_MAX_WARM_CPU_MS` and `GOOLUX_MAX_CORE_RSS_KIB`. Each limit is optional. Calibrate them on that runner first.
 The test also checks that settings stay lightweight, that skill selection derives word forms once per distinct prompt
 word and that the local HTTP shortcut leaves proxy, redirect and HTTPS settings alone.
 

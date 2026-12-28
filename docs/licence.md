@@ -1,11 +1,11 @@
-# Why xnloom uses Apache-2.0
+# Why goolux uses Apache-2.0
 
 **Chosen: Apache-2.0** (2026-12-20). `LICENSE` holds the text and `NOTICE` the attribution; the packages say `Apache-2.0`.
 This page is the assessment the choice was based on.
 
-## What xnloom contains
+## What goolux contains
 
-**Its own code.** The harness, server, command line, terminal interface, desktop app and interface are written for xnloom.
+**Its own code.** The harness, server, command line, terminal interface, desktop app and interface are written for goolux.
 Parts of the harness began in Ops Center, a private system by the same author, and were rewritten here; no source files of
 others are copied into the repository (a search for copyright headers and "adapted from" in `src`, `ui/src`, `tui/src`,
 `desktop/src`, `evals` and `packaging` finds none). The public history starts in this repository, so no private history comes
@@ -25,7 +25,7 @@ along.
 | LGPL-2.1+, from the system | WebKitGTK, which the desktop app uses through the system's library and does not ship |
 
 `packaging/notices.py` gathers the licence texts of the compiled parts into the packages and checks every part, the Python
-packages too: a build stops when a part has no licence, or when every licence it offers would bind xnloom (GPL, AGPL, SSPL,
+packages too: a build stops when a part has no licence, or when every licence it offers would bind goolux (GPL, AGPL, SSPL,
 BUSL, non-commercial or proprietary terms; the LGPL does not). `packaging/scan.sh` lists every part with its version
 (CycloneDX).
 
@@ -34,7 +34,7 @@ BUSL, non-commercial or proprietary terms; the LGPL does not). `packaging/scan.s
 Every licence above allows use, change and redistribution in a project under a permissive licence, also commercially, as long
 as their notices are kept. MPL-2.0 asks for changes to certifi's own files to be published; it is shipped unchanged. OFL-1.1
 lets the fonts be bundled but not sold on its own. LGPL applies to WebKitGTK, which is linked from the system, not copied.
-Nothing is under GPL or AGPL, so no part forces a copyleft licence on xnloom.
+Nothing is under GPL or AGPL, so no part forces a copyleft licence on goolux.
 
 ## Choosing Apache-2.0
 
@@ -48,11 +48,9 @@ Nothing is under GPL or AGPL, so no part forces a copyleft licence on xnloom.
 
 We chose Apache-2.0 because its permissive terms let others embed the harness in their tools and platforms.
 It also includes a patent grant and a clear rule for contributions. A copyleft
-licence would keep improvements open, but would also keep xnloom out of many of the places it is meant for.
+licence would keep improvements open, but would also keep goolux out of many of the places it is meant for.
 
-To apply it: add `LICENSE` (the Apache-2.0 text) and a `NOTICE` with "xnloom, by Xnett"; set `xn_license` in
-`packaging/xnloom.spec`, `license` in `pyproject.toml`, `ui/package.json`, `tui/Cargo.toml` and `desktop/Cargo.toml`; and say so
-in the README. `CONTRIBUTING.md` then needs no separate contributor agreement.
+See [LICENSE](../LICENSE) for the terms, [NOTICE](../NOTICE) for attribution and [CONTRIBUTING.md](../CONTRIBUTING.md) for contributor guidance.
 
 ## Licence texts supplied separately
 

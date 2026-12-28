@@ -1,4 +1,4 @@
-//! Loomi in the terminal: its state from the events of a task, by the same rules as ui/src/loomi/machine.ts (both read
+//! The mascot in the terminal: its state from the events of a task, by the same rules as ui/src/loomi/machine.ts (both read
 //! src/xnloom/loomi.json and pass tests/loomi_cases.json), and its figure from the frames in brand/loomi/terminal, drawn
 //! with half blocks and colour, the shape alone where there is no colour, or plain ASCII where the terminal cannot show
 //! the blocks. Frames change on the window's beat (8 a second at most) and keep their size, so only the cells that change
@@ -16,7 +16,7 @@ static SPEC: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str
 /// One clock for every figure: they all show the same frame at the same time.
 static EPOCH: LazyLock<Instant> = LazyLock::new(Instant::now);
 
-/// How long "completed" is shown before Loomi is idle again.
+/// How long "completed" is shown before the mascot returns to idle.
 pub fn completed_ms() -> u64 {
     SPEC["completed_ms"].as_u64().unwrap_or(1800)
 }
@@ -31,7 +31,7 @@ fn pair(v: &Value) -> Option<(String, Option<String>)> {
     Some((a.first()?.as_str()?.to_string(), a.get(1).and_then(Value::as_str).map(String::from)))
 }
 
-/// Loomi's state for one task. since: when it began, in seconds on the harness's clock.
+/// The state for one task. since: when it began, in seconds on the harness's clock.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Loom {
     pub state: String,
@@ -176,12 +176,13 @@ pub fn from_session(status: &str) -> Option<View> {
     Some(shown(&state, message, 0.0))
 }
 
-// -- the settings: config.yaml's loomi section, which `xnloom tui` passes in XNLOOM_LOOMI
+// -- the settings: config.yaml's loomi section, which `goolux tui` passes in GOOLUX_LOOMI
 
 #[derive(Debug, Clone)]
 pub struct Settings {
     pub figure: bool,
     pub motion: bool,
+    pub intensity: String,
     pub loom: bool,
     pub technical: bool,
     pub welcome: bool,
@@ -213,6 +214,7 @@ pub fn read_settings(given: &Value, reduced: bool, utf8: bool) -> Settings {
         figure,
         loom,
         technical: !loom || flag("technical_messages"),
+        intensity: choice("intensity"),
         motion: figure && mode == "animated" && flag("animations") && !reduced,
         welcome: figure && flag("welcome"),
         thinking: figure && flag("thinking"),
@@ -224,9 +226,9 @@ pub fn read_settings(given: &Value, reduced: bool, utf8: bool) -> Settings {
 
 pub static SETTINGS: LazyLock<Settings> = LazyLock::new(|| {
     let env = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
-    let given = env("XNLOOM_LOOMI").and_then(|v| serde_json::from_str(&v).ok()).unwrap_or(Value::Null);
-    // A terminal has no setting for less motion; XNLOOM_REDUCE_MOTION=1 says it for "system".
-    let reduced = env("XNLOOM_REDUCE_MOTION").is_some_and(|v| v != "0");
+    let given = crate::setting("LOOMI").and_then(|v| serde_json::from_str(&v).ok()).unwrap_or(Value::Null);
+    // A terminal has no setting for less motion; GOOLUX_REDUCE_MOTION=1 says it for "system".
+    let reduced = crate::setting("REDUCE_MOTION").is_some_and(|v| !v.is_empty() && v != "0");
     let utf8 = ["LC_ALL", "LC_CTYPE", "LANG"].iter().find_map(|k| env(k)).is_none_or(|v| v.to_ascii_lowercase().replace('-', "").contains("utf8"));
     read_settings(&given, reduced, utf8)
 });
@@ -301,7 +303,12 @@ frames! {
 
 /// Milliseconds on the one clock of every figure.
 pub fn clock() -> u64 {
-    EPOCH.elapsed().as_millis() as u64
+    let millis = EPOCH.elapsed().as_millis() as u64;
+    match SETTINGS.intensity.as_str() {
+        "subtle" => millis * 3 / 4,
+        "lively" => millis * 5 / 4,
+        _ => millis,
+    }
 }
 
 fn pick(frames: &Frames, ms: u64, motion: bool) -> (usize, &Frame) {
@@ -328,7 +335,7 @@ pub fn frame_of(size: Size, visual: &str, ms: u64, motion: bool) -> usize {
 /// terminal shows; without colour the shape alone is drawn.
 pub fn figure(size: Size, visual: &str, ms: u64, motion: bool, ascii: bool, depth: Depth) -> Vec<Line<'static>> {
     let Some(frames) = FRAMES.get(&(size, visual)).or_else(|| FRAMES.get(&(size, "idle"))) else { return vec![] };
-    let (_, f) = pick(frames, ms, motion);
+    let (index, f) = pick(frames, ms, motion);
     if ascii {
         return f
             .ascii
@@ -340,51 +347,70 @@ pub fn figure(size: Size, visual: &str, ms: u64, motion: bool, ascii: bool, dept
             })
             .collect();
     }
-    if depth == Depth::None {
-        return f.mono.iter().map(|r| Line::from(Span::styled(r.clone(), Style::new().add_modifier(Modifier::BOLD)))).collect();
+    // At these resolutions both Unicode work frames have the same pixels. Sway into the
+    // separator column without moving the text or changing the source drawings.
+    let sway = index % 2 == 1 && visual == "working" && size != Size::Welcome;
+    let mut rows: Vec<Line> = if depth == Depth::None {
+        f.mono.iter().map(|r| Line::from(Span::styled(r.clone(), Style::new().add_modifier(Modifier::BOLD)))).collect()
+    } else {
+        f.unicode
+            .iter()
+            .map(|row| {
+                Line::from(
+                    row.iter()
+                        .map(|&(c, fg, bg)| {
+                            let mut style = Style::new();
+                            if let Some(fg) = fg {
+                                style = style.fg(fg);
+                            }
+                            if let Some(bg) = bg {
+                                style = style.bg(bg);
+                            }
+                            Span::styled(c.to_string(), style)
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect()
+    };
+    if size != Size::Welcome {
+        for row in &mut rows {
+            if sway {
+                row.spans.insert(0, Span::raw(" "));
+            } else {
+                row.spans.push(Span::raw(" "));
+            }
+        }
     }
-    f.unicode
-        .iter()
-        .map(|row| {
-            Line::from(
-                row.iter()
-                    .map(|&(c, fg, bg)| {
-                        let mut style = Style::new();
-                        if let Some(fg) = fg {
-                            style = style.fg(fg);
-                        }
-                        if let Some(bg) = bg {
-                            style = style.bg(bg);
-                        }
-                        Span::styled(c.to_string(), style)
-                    })
-                    .collect::<Vec<_>>(),
-            )
-        })
-        .collect()
+    rows
 }
 
 /// The width of a figure in cells.
 pub fn width(size: Size, ascii: bool) -> usize {
-    FRAMES.get(&(size, "idle")).map_or(0, |f| if ascii { f.frames[0].ascii.first().map_or(0, Vec::len) } else { f.frames[0].unicode.first().map_or(0, Vec::len) })
+    FRAMES.get(&(size, "idle")).map_or(0, |f| {
+        if ascii {
+            f.frames[0].ascii.first().map_or(0, Vec::len)
+        } else {
+            f.frames[0].unicode.first().map_or(0, Vec::len) + usize::from(size != Size::Welcome)
+        }
+    })
 }
 
-/// Loomi in one cell, for the tab bar and the header: the cross that turns into a plus while it weaves.
+/// The round eye closes as work advances. Keep each state distinct even in a monochrome tab bar.
 pub fn glyph(visual: &str, ms: u64, motion: bool, ascii: bool) -> Span<'static> {
-    let p = &SPEC["palette"];
-    let c = |k: &str| hex(p[k].as_str().unwrap_or_default()).unwrap_or(Color::Reset);
-    let beat = if motion { ms / 400 % 2 == 1 } else { false };
-    let (x, plus) = if ascii { ("x", "+") } else { ("╳", "┼") };
-    let (shape, colour) = match visual {
-        "working" => (if beat { plus } else { x }, c("light")),
-        "thinking" => (x, if beat { c("mid") } else { c("pupil") }),
-        "learning" => (x, if beat { c("accent") } else { c("deep") }),
-        "waiting" => (x, c("waiting")),
-        "error" => (x, c("error")),
-        "completed" => (x, c("pupil")),
-        _ => (x, c("mid")),
+    let beat = motion && ms / 400 % 2 == 1;
+    let (normal, fallback, colour) = match visual {
+        "working" => (["◐", "◑"], ["|", "/"], "light"),
+        "thinking" => (["◔", "◕"], ["o", "O"], "mid"),
+        "learning" => (["↑", "↑"], ["^", "^"], "accent"),
+        "waiting" => (["?", "?"], ["?", "?"], "waiting"),
+        "error" => (["!", "!"], ["!", "!"], "error"),
+        "completed" => (["✓", "✓"], ["v", "v"], "accent"),
+        _ => (["◉", "◉"], ["g", "g"], "mid"),
     };
-    Span::styled(shape.to_string(), Style::new().fg(colour).add_modifier(Modifier::BOLD))
+    let shape = if ascii { fallback } else { normal }[usize::from(beat)];
+    let ink = hex(SPEC["palette"][colour].as_str().unwrap_or_default()).unwrap_or(Color::Reset);
+    Span::styled(shape, Style::new().fg(ink).add_modifier(Modifier::BOLD))
 }
 
 /// The depth of the terminal, read once.
@@ -470,8 +496,22 @@ mod tests {
     }
 
     #[test]
+    fn every_working_figure_moves_within_a_fixed_width() {
+        for size in [Size::Micro, Size::Compact, Size::Welcome] {
+            for ascii in [true, false] {
+                for depth in [Depth::None, Depth::TrueColor] {
+                    let render = |t| figure(size, "working", t, true, ascii, depth);
+                    let (before, after) = (render(0), render(400));
+                    assert!(before.iter().chain(&after).all(|line| line.width() == width(size, ascii)));
+                    assert_ne!(before, after, "{size:?}, ASCII: {ascii}, {depth:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn frames_change_only_the_cells_that_differ_and_stop_without_motion() {
-        // Two frames of the thinking figure, drawn into buffers of the same size: only the eye and the ring change.
+        // Two frames of the thinking figure, drawn into buffers of the same size: only the eyes change.
         let a = draw(figure(Size::Welcome, "thinking", 0, true, false, Depth::TrueColor), 16, 8);
         let b = draw(figure(Size::Welcome, "thinking", 400, true, false, Depth::TrueColor), 16, 8);
         let changed = a.diff(&b).len();
@@ -495,8 +535,24 @@ mod tests {
         assert!(mono.content.iter().any(|c| c.symbol() == "█" || c.symbol() == "▀"));
         let ascii = draw(figure(Size::Welcome, "waiting", 0, true, true, Depth::Ansi16), 13, 7);
         assert!(ascii.content.iter().all(|c| c.symbol().is_ascii()));
-        assert_eq!(glyph("working", 0, true, true).content, "x");
-        assert_eq!(glyph("working", 400, true, true).content, "+");
-        assert_eq!(glyph("working", 400, false, false).content, "╳", "no motion: it stands still");
+        assert_eq!(glyph("working", 0, true, true).content, "|");
+        assert_eq!(glyph("working", 400, true, true).content, "/");
+        assert_eq!(glyph("working", 400, false, false).content, "◐", "no motion: it stands still");
+    }
+
+    #[test]
+    fn status_cells_are_unique_at_every_beat_and_never_change_width() {
+        for ascii in [true, false] {
+            for ms in [0, 400] {
+                let mut seen = std::collections::HashSet::new();
+                for visual in SPEC["visuals"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()) {
+                    let cell = glyph(visual, ms, true, ascii);
+                    assert_eq!(cell.width(), 1, "{visual}");
+                    assert!(!ascii || cell.content.is_ascii());
+                    assert!(seen.insert(cell.content));
+                    assert_eq!(glyph(visual, 0, false, ascii), glyph(visual, ms, false, ascii));
+                }
+            }
+        }
     }
 }

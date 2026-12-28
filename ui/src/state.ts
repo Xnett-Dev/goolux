@@ -6,7 +6,7 @@ export type Page = 'home' | 'sessions' | 'projects' | 'skills' | 'models' | 'mem
 export type Tab = 'files' | 'changes' | 'terminal'
 export interface State {
   settings: Settings; profile: Profile; remote: boolean
-  /** Connected over SSH to xnloom on another computer of the person's own: its folders and its shell are theirs too. */
+  /** Connected over SSH to goolux on another computer of the person's own: its folders and its shell are theirs too. */
   ssh: boolean
   /** Your own shell in the folder: on this computer, or on the one reached over SSH. */
   shell: boolean

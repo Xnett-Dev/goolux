@@ -39,6 +39,9 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           npx playwright install --with-deps chromium webkit
+          ../.venv/bin/python ../brand/make.py --check
+          ../.venv/bin/python ../brand/loomi/make.py --check
+          node ../brand/render.mjs --check
           npx playwright test --trace off --browser chromium
           npx playwright test --trace off --browser webkit
       - if: failure()
@@ -55,7 +58,7 @@ jobs:
         with: { python-version: "3.12" }
       - name: Python
         run: |
-          # The venv's own pip is a tool of this job, not a dependency of xnloom: brought up to date so that it is not reported.
+          # The venv's own pip is a tool of this job, not a dependency of goolux: brought up to date so that it is not reported.
           python -m venv /tmp/audit && /tmp/audit/bin/pip install --quiet --upgrade pip
           /tmp/audit/bin/pip install --quiet pip-audit ".[server,mcp,keyring]"
           /tmp/audit/bin/pip-audit --skip-editable --progress-spinner off
@@ -67,7 +70,35 @@ jobs:
         run: |
           cargo install cargo-audit --locked --quiet
           cargo audit --file tui/Cargo.lock
-          cargo audit --file desktop/Cargo.lock
+          if ! cargo audit --file desktop/Cargo.lock; then
+            # zbus 5.19.1 backports the fix. Remove when RustSec/advisory-db#3841 lands.
+            # https://github.com/z-galaxy/zbus/pull/2267
+            # Audit again against the full database with just the maintainer's reviewed
+            # advisory revision. Never suppress an ID or change the runner's database.
+            test "$(date -u +%Y%m%d)" -lt 20270104
+            report=$(mktemp)
+            cargo audit --no-fetch --json --file desktop/Cargo.lock > "$report" || test "$?" -eq 1
+            python3 - "$report" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as f:
+              findings = json.load(f)["vulnerabilities"]
+          issue, = findings["list"]
+          package = issue["package"]
+          if (findings["count"] != 1 or issue["advisory"]["id"] != "RUSTSEC-2026-0724"
+                  or package["name"] != "zbus" or package["version"] != "5.19.1"
+                  or package["checksum"] != "2da099b19fd41254aef284ef9072100ec53f8f456bad64bd819155c333253b0b"):
+              raise SystemExit("Not the reviewed zbus backport")
+          PY
+            db=$(mktemp -d)
+            cp -a "$HOME/.cargo/advisory-db/." "$db/"
+            file="$db/crates/zbus/RUSTSEC-2026-0724.md"
+            echo "e8ad6ff76c2637020aab6a2526ca3abc66d64e3ddd3eff1762083a9e1fa5e6bc  $file" | sha256sum -c -
+            curl --fail --silent --show-error --retry 3 --proto '=https' \
+              https://raw.githubusercontent.com/zeenix/advisory-db/f4568ea064413854e6540b322122f0c49e2fae78/crates/zbus/RUSTSEC-2026-0724.md -o "$file"
+            echo "cfb31460579105347a550614b047a5099f477852894e06754c22b2749b010722  $file" | sha256sum -c -
+            echo "::warning::Rechecking with the zbus maintainer's correction for RUSTSEC-2026-0724 (RustSec/advisory-db#3841)"
+            cargo audit --no-fetch --db "$db" --file desktop/Cargo.lock
+          fi
 
   secrets:
     name: Secrets in the whole history
@@ -86,6 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: packaging/build-rpm.sh 0.ci${{ github.run_number }} fedora
+      - run: packaging/test-tray.sh
       - run: packaging/build-rpm.sh 0.ci${{ github.run_number }} el10
       - run: packaging/scan.sh dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

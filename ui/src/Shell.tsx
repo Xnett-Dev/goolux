@@ -9,7 +9,7 @@ import { useShared } from './state'
 
 interface Row { id: string; workspace_id: string; exit_code: number | null }
 
-/** Your own shell in the folder. It belongs to the xnloom server whose folder it is (this computer's, or one reached over SSH), so it goes on when the window is closed. */
+/** Your own shell in the folder. It belongs to the goolux server whose folder it is (this computer's, or one reached over SSH), so it goes on when the window is closed. */
 export default function Shell({ folder, shown }: { folder: Workspace; shown: boolean }) {
   const s = useShared()
   const [rows, setRows] = useState<Row[] | null>(null)

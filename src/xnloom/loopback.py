@@ -1,4 +1,4 @@
-"""HTTP to the xnloom server on this computer, with the standard library only.
+"""HTTP to the goolux server on this computer, with the standard library only.
 
 The command line talks to its own server over loopback for nearly every command. An HTTP client library took about a tenth
 of a second to import, more than the request itself; this is all the command line needs: a request with a JSON body, and a

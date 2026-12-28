@@ -2,9 +2,9 @@
 name: prometheus-monitoring
 description: "Set up monitoring with Prometheus: node_exporter on each host, scrape configs, alert rules that page only for real problems, blackbox uptime checks and Alertmanager, checked with promtool. For building it; reading graphs and firing alerts is the monitoring skill."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Monitoring
   permissions: "read, edit, run"

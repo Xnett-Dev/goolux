@@ -1,9 +1,11 @@
 #!/bin/sh
-# Copy the profiles of the xnloom-model-profiles repository into the package as the built-in ones. They are changed there,
+# Copy the profiles of the goolux-model-profiles repository into the package as the built-in ones. They are changed there,
 # not here.
-#   packaging/sync-profiles.sh [path to xnloom-model-profiles]
+#   packaging/sync-profiles.sh [path to goolux-model-profiles]
 set -eu
-from=$(cd "${1:-$(dirname "$0")/../../xnloom-model-profiles}" && pwd)
+default=$(dirname "$0")/../../goolux-model-profiles
+if [ ! -d "$default" ]; then default=$(dirname "$0")/../../xnloom-model-profiles; fi
+from=$(cd "${1:-$default}" && pwd)
 to=$(cd "$(dirname "$0")/.." && pwd)/src/xnloom/routing/profiles
 python3 "$from/check.py"
 rm -rf "$to"

@@ -1,6 +1,6 @@
 # Benchmark of AI coding harnesses
 
-The same cases, the same model, the same judges, for xnloom and other harnesses: [aider](https://aider.chat),
+The same cases, the same model, the same judges, for goolux and other harnesses: [aider](https://aider.chat),
 [opencode](https://opencode.ai) and the [OpenAI Codex CLI](https://github.com/openai/codex). It measures the harness, not the
 model: every harness talks to one model on one server, through a proxy that measures every request the same way.
 
@@ -37,7 +37,7 @@ model: every harness talks to one model on one server, through a proxy that meas
 |---|---|
 | Passed | the judges of `evals/run.py` |
 | Time | wall time of the harness's processes for the case, from start to exit, less the time the shared model server was busy with other clients (the proxy waits and asks again when it answers 429 or 503; that wait is recorded as `busy_seconds`) |
-| Model calls, tokens in and out | the proxy, from the server's `usage`, the same for every harness. What the harness reports itself is kept apart (`reported_tokens_*`; aider, opencode, Codex and xnloom report them, each in its own way) |
+| Model calls, tokens in and out | the proxy, from the server's `usage`, the same for every harness. What the harness reports itself is kept apart (`reported_tokens_*`; aider, opencode, Codex and goolux report them, each in its own way) |
 | Generation speed | the proxy, from llama.cpp's `timings` (`predicted_per_second`), median over the calls of a case |
 | First token | the proxy: from the start of a streamed request to the first chunk with text, reasoning or a tool call; median over the calls |
 | Outside the model | time minus the time in which a request to the model was open: start-up, tools, tests, and the harness's own work |
@@ -71,7 +71,7 @@ unchanged, except:
 
 | Harness | Deviation |
 |---|---|
-| xnloom | the folder is opened in the mode `auto` (changes and sandboxed commands without asking), the mode xnloom's own evaluations use; the standard is `ask`. A question it still asks is answered no. A read-only folder: the mode `read`. Whether the model is local is decided by xnloom from the address (the proxy is on 127.0.0.1, so it is) |
+| goolux | the folder is opened in the mode `auto` (changes and sandboxed commands without asking), the mode goolux's own evaluations use; the standard is `ask`. A question it still asks is answered no. A read-only folder: the mode `read`. Whether the model is local is decided by goolux from the address (the proxy is on 127.0.0.1, so it is) |
 | aider | `--yes-always`; `--no-check-update` and `--analytics-disable`; a second turn: `--restore-chat-history`; a read-only folder: `--chat-mode ask`. It uses its own standard edit format for an unknown model (`whole`), and commits its changes, as it does by default |
 | opencode | `--auto`; its small model (titles) is the model under test; `autoupdate` off, sharing disabled; `--print-logs` (its log on stderr, kept with the run); a second turn: `--session <id>`; a read-only folder: `--agent plan`. Its cache (tools it downloads at its first start) is kept across runs |
 | Codex CLI | `approval_policy = "never"`, `sandbox_mode = "workspace-write"` (its own sandbox; `read-only` for a read-only folder); a custom provider with `wire_api = "responses"` through the proxy's translation; a second turn: `codex exec resume <id>`. Its memories feature is off by default and stays off |
@@ -80,7 +80,7 @@ unchanged, except:
 
 Place the verified Pi-Bolt 1.6.0 Linux distribution (including its sibling files) in
 `$BENCH_TOOLS/pi-bolt/` with `pi-start` at the top of that directory. The default setup does not install it.
-Use `python -m bench.run --out /tmp/comparison --harness xnloom,pi-bolt,xnloom-b --cases "$CASES" --repeat 3`
+Use `python -m bench.run --out /tmp/comparison --harness goolux,pi-bolt,goolux-b --cases "$CASES" --repeat 3`
 with the two builds installed separately and the model variables below. To select the 18 non-domain cases, set
 
 ```sh
@@ -96,7 +96,7 @@ without a reliable tool count. The proxy measures calls and tokens for all parti
 ## Run it
 
 ```
-bench/setup.sh                                   # the harnesses, at fixed versions, in ~/.local/share/xnloom-bench/tools
+bench/setup.sh                                   # the harnesses, at fixed versions, in ~/.local/share/goolux-bench/tools
 export BENCH_URL=http://127.0.0.1:8080/v1 BENCH_MODEL=my-model     # any OpenAI-compatible server; BENCH_KEY when it needs one
 export BENCH_MODEL_LABEL="Qwen 4 35B-A3B, IQ4_XS, llama.cpp" BENCH_HARDWARE="Apple Silicon Mac"   # how the tables name them
 
@@ -105,7 +105,7 @@ BENCH_OUT=~/bench bench/full-run.sh              # everything, three runs each: 
 python -m bench.table ~/bench/<date>/results.json --readme README.md      # the tables into the README's Benchmarks section
 ```
 
-Run the Python with the environment `setup.sh` made (`~/.local/share/xnloom-bench/tools/xnloom/bin/python`, which has
+Run the Python with the environment `setup.sh` made (`~/.local/share/goolux-bench/tools/goolux/bin/python`, which has
 `httpx`), from the repository's root. `bench/run.py --help` lists the options: `--harness`, `--cases`, `--repeat`,
 `--timeout`, `--keep` (keep the folders of passed runs too) and `--dump` (keep every request and answer of the model).
 
@@ -113,7 +113,7 @@ A run writes `results.json` (after every case, so an interrupted run keeps what 
 harness's own numbers and the proxy's), `table.md`, the output of every turn and the proxy's calls under `logs/`, and the
 folders of the cases that failed under `work/`. Expect a few hundred MB for a full run.
 
-Needs Linux with bubblewrap (`bwrap`), Git, and for `setup.sh` uv and npm. The judges run the tests in xnloom's sandbox, also
+Needs Linux with bubblewrap (`bwrap`), Git, and for `setup.sh` uv and npm. The judges run the tests in goolux's sandbox, also
 bubblewrap. No test of the benchmark needs a model: `python -m pytest bench/tests` checks the adapters against output the
 harnesses really wrote.
 
@@ -127,31 +127,33 @@ cases=$(python -c 'from bench.run import load_evals
 names = [c.name for c in load_evals().CASES if c.category != "domain"]
 assert len(names) == 18
 print(",".join(names))') || exit 1
-BENCH_REPEAT=3 BENCH_TIMEOUT=900 bench/full-run.sh --cases "$cases" --harness xnloom,aider,opencode,codex
+BENCH_REPEAT=3 BENCH_TIMEOUT=900 bench/full-run.sh --cases "$cases" --harness goolux,aider,opencode,codex
 ```
 
-## Two builds of xnloom
+## Two builds of goolux
 
 To measure a change, run the build before it and the build with it side by side: they take turns case by case and run by
 run, so both meet the same load on the model server (a shared server can slow down for minutes, which a run after another
 cannot tell from the change).
 
 ```
-git checkout main && bench/setup.sh                                   # the build before, as xnloom
-git checkout my-change && BENCH_XNLOOM_AS=xnloom-b bench/setup.sh     # the build with the change, as xnloom-b
-python -m bench.run --out /tmp/bench-ab --harness xnloom,xnloom-b --repeat 3
+export BENCH_TOOLS="$HOME/.local/share/goolux-bench/tools"
+# Set the original variable too when the baseline predates the rename.
+git checkout main && BENCH_XNLOOM_AS=goolux bench/setup.sh            # the build before, as goolux
+git checkout my-change && BENCH_GOOLUX_AS=goolux-b bench/setup.sh     # the build with the change, as goolux-b
+python -m bench.run --out /tmp/bench-ab --harness goolux,goolux-b --repeat 3
 ```
 
 ### Compare older and newer ways of opening a project
 
-Use `xnloom` for a build that needs a separate `workspace open`. Set `BENCH_XNLOOM_AS=xnloom-session`
-and `BENCH_XNLOOM_AS=xnloom-session-b` when installing two builds that support `chat --session-mode`.
+Use `goolux` for a build that needs a separate `workspace open`. Set `BENCH_GOOLUX_AS=goolux-session`
+and `BENCH_GOOLUX_AS=goolux-session-b` when installing two builds that support `chat --session-mode`.
 They open a new project session with the same access in one command. Folderless chat and later turns
 work the same way on all three. Choose the same 18 cases as above and install Pi-Bolt separately.
 
 ```sh
 python -m bench.run --out /tmp/bench-project --cases "$cases" --repeat 3 --timeout 240 \
-  --harness xnloom,xnloom-session,pi-bolt,xnloom-session-b
+  --harness goolux,goolux-session,pi-bolt,goolux-session-b
 ```
 
 ## Adding a harness

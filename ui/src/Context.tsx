@@ -34,7 +34,7 @@ function Stat({ label, value, unit, title, tone }: { label: string; value: React
   return <div title={title}><small>{label}</small><b className={tone}>{value}{unit && <small> {unit}</small>}</b></div>
 }
 
-/** How fast the model answers, as it was measured: by the model server where it reports its own times, else by xnloom's clock.
+/** How fast the model answers, as it was measured: by the model server where it reports its own times, else by goolux's clock.
  * While a call runs, its pace is counted from the pieces that stream in and marked "live"; the measurement replaces it when the
  * call ends. Nothing is estimated: what nobody measured says so. It draws on its own, so the chat does not draw again for it. */
 function Performance({ fold, last, usage, limit, remote }: { fold: Fold; last?: Task; usage?: Usage | null; limit?: number | null; remote: boolean }) {

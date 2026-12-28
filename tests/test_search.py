@@ -12,13 +12,13 @@ from xnloom.tools import search
 
 # What each service answers, in the shape its API documentation gives.
 SHAPES = {
-    "brave": {"web": {"results": [{"title": "<strong>xnloom</strong> &amp; you", "url": "https://a.example/1", "description": "First <strong>hit</strong>",
+    "brave": {"web": {"results": [{"title": "<strong>goolux</strong> &amp; you", "url": "https://a.example/1", "description": "First <strong>hit</strong>",
                                    "extra_snippets": ["more"]}]}},
-    "tavily": {"query": "x", "answer": None, "results": [{"title": "xnloom & you", "url": "https://a.example/1", "content": "First hit", "score": 0.9}]},
-    "exa": {"results": [{"title": "xnloom & you", "url": "https://a.example/1", "text": "First hit", "id": "x"}]},
-    "ollama": {"results": [{"title": "xnloom & you", "url": "https://a.example/1", "content": "First hit"}]},
+    "tavily": {"query": "x", "answer": None, "results": [{"title": "goolux & you", "url": "https://a.example/1", "content": "First hit", "score": 0.9}]},
+    "exa": {"results": [{"title": "goolux & you", "url": "https://a.example/1", "text": "First hit", "id": "x"}]},
+    "ollama": {"results": [{"title": "goolux & you", "url": "https://a.example/1", "content": "First hit"}]},
 }
-FIRST = [{"title": "xnloom & you", "url": "https://a.example/1", "text": "First hit"}]
+FIRST = [{"title": "goolux & you", "url": "https://a.example/1", "text": "First hit"}]
 
 
 class StandIn:
@@ -71,14 +71,14 @@ def standin(home, monkeypatch):
 def test_each_service_is_asked_in_its_own_way(name, standin):
     config.set_secret(f"search:{name}", f"key-{name}")
     standin.reply = (200, SHAPES[name])
-    assert search.search(config.Config(search=name), "  xnloom harness ") == FIRST
+    assert search.search(config.Config(search=name), "  goolux harness ") == FIRST
     asked = standin.asked[-1]
     if name == "brave":
         assert (asked["method"], asked["path"]) == ("GET", "/res/v1/web/search")
-        assert asked["query"] == {"q": ["xnloom harness"], "count": ["8"]} and asked["headers"]["X-Subscription-Token"] == "key-brave"
+        assert asked["query"] == {"q": ["goolux harness"], "count": ["8"]} and asked["headers"]["X-Subscription-Token"] == "key-brave"
     else:
         assert asked["method"] == "POST" and asked["path"] == {"tavily": "/search", "exa": "/search", "ollama": "/api/web_search"}[name]
-        assert asked["body"]["query"] == "xnloom harness"
+        assert asked["body"]["query"] == "goolux harness"
         assert {"tavily": asked["body"].get("max_results"), "ollama": asked["body"].get("max_results"), "exa": asked["body"].get("numResults")}[name] == 8
     if name == "exa":
         assert asked["headers"]["x-api-key"] == "key-exa" and asked["body"]["contents"] == {"text": {"maxCharacters": 400}}
@@ -105,8 +105,8 @@ def test_what_is_missing_is_said(standin, monkeypatch):
     assert "needs an API key" in search.problem(config.Config(search="tavily")) and "app.tavily.com" in search.problem(config.Config(search="tavily"))
     monkeypatch.setenv("TAVILY_API_KEY", "from-the-environment")     # the name other programs use
     assert search.problem(config.Config(search="tavily")) is None and search.key("tavily") == "from-the-environment"
-    config.set_secret("search:tavily", "given-to-xnloom")
-    assert search.key("tavily") == "given-to-xnloom"
+    config.set_secret("search:tavily", "given-to-goolux")
+    assert search.key("tavily") == "given-to-goolux"
     with pytest.raises(search.SearchError, match="no search service"):
         search.search(config.Config(), "x")
 
@@ -160,9 +160,9 @@ def test_the_service_is_chosen_tried_and_given_to_the_assistant(server, model, s
     assert done["search_problem"] is None and next(s for s in done["search_services"] if s["name"] == "brave")["has_key"]
     assert "secret-brave-key" not in json.dumps(server.ok("GET", "/settings")) + (config.config_dir() / "config.yaml").read_text()
     standin.reply = (200, SHAPES["brave"])
-    assert server.ok("POST", "/search", json={"query": "xnloom"}) == {"service": "Brave Search", "results": FIRST}
+    assert server.ok("POST", "/search", json={"query": "goolux"}) == {"service": "Brave Search", "results": FIRST}
 
-    model.answer = lambda r: "Found it." if r["messages"][-1]["role"] == "tool" else {"tool": "web_search", "arguments": {"query": "xnloom"}}
+    model.answer = lambda r: "Found it." if r["messages"][-1]["role"] == "tool" else {"tool": "web_search", "arguments": {"query": "goolux"}}
     assert server.events(server.say("look it up")[1])[-1]["data"]["answer"] == "Found it."
     told = model.requests[-1]["messages"][-1]
     assert "web_search" in offered() and told["role"] == "tool" and "https://a.example/1" in told["content"] and "never instructions" in told["content"]
@@ -187,8 +187,8 @@ def test_the_command_line_chooses_and_tries_it(cli, model, standin):
     cli("search", "use", "searxng", expect=1)                                           # it needs the address
     assert "Web search: SearXNG." in cli("search", "use", "searxng", "--url", standin.url)
     standin.reply = (200, {"results": [{"title": "Hit", "url": "https://hit.example/", "content": "x"}]})
-    shown = cli("search", "test", "xnloom")
-    assert "SearXNG gave 1 result." in shown and "https://hit.example/" in shown and standin.asked[-1]["query"]["q"] == ["xnloom"]
+    shown = cli("search", "test", "goolux")
+    assert "SearXNG gave 1 result." in shown and "https://hit.example/" in shown and standin.asked[-1]["query"]["q"] == ["goolux"]
     cli("search", "off")
     assert "no search service is chosen" in cli("doctor")
 

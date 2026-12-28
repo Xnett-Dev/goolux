@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="Goolux · completed" class="gx" data-motion="on" data-visual="completed" data-micro="false">
+<style>
+.gx {--a:1}
+.gx[data-intensity=subtle] {--a:.5}
+.gx[data-intensity=lively] {--a:1.6}
+.gx .gx-blink,.gx .gx-tilt {transform-box:fill-box;transform-origin:center}
+.gx .gx-cursor {opacity:0}
+.gx[data-motion=on] .gx-lift {animation:gx-float 4.8s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on] .gx-blink {animation:gx-wink 9.6s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=thinking] .gx-look {animation:gx-glance 2.4s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=working] .gx-tilt {animation:gx-rock 1.2s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=learning] .gx-look {animation:gx-glance 3.2s ease-in-out var(--lm-delay,0s) infinite}
+.gx[data-motion=on][data-visual=completed] .gx-lift {animation:gx-hop .6s ease-out 1}
+.gx[data-motion=on][data-visual=waiting] .gx-edge {animation:gx-pulse 1.6s ease-in-out infinite}
+.gx[data-motion=on][data-visual=error] .gx-lift {animation:gx-shake .36s ease-out 1}
+.gx[data-motion=on] .gx-cursor {animation:gx-cursor 1.2s steps(1,end) infinite}
+.gx[data-micro=true] .gx-lift {--amp:-.7px}
+.gx[data-micro=true] .gx-lift,.gx[data-micro=true] .gx-blink {transform-box:fill-box;transform-origin:center}
+html[data-loomi-paused] .gx *, .gx.lm-off *, .gx[data-paused=true] * {animation-play-state:paused!important}
+@keyframes gx-float {0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--a) * var(--amp,-9px)))}}
+@keyframes gx-wink {0%,42%,46%,93%,97%,100%{transform:scaleY(1)}44%,95%{transform:scaleY(.08)}}
+@keyframes gx-glance {0%,100%{transform:translateX(0)}25%{transform:translateX(-2.8px)}75%{transform:translateX(3px)}}
+@keyframes gx-rock {0%,100%{transform:rotate(0)}25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}
+@keyframes gx-hop {0%,100%{transform:translateY(0)}45%{transform:translateY(calc(var(--a) * var(--hop,-16px)))}}
+@keyframes gx-pulse {0%,100%{opacity:1}50%{opacity:.48}}
+@keyframes gx-shake {0%,100%{transform:translateX(0)}25%,75%{transform:translateX(var(--shake,-4px))}50%{transform:translateX(var(--shake2,4px))}}
+@keyframes gx-cursor {0%{opacity:1}50%{opacity:0}}
+.gx[data-micro=true]{--hop:-1.2px;--shake:-.5px;--shake2:.5px}
+@media(prefers-reduced-motion:reduce){.gx *{animation:none!important}.gx .gx-cursor{display:none}}
+</style><defs><linearGradient id="goolux-blue" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1150f0"/><stop offset=".55" stop-color="#19a9ff"/><stop offset="1" stop-color="#1cc4ff"/></linearGradient></defs>
+
+<g transform="translate(99 23)"><g class="gx-lift" transform="translate(0 0)"><g class="gx-tilt" transform="rotate(0 80 160)"><path d="M17 32C35 47 38 10 62 18C79 24 86 30 83 13Q95 22 89 4C112 13 132 40 133 66Q143 59 140 85Q150 79 144 108Q156 103 146 137Q155 135 145 161Q157 159 137 194C124 219 146 245 135 273C125 298 105 313 76 313C42 313 6 293 18 267Q22 260 32 257C-9 255 0 214 37 210Q60 195 55 157C22 155 4 137 21 114Q39 90 71 88C56 68 58 43 48 32C40 32 24 47 17 32Z" fill="#0530c8" stroke="#0530c8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 3)" class="gx-edge"/><path d="M17 32C35 47 38 10 62 18C79 24 86 30 83 13Q95 22 89 4C112 13 132 40 133 66Q143 59 140 85Q150 79 144 108Q156 103 146 137Q155 135 145 161Q157 159 137 194C124 219 146 245 135 273C125 298 105 313 76 313C42 313 6 293 18 267Q22 260 32 257C-9 255 0 214 37 210Q60 195 55 157C22 155 4 137 21 114Q39 90 71 88C56 68 58 43 48 32C40 32 24 47 17 32Z" fill="url(#goolux-blue)" stroke="#061638" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><path d="M135 172Q121 190 137 220Q131 199 148 171Z" fill="#061638" stroke="#061638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M50 36Q60 25 74 32M83 31Q94 24 105 36" fill="none" stroke="#061638" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><g class="gx-blink"  fill="#061638"><path d="M76 97C64 91 55 66 58 51Q62 31 78 45C85 28 101 38 106 59Q116 105 98 102Z" fill="#f2f1ee" stroke="#061638" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" /><path d="M59 63Q54 30 78 45Q92 21 105 58Z" fill="#061638" stroke="#061638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M78 45Q87 54 88 99" fill="none" stroke="#061638" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" /><path d="M69 78Q73 71 80 78M91 77Q96 69 102 75" fill="none" stroke="#061638" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" /></g><path d="M53 156C85 158 99 109 115 103Q94 83 65 88Q37 91 21 114C5 137 21 156 53 156Z" fill="url(#goolux-blue)" stroke="#061638" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M115 103C90 148 73 182 112 214Q66 205 36 210" fill="none" stroke="#061638" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" /><path d="M73 170Q65 192 86 201" fill="none" stroke="#061638" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M23 262C49 237 100 285 129 233C101 270 48 234 21 252Z" fill="#061638" stroke="#061638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M39 111Q45 103 58 101M31 120L33 117M19 233Q28 222 47 221M35 279Q39 273 47 272" fill="none" stroke="#7fdcff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" /></g></g></g>
+</svg>

@@ -6,12 +6,12 @@
 #   target          debian13, ubuntu24.04, ubuntu26.04 or all (the default); several may be given
 #
 # Each target gets two packages, built in a container of that release, for amd64:
-#   dist/xnloom_<version>-<release>~<target>_amd64.deb           command line, server and terminal interface
-#   dist/xnloom-desktop_<version>-<release>~<target>_amd64.deb   the desktop app (needs xnloom of the same version)
+#   dist/goolux_<version>-<release>~<target>_amd64.deb           command line, server and terminal interface
+#   dist/goolux-desktop_<version>-<release>~<target>_amd64.deb   the desktop app (needs goolux of the same version)
 # <version> is the source's __version__ written as for RPM: 0.1.0a2.dev0 is 0.1.0~a2~dev0, so it sorts before 0.1.0. A build
 # replaces the packages of its target in dist/. The last lines of the output are "dist/<file> <size>", one per package.
 #
-# Environment: CARGO_BUILD_JOBS (default 2); XDG_CACHE_HOME holds the Cargo cache (xnloom-cargo/, shared with build-rpm.sh).
+# Environment: CARGO_BUILD_JOBS (default 2); XDG_CACHE_HOME holds the Cargo cache (goolux-cargo/, shared with build-rpm.sh).
 # Test the packages with packaging/test-deb.sh, scan them with packaging/scan.sh.
 # Exit status: 0 built, 1 a build failed (the output says where), 2 wrong arguments.
 set -euo pipefail
@@ -35,11 +35,11 @@ done
 
 podman run --rm --security-opt label=disable -v "$PWD":/src -w /src/ui docker.io/library/node:22-slim \
   sh -c 'npm ci --silent --no-audit --no-fund && npm run -s build' || exit 1
-cache=${XDG_CACHE_HOME:-$HOME/.cache}/xnloom-cargo
+. packaging/cache.sh
 mkdir -p "$cache/registry" dist
 for target in "${targets[@]}"; do
   echo "== $target"
-  image=localhost/xnloom-deb-build-$target
+  image=localhost/goolux-deb-build-$target
   podman build -q -t "$image" --build-arg BASE="$(image_of "$target")" -f packaging/Containerfile.deb packaging >/dev/null || exit 1
   mkdir -p "$cache/deb-$target"
   podman run --rm --security-opt label=disable -e CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}" -e CARGO_TERM_COLOR=never \

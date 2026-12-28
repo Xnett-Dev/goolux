@@ -1,11 +1,11 @@
 name: Something does not work
-description: A bug in xnloom
+description: A bug in goolux
 body:
   - type: textarea
     attributes: { label: What happened, description: "What you did, what you expected and what happened instead." }
     validations: { required: true }
   - type: input
-    attributes: { label: Version, description: "xnloom --version" }
+    attributes: { label: Version, description: "goolux --version" }
   - type: input
     attributes: { label: System and model server, placeholder: "Fedora 45, Ollama 0.13 with qwen3:8b" }
   - type: textarea

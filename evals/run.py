@@ -1,14 +1,14 @@
-"""Run xnloom's evaluation cases against a real model and write what happened.
+"""Run goolux's evaluation cases against a real model and write what happened.
 
     python evals/run.py --out report.json [--cases name,...] [--repeat N] [--timeout SECONDS] [--list]
 
 The model comes from the environment, never from a file in the repository:
-    XNLOOM_EVAL_URL     the server's address, for example http://127.0.0.1:11434/v1      (required)
-    XNLOOM_EVAL_MODEL   the model's name on that server                               (required)
-    XNLOOM_EVAL_KIND    the kind of provider, default openai-compatible
-    XNLOOM_EVAL_KEY     an API key, when the server needs one
-    XNLOOM_EVAL_LOCAL   1 when the model runs on hardware of your own (no limits of tool calls or time), 0 when not;
-                        default: decided from the address, as xnloom does
+    GOOLUX_EVAL_URL     the server's address, for example http://127.0.0.1:11434/v1      (required)
+    GOOLUX_EVAL_MODEL   the model's name on that server                               (required)
+    GOOLUX_EVAL_KIND    the kind of provider, default openai-compatible
+    GOOLUX_EVAL_KEY     an API key, when the server needs one
+    GOOLUX_EVAL_LOCAL   1 when the model runs on hardware of your own (no limits of tool calls or time), 0 when not;
+                        default: decided from the address, as goolux does
 
 Each case runs the whole harness as a person would use it: a session, a folder with files, the router, the tools, the
 sandbox, memory and skills. The case is then judged by what is on the disk and what the answer says, never by what the
@@ -492,22 +492,24 @@ def _commit() -> str:
 class Runner:
     def __init__(self, timeout: int, skills_off: tuple[str, ...] = ()):
         from xnloom import config
+        from xnloom.environment import setting
         from xnloom.providers.factory import KINDS
-        self.url, self.model = os.environ.get("XNLOOM_EVAL_URL"), os.environ.get("XNLOOM_EVAL_MODEL")
-        kind = os.environ.get("XNLOOM_EVAL_KIND", "openai-compatible")
+        self.url, self.model = setting("EVAL_URL"), setting("EVAL_MODEL")
+        kind = setting("EVAL_KIND", "openai-compatible")
         if not self.url or not self.model:
-            _problem("set XNLOOM_EVAL_URL and XNLOOM_EVAL_MODEL to the model to evaluate")
+            _problem("set GOOLUX_EVAL_URL and GOOLUX_EVAL_MODEL to the model to evaluate")
         if kind not in KINDS or KINDS[kind].sign_in:
-            _problem(f"XNLOOM_EVAL_KIND must be one of {', '.join(k for k in KINDS if not KINDS[k].sign_in)}")
+            _problem(f"GOOLUX_EVAL_KIND must be one of {', '.join(k for k in KINDS if not KINDS[k].sign_in)}")
         self.kind, self.timeout, self.config, self.skills_off = kind, timeout, config, skills_off
-        # XNLOOM_EVAL_KEY is what the provider named "eval" reads; nothing is written to the keyring.
-        self.home = Path(tempfile.mkdtemp(prefix="xnloom-eval-"))
+        # GOOLUX_EVAL_KEY is what the provider named "eval" reads; nothing is written to the keyring.
+        self.home = Path(tempfile.mkdtemp(prefix="goolux-eval-"))
 
     def harness(self, name: str = "check"):
+        from xnloom.environment import setting
         from xnloom.server.runtime import Harness
-        os.environ["XNLOOM_HOME"] = str(self.home / "homes" / name)
+        os.environ["GOOLUX_HOME"] = str(self.home / "homes" / name)
         shutil.rmtree(self.home / "homes" / name, ignore_errors=True)
-        local = {"1": True, "0": False}.get(os.environ.get("XNLOOM_EVAL_LOCAL", ""))
+        local = {"1": True, "0": False}.get(setting("EVAL_LOCAL", ""))
         self.config.save(self.config.Config(providers=[self.config.ProviderConfig("eval", self.kind, self.url, local)],
                                             default_model=f"eval/{self.model}"))
         if self.skills_off:     # a run without some skills, to measure what they add
@@ -638,7 +640,7 @@ def _combine(runs: list[dict]) -> dict:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Run xnloom's evaluation cases against a real model.")
+    parser = argparse.ArgumentParser(description="Run goolux's evaluation cases against a real model.")
     parser.add_argument("--out", help="where the report is written")
     parser.add_argument("--cases", help="names, separated by commas; default all")
     parser.add_argument("--repeat", type=int, default=1, help="runs per case; a case passes when most runs pass")
@@ -661,6 +663,7 @@ def main(argv: list[str] | None = None) -> None:
             _problem(f"unknown case {', '.join(unknown)}; --list shows them")
         chosen = [c for c in CASES if c.name in wanted]
     from xnloom import __version__
+    from xnloom.environment import setting
     from xnloom.permissions import sandbox
     if not sandbox.available():
         _problem("the cases run commands and code the model writes; that needs bubblewrap (bwrap), which is missing or not allowed here")
@@ -675,7 +678,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         runner.check_model()
         report = {"version": VERSION, "xnloom": __version__, "commit": _commit(), "model": f"{runner.kind}:{runner.model}",
-                  "local": os.environ.get("XNLOOM_EVAL_LOCAL"), "skills_off": list(skills_off), "warm_up_seconds": runner.warm_up(),
+                  "local": setting("EVAL_LOCAL"), "skills_off": list(skills_off), "warm_up_seconds": runner.warm_up(),
                   "started_at": datetime.now(UTC).isoformat(timespec="seconds"), "cases": []}
         for case in chosen:
             runs = [runner.run(case) for _ in range(max(1, args.repeat))]

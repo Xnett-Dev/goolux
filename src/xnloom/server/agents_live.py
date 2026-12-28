@@ -2,7 +2,7 @@
 
 Two sources give the same rows:
 
-- `local_rows` and `local_one`: xnloom's own assistants. Their work is the tasks of the sessions that use them, and a step is
+- `local_rows` and `local_one`: goolux's own assistants. Their work is the tasks of the sessions that use them, and a step is
   the newest event of a task that says what it does (a tool, a question, a model call).
 - `OpsCenter`: a harness that names itself `ops-center` in `/info` and has its agents behind its own API, next to the
   Harness Protocol at the same address. Read only, with the connection's own token: the agents (`GET /ai/agents`), the
@@ -56,7 +56,7 @@ def _what(arguments) -> str:
 
 
 def local_step(event: dict) -> dict | None:
-    """One event of an xnloom task as a step: `at`, `text`, `tool` (or None) and `kind` (step, tool, question, problem, done)."""
+    """One event of a goolux task as a step: `at`, `text`, `tool` (or None) and `kind` (step, tool, question, problem, done)."""
     kind, data, at = event["type"], event.get("data") or {}, event["at"]
     helper = f"{data['helper']}: " if data.get("helper") else ""
     tool = data.get("tool")

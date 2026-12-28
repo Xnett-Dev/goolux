@@ -1,6 +1,6 @@
-import { Brain, ChevronDown, Image, Paperclip, SendHorizontal, Server, SlidersHorizontal, Square, Terminal, X } from 'lucide-react'
+import { Brain, Check, ChevronDown, Gauge, Image, Paperclip, SendHorizontal, Server, SlidersHorizontal, Square, Terminal, X } from 'lucide-react'
 import { type ClipboardEvent, useEffect, useRef, useState } from 'react'
-import { type Picture, type Session, active, changed, isDevice } from './api'
+import { type Picture, type Session, type Thinking, active, changed, isDevice } from './api'
 import { Light } from './App'
 import { useLook } from './appearance'
 import { Menu } from './parts'
@@ -9,6 +9,12 @@ import { NAME } from './brand'
 
 const PICTURES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 const MAX_TEXT = 200_000
+const THINKING: [Thinking, string, string][] = [
+  ['auto', 'Auto', 'Use the server or assistant default.'],
+  ['fast', 'Fast', 'Ask the model to skip thinking.'],
+  ['smart', 'Smart', 'Ask the model to think before answering.'],
+  ['deep', 'Deep', 'Allow more room for thinking when available.'],
+]
 const MODES: Record<string, string> = { read: 'Read only', ask: 'Ask first', edit: 'Edit freely', auto: 'Automatic' }
 
 const base64 = (file: File) => new Promise<string>((done, fail) => {
@@ -43,6 +49,10 @@ export default function Composer({ session, running }: { session?: Session; runn
   const [attachments, setAttachments] = useState(selected.current)
   const sending = useRef(false)
   const [busy, setBusy] = useState(false)
+  const [draftThinking, setDraftThinking] = useState<Thinking>('auto')
+  const [savingThinking, setSavingThinking] = useState(false)
+  const supportsThinking = s.can('thinking_modes')
+  const thinking = session ? session.settings?.thinking ?? 'auto' : draftThinking
   const [drop, setDrop] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const textFile = useRef<HTMLInputElement>(null)
@@ -80,7 +90,7 @@ export default function Composer({ session, running }: { session?: Session; runn
   const send = async () => {
     const files = selected.current
     const box = area.current
-    if (!box || sending.current || running || failed || (!box.value.trim() && !files.length)) return
+    if (!box || sending.current || savingThinking || running || failed || (!box.value.trim() && !files.length)) return
     const draft = box.value
     sending.current = true
     setBusy(true)
@@ -95,7 +105,10 @@ export default function Composer({ session, running }: { session?: Session; runn
       }
       // Changing session or harness unmounts this box. Never send into its replacement.
       if (area.current !== box) return
-      const id = session?.id ?? (await active.post('/sessions', { agent, ...(workspace ? { workspace_id: workspace.id } : {}), ...(model === 'auto' ? {} : { model }) })).id
+      const id = session?.id ?? (await active.post('/sessions', {
+        agent, ...(workspace ? { workspace_id: workspace.id } : {}), ...(model === 'auto' ? {} : { model }),
+        ...(supportsThinking && thinking !== 'auto' ? { settings: { thinking } } : {}),
+      })).id
       if (area.current !== box) return
       await active.post(`/sessions/${id}/messages`, { text: parts.filter(Boolean).join('\n\n'), images })
       changed('/sessions')
@@ -106,6 +119,12 @@ export default function Composer({ session, running }: { session?: Session; runn
     } catch (e) { s.fail(e) } finally { sending.current = false; setBusy(false) }
   }
   const change = (values: object) => active.patch(`/sessions/${session!.id}`, values).then(() => changed('/sessions'), s.fail)
+  const pickThinking = async (value: Thinking) => {
+    if (busy || running || savingThinking || value === thinking) return
+    if (!session) return setDraftThinking(value)
+    setSavingThinking(true)
+    try { await change({ settings: { thinking: value } }) } finally { setSavingThinking(false) }
+  }
   const pickModel = (name: string) => session ? change({ model: name }) : s.pickModel(name)
   const pickMode = (mode: string) => active.patch(`/workspaces/${workspace!.id}`, { mode }).then(() => changed('/workspaces', '/sessions'), s.fail)
   const folder = async () => {
@@ -130,12 +149,22 @@ export default function Composer({ session, running }: { session?: Session; runn
       </div>}
       <textarea ref={area} readOnly={busy} rows={1} aria-label="Message" placeholder={`Ask ${NAME} anything…`} value={s.draft} onChange={e => s.setDraft(e.target.value)} onPaste={paste}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() } }} />
-      <div className="tools">
+      <div className={supportsThinking ? 'tools with-thinking' : 'tools'}>
         <Menu trigger={toggle => <button type="button" className="pick" aria-label="Model" onClick={toggle}><Brain /><span className="cut">{modelTitle(model === 'auto' ? s.standard : model)}</span><ChevronDown /></button>}>
           <button type="button" className={model === 'auto' ? 'on' : ''} onClick={() => pickModel('auto')}>{s.standard === 'auto' ? 'Automatic' : 'Standard'}<small>{autoHint(s.standard)}</small></button>
           {s.models.map(m => <button type="button" key={m.name} className={model === m.name ? 'on' : ''} onClick={() => pickModel(m.name)}>{m.id}<small>{m.provider} · {m.local ? 'local' : 'remote service'}</small></button>)}
           {!s.models.length && <button type="button" onClick={() => s.go('models')}>Add a model provider…</button>}
         </Menu>
+        {supportsThinking && <Menu className="menu thinking-menu" trigger={toggle => <button type="button" className="pick thinking-pick"
+          aria-label="Thinking mode" title={`Thinking mode for this session (${thinking})`} disabled={busy || savingThinking || !!running} onClick={toggle}>
+          <Gauge /><span className="cut">{thinking === 'auto' ? 'Thinking' : THINKING.find(([key]) => key === thinking)?.[1]}</span><ChevronDown />
+        </button>}>
+          <h4>Thinking mode</h4>
+          {THINKING.map(([key, label, hint]) => <button type="button" key={key} aria-pressed={thinking === key} className={thinking === key ? 'on' : ''} onClick={() => pickThinking(key)}>
+            <span>{label}<small>{hint}</small></span>{thinking === key && <Check aria-hidden />}
+          </button>)}
+          <p className="menu-note dim">For this conversation on supported models.</p>
+        </Menu>}
         <Menu trigger={toggle => <button type="button" className="pick" aria-label="Harness" onClick={toggle}><Server /><Light /><span className="cut">{s.profile.name}</span><ChevronDown /></button>}>
           {s.settings.profiles.map(p => <button type="button" key={p.name} className={p.name === s.profile.name ? 'on' : ''} onClick={() => s.connect(p.name)}>{p.name}<small>{p.url === 'local' ? 'Runs on this computer' : p.url}</small></button>)}
         </Menu>
@@ -163,7 +192,7 @@ export default function Composer({ session, running }: { session?: Session; runn
         </Menu>}
         {running
           ? <button type="button" className="send stop" title="Stop" aria-label="Stop" onClick={() => active.post(`/tasks/${running}/cancel`).catch(s.fail)}><Square fill="currentColor" /></button>
-          : <button className="send" title="Send" aria-label="Send" disabled={busy || failed || !s.info}>{busy ? <i className="busy" /> : <SendHorizontal />}</button>}
+          : <button className="send" title="Send" aria-label="Send" disabled={busy || savingThinking || failed || !s.info}>{busy ? <i className="busy" /> : <SendHorizontal />}</button>}
       </div>
     </form>
   )

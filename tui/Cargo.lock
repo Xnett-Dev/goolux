@@ -519,6 +519,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "goolux-tui"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "futures-util",
+ "ratatui",
+ "reqwest",
+ "serde_json",
+ "tokio",
+ "unicode-width",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2277,19 +2290,6 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
-
-[[package]]
-name = "xnloom-tui"
-version = "0.1.0"
-dependencies = [
- "crossterm",
- "futures-util",
- "ratatui",
- "reqwest",
- "serde_json",
- "tokio",
- "unicode-width",
-]
 
 [[package]]
 name = "yoke"

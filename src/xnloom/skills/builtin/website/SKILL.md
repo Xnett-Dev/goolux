@@ -2,9 +2,9 @@
 name: website
 description: "Build a website or landing page that follows best practice: semantic HTML, accessibility, speed, SEO and security headers, with checks that prove it. For static sites and simple front ends."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Web Development
   permissions: "read, edit, run"

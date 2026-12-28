@@ -103,7 +103,7 @@ def test_runtime_sample(cli, model, record_property):
     print(json.dumps(metrics))
     for key, value in metrics.items():
         record_property(key, value)
-        if limit := os.environ.get("XNLOOM_MAX_" + key.upper()):
+        if limit := os.environ.get("GOOLUX_MAX_" + key.upper(), os.environ.get("XNLOOM_MAX_" + key.upper())):
             assert value <= float(limit), (key, value, limit)
 
 

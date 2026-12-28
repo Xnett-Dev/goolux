@@ -21,7 +21,7 @@ database for an application, Postfix with logins on the submission port, Prometh
 judged by the real program's own check (`nginx -t`, `named-checkzone`, `systemd-analyze verify`, `sshd -t`, `hadolint`, `nft -c`
 and loading the rules, `shellcheck`, a PostgreSQL server with the written `pg_hba.conf`, `postfix check`, `promtool`,
 `ansible-lint`) and rules of good practice. The checks run in
-containers without network, so nothing is installed: `podman build -t xnloom-checkers evals/checkers`,
+containers without network, so nothing is installed: `podman build -t goolux-checkers evals/checkers`,
 `podman pull docker.io/hadolint/hadolint:latest-alpine` and `podman pull docker.io/library/postgres:16` once; `--list` says what is missing. `--skills-off website,dns,...`
 runs without some skills, to measure what they add:
 
@@ -32,7 +32,7 @@ python evals/compare.py without.json with.json
 ```
 
 ```
-export XNLOOM_EVAL_URL=http://127.0.0.1:11434/v1 XNLOOM_EVAL_MODEL=qwen3:8b   # XNLOOM_EVAL_KIND, _KEY, _LOCAL when needed
+export GOOLUX_EVAL_URL=http://127.0.0.1:11434/v1 GOOLUX_EVAL_MODEL=qwen3:8b   # GOOLUX_EVAL_KIND, _KEY, _LOCAL when needed
 python evals/run.py --out before.json --repeat 3          # on the commit you compare with
 python evals/run.py --out after.json --repeat 3           # on the candidate
 python evals/compare.py before.json after.json            # better, same or worse, and why
@@ -45,7 +45,7 @@ model; the report says when they differ. The judges have their own tests (`tests
 ## 2. A release candidate
 
 ```
-XNLOOM_PRIVATE_PATTERNS=~/private-patterns packaging/candidate.sh 0.2.0 out/
+GOOLUX_PRIVATE_PATTERNS=~/private-patterns packaging/candidate.sh 0.2.0 out/
 ```
 
 It takes the committed files of an allowlist (no history, nothing untracked), stops when any of them looks private (addresses of
@@ -58,7 +58,9 @@ changelog since the last tag `v*`, release notes, checksums and `manifest.json`.
 
 Look at the manifest's checks, the evaluation and the release notes. Then tag the commit `v<version>` and push the tag: the Release
 workflow builds the packages again on GitHub, scans them, and makes a **draft** release with the packages, the contents list
-(`xnloom.cdx.json`) and `SHA256SUMS`. Read the draft, add the release notes, and publish it by hand. xnloom is licensed under Apache-2.0 (`LICENSE`, `NOTICE`); the packages carry it.
+(`goolux.cdx.json`) and `SHA256SUMS`. Read the draft and add the release notes.
+Sign the RPMs, create detached signatures for the DEBs and regenerate the checksums using the final download names.
+Sign the checksum list, include the public key and verify the [download instructions](installation.md#verify-the-download) before publishing by hand. goolux is licensed under Apache-2.0 (`LICENSE`, `NOTICE`); the packages carry it.
 
 ## Versions and channels
 
@@ -72,9 +74,10 @@ Versions follow [semantic versioning](https://semver.org), written as Python wri
 | Beta | a tag with `a`, `b` or `rc` (`v0.2.0b1`) | a draft pre-release |
 | Stable | a tag without (`v0.2.0`), after it has been beta | a draft release |
 
-A tag must be the version in `src/xnloom/__init__.py`, or the Release workflow stops. Skills and model profiles are released from
-their own repositories and update without a new release of xnloom (`xnloom skills update`, `xnloom profiles update`); the
-packages contain the versions they were built with.
+A tag must be the version in `src/xnloom/__init__.py`, or the Release workflow stops. Every package includes a snapshot of the
+[built-in skills](../src/xnloom/skills/builtin/) and [model profiles](../src/xnloom/routing/profiles/).
+`goolux skills update` and `goolux profiles update` fetch user-installed libraries from their original sources.
+Preserve those sources across upgrades. Check access while signed out before adding links to external repositories.
 
 ## Branches
 

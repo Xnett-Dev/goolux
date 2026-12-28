@@ -1,25 +1,35 @@
 <p align="center">
-  <img src="brand/xnloom-banner.svg" alt="xnloom. Your models. Your memory. Your intelligence. The open-source, local-first AI harness. By Xnett." width="760">
+  <img src="brand/goolux-banner.svg" alt="goolux" width="760">
 </p>
 
-# xnloom
+# goolux
 
 **Your models. Your memory. Your intelligence.**
 
-xnloom, by Xnett, is an AI assistant that runs on your own computer. It chats, reads and changes the files of a project, runs
+goolux, by Xnett, is an AI assistant that runs on your own computer. It chats, reads and changes the files of a project, runs
 commands in a sandbox, remembers what you ask it to, and works with the models you choose: on your own machine, or from a
-provider. The same local server is behind all three ways to use it:
+provider. The same local server handles requests from all four interfaces.
 
-- **`xnloom`** in a terminal: the full-screen interface, or one question with `xnloom chat "..."`
-- **xnloom desktop**, the window, for Linux
-- **scripts**: `xnloom chat --json` prints every event as a line of JSON
+- **`goolux`** in a terminal: the full-screen interface, or one question with `goolux chat "..."`
+- **goolux desktop**, the window, for Linux
+- **goolux web** in the browser on a [paired device](#on-your-phone)
+- **scripts**: `goolux chat --json` prints every event as a line of JSON
 
-**[Download 0.1.0a6 for Linux](https://github.com/Xnett-Dev/xnloom/releases/tag/v0.1.0a6)** · [Install and verify](docs/installation.md#install) · [Benchmarks](#benchmarks) · [Apache-2.0](LICENSE)
+**[Download 0.1.0a7 for Linux](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a7)** · [Install and verify](docs/installation.md#install) · [Benchmarks](#benchmarks) · [Apache-2.0](LICENSE)
+
+## How it looks
+
+The [blue mascot](brand/loomi/README.md) follows each session, from choosing a model through approvals, tools and checks.
+These views use a disposable workspace and a scripted model.
+
+<p align="center"><img src="docs/images/goolux-phone.png" alt="goolux on a phone" width="275"></p>
+
+<p align="center"><img src="docs/images/goolux-terminal.png" alt="goolux terminal interface" width="850"></p>
 
 ## What it does
 
 - **Any model.** Ollama, llama.cpp, LM Studio, MLX, vLLM and every other server with the OpenAI API; OpenAI, a ChatGPT plan,
-  Anthropic, Google Gemini, Mistral and OpenRouter. Use one, or let xnloom choose per request and say why.
+  Anthropic, Google Gemini, Mistral and OpenRouter. Use one, or let goolux choose per request and say why.
 - **Local first.** A switch keeps everything on your own machines. An assistant can have that rule for itself.
 - **You decide.** Reading is free; changes and commands are asked about, with the change shown first. You choose how much to allow.
 - **Memory and skills.** Facts you can see, change and delete, kept apart per project. Skills in the open Agent Skills format,
@@ -33,7 +43,7 @@ provider. The same local server is behind all three ways to use it:
 - **Made for small models.** An outline of the project, search of the code by meaning, the project's own checkers, and its
   tests run before an answer that changed files, with one chance to fix what broke.
 
-xnloom sends no statistics and contacts nothing but the models, servers, search service and pages you use it with.
+goolux sends no statistics and contacts nothing but the models, servers, search service and pages you use it with.
 
 ## On your phone
 
@@ -44,15 +54,15 @@ ways in; the [guide](docs/guide.md#on-your-phone) has the details.
 
 1. Tailscale on the computer and the phone, signed in to the same tailnet.
 2. In the Tailscale admin console, under DNS: MagicDNS and HTTPS Certificates on. On Linux, once: `sudo tailscale set --operator=$USER`.
-3. Settings > Devices > Use Tailscale, or `xnloom device tailscale on`. The phone opens `https://<computer>.<tailnet>.ts.net/`.
+3. Settings > Devices > Use Tailscale, or `goolux device tailscale on`. The phone opens `https://<computer>.<tailnet>.ts.net/`.
 4. Settings > Devices > Add a device > Make a code, and scan it with the phone.
 
 **Your own proxy and VPN**, for example Nginx Proxy Manager and WireGuard (step by step in
 [installation](docs/installation.md#nginx-proxy-manager-and-wireguard-step-by-step)):
 
-1. A name for xnloom that points at the proxy, in your local DNS (`xnloom.home.example`).
-2. In xnloom's `network:` settings: `host` (the computer's address, `192.0.2.10`), `port` (`8790`), `public_url`
-   (`https://xnloom.home.example/`) and `trusted_proxies` (the proxy, `198.51.100.5/32`). The firewall opens that port to the
+1. A name for goolux that points at the proxy, in your local DNS (`goolux.home.example`).
+2. In goolux's `network:` settings: `host` (the computer's address, `192.0.2.10`), `port` (`8790`), `public_url`
+   (`https://goolux.home.example/`) and `trusted_proxies` (the proxy, `198.51.100.5/32`). The firewall opens that port to the
    proxy only.
 3. A proxy host to `http://192.0.2.10:8790` with a Let's Encrypt certificate (a DNS challenge works for a name only on your
    network), Force SSL, and `X-Forwarded-For` set from the real connection.
@@ -60,27 +70,34 @@ ways in; the [guide](docs/guide.md#on-your-phone) has the details.
 
 ## Start
 
-**[0.1.0a6](https://github.com/Xnett-Dev/xnloom/releases/tag/v0.1.0a6) is an alpha release.** Start with a local model and a project you can restore.
+Already installed? Read [Upgrading from xnloom](docs/installation.md#upgrading-from-xnloom) first.
+
+**[0.1.0a7](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a7) is an alpha release.** Start with a local model and a project you can restore.
 Connected operation depends on the remote server's capabilities. Paired devices need a server that
 enforces device file policy to open files over a connection.
 
-The 0.1.0a6 Linux packages target Fedora 45, Debian 13 and Ubuntu 24.04 and 26.04 (command line, terminal and desktop) and AlmaLinux 10
+The 0.1.0a7 Linux packages target Fedora 45, Debian 13 and Ubuntu 24.04 and 26.04 (command line, terminal and desktop) and AlmaLinux 10
 (command line and terminal), x86-64.
 
 Follow the [installation guide](docs/installation.md#install) for your distribution. With a local model server running,
-set up xnloom, check that it can reach the model and open a project.
+set up goolux, check that it can reach the model and open a project.
 
 ```sh
-xnloom setup
-xnloom doctor
-cd my-project && xnloom
+goolux setup
+goolux doctor
+cd my-project && goolux
 ```
 
-For a single read-only question about a folder, use `xnloom chat --folder my-project --session-mode read -- "Where are the tests?"`.
+For a single read-only question about a folder, use `goolux chat --folder my-project --session-mode read -- "Where are the tests?"`.
 This leaves the project's saved permission mode unchanged. A model can answer without verifying a change.
 Open **How this was answered** to check the Core version and any test results.
 
 ## Benchmarks
+
+<details>
+<summary>Historical results from December 2026, before the rename</summary>
+
+These measurements use the names and versions recorded during testing. They cover earlier builds of the project.
 
 ### 0.1.0a6 and Pi-Bolt with one local model
 
@@ -150,6 +167,8 @@ though it lost one of the six paired runs. These results cover an unreleased can
 
 [See all 12 runs, token counts and test method](docs/cross-language.md)
 
+</details>
+
 ## More
 
 - [Installation](docs/installation.md): packages, first start, upgrade, rollback and removal
@@ -163,5 +182,5 @@ though it lost one of the six paired runs. These results cover an unreleased can
 
 ## Name and logo
 
-The name is written in lower case: xnloom, also at the start of a sentence, and its parts the same way (xnloom desktop,
-xnloom core, xnloom CLI). The logo files, colours and fonts are in [brand/](brand/README.md).
+The name is written in lower case: goolux, also at the start of a sentence, and its parts the same way (goolux desktop,
+goolux core, goolux CLI). The logo files, colours and fonts are in [brand/](brand/README.md).

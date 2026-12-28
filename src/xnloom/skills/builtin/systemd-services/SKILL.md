@@ -2,9 +2,9 @@
 name: systemd-services
 description: "Write systemd units: a service for a program, a timer instead of cron, a user service, with restart rules and sandboxing, checked with systemd-analyze."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Linux Administration
   permissions: "read, edit, run"

@@ -8,15 +8,20 @@ from pathlib import Path
 
 BRAND: dict = json.loads((Path(__file__).with_name("brand.json")).read_text(encoding="utf-8"))
 
-NAME: str = BRAND["name"]                 # always written in lower case: xnloom
+NAME: str = BRAND["name"]                 # always written in lower case: goolux
 COMPANY: str = BRAND["company"]
-BYLINE: str = BRAND["byline"]             # "xnloom, by Xnett"
+BYLINE: str = BRAND["byline"]             # "goolux, by Xnett"
 TAGLINE: str = BRAND["tagline"]
 DESCRIPTION: str = BRAND["description"]
-PARTS: dict[str, str] = BRAND["parts"]    # "desktop": "xnloom desktop", ...
+PARTS: dict[str, str] = BRAND["parts"]    # "desktop": "goolux desktop", ...
 
 
 def repository(which: str = "app") -> str:
     """The address of one of the product's repositories on GitHub."""
     github = BRAND["github"]
     return f"https://github.com/{github['organisation']}/{github['repositories'][which]}"
+
+
+def server_name(info: dict) -> str:
+    """The v1 server ID is stable, even when the other end predates the rename."""
+    return NAME if info.get("server") == "xnloom" else str(info.get("server"))

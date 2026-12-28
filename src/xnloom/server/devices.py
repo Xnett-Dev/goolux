@@ -77,7 +77,7 @@ def _host(value: bytes) -> str:
 @dataclass
 class Network:
     """How other devices reach this server: through your proxy (the address they open, and the proxies in front of it), and
-    through Tailscale (its https address in your tailnet, and xnloom's listener that `tailscale serve` passes requests to)."""
+    through Tailscale (its https address in your tailnet, and goolux's listener that `tailscale serve` passes requests to)."""
     public_url: str | None = None
     trusted_proxies: list = field(default_factory=lambda: ["127.0.0.1/32", "::1/128"])
     tailscale_url: str | None = None

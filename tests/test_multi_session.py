@@ -235,9 +235,9 @@ def test_a_session_gets_a_worktree_of_its_own(server, project):
     made = server.ok("POST", f"/sessions/{first}/worktree", json={})
     assert made["path"] != str(project) and made["mode"] == "edit" and (made["path"] + "/main.py")
     row = server.ok("GET", f"/sessions/{first}")
-    assert row["workspace_id"] == made["id"] and row["settings"]["worktree"]["branch"] == f"xnloom/{first[:8]}"
+    assert row["workspace_id"] == made["id"] and row["settings"]["worktree"]["branch"] == f"goolux/{first[:8]}"
     branches = subprocess.run(["git", "-C", str(project), "branch", "--list"], capture_output=True, text=True).stdout
-    assert f"xnloom/{first[:8]}" in branches
+    assert f"goolux/{first[:8]}" in branches
     assert server.post(BASE + f"/sessions/{first}/worktree", json={"branch": "../bad"}).status_code == 400
     plain = session(server)
     assert server.post(BASE + f"/sessions/{plain}/worktree", json={}).json()["error"]["code"] == "no_workspace"

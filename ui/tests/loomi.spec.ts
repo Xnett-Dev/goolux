@@ -1,4 +1,4 @@
-// Loomi's rules without a window: the cases the terminal interface passes too (tests/loomi_cases.json), and what may be said.
+// The mascot's rules without a window: the cases the terminal interface passes too (tests/loomi_cases.json), and what may be said.
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { type Spec, effective, fromSession, normal, start, step, view } from '../src/loomi/machine'
@@ -42,8 +42,8 @@ test('a message of its own only comes with the event that is meant by it', () =>
   for (const message of seen) expect(own.has(message) || tied.has(message), message).toBe(true)
   for (const message of SPEC.reserved) expect(seen.has(message), message).toBe(false)
   // The plain events of a model call never give a message of a particular activity.
-  for (const type of ['model_call', 'status']) expect(view(SPEC, step(SPEC, start(), { type, data: { text: 'x' }, at: 0 }), 0).message).toBe('Looming...')
-  expect(SPEC.states.thinking.message).toBe('Looming...')
+  for (const type of ['model_call', 'status']) expect(view(SPEC, step(SPEC, start(), { type, data: { text: 'x' }, at: 0 }), 0).message).toBe('Thinking...')
+  expect(SPEC.states.thinking.message).toBe('Thinking...')
   // Every state's look has an SVG file and terminal frames.
   for (const s of Object.values(SPEC.states)) expect(SPEC.visuals).toContain(s.visual)
 })

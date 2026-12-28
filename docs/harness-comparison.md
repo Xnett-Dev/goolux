@@ -1,5 +1,7 @@
 # Four harnesses, one local model
 
+These historical measurements retain the product name used in the tests.
+
 Development commit `624050a2f122`. These results predate the 0.1.0a6 release candidate.
 
 22 December 2026 · Qwen 4 35B-A3B IQ4_XS · Apple Silicon Mac · Linux clients

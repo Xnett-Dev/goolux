@@ -1,10 +1,10 @@
-// Loomi's state, from the events of one task. Pure: no screen, no storage, no clock of its own, so the tests run it as it is
+// The mascot's state, from the events of one task. Pure: no screen, no storage, no clock of its own, so the tests run it as it is
 // and tui/src/loomi.rs follows the same rules (tests/loomi_cases.json holds the cases both must pass). Which event gives which
 // state and message is written in src/xnloom/loomi.json; only the counting (tools, helpers, open questions) is here.
 
 /** A state and, when the event says more than the state, a message of its own. */
 export type Pair = [string, string?]
-export interface LoomiSettings {
+export interface MascotSettings {
   mode: 'minimal' | 'loomi' | 'animated'; show: boolean; animations: boolean; welcome: boolean; thinking: boolean; tabs: boolean; background: boolean
   intensity: 'subtle' | 'normal' | 'lively'; reduce_motion: 'system' | 'on' | 'off'; loom_messages: boolean; technical_messages: boolean; size: 'small' | 'medium' | 'large'
 }
@@ -15,7 +15,7 @@ export interface Spec {
   completed_ms: number
   events: Record<string, Pair>; tools: Record<string, Pair>; rules: Record<string, Pair>; sessions: Record<string, Pair>; background: Record<string, Pair>
   reserved: string[]
-  settings: LoomiSettings
+  settings: MascotSettings
   choices: Record<'mode' | 'intensity' | 'reduce_motion' | 'size', string[]>
   palette: Record<string, string>
 }
@@ -102,7 +102,7 @@ export function fromBackground(spec: Spec, kind: string): View | null {
 }
 
 /** Settings as they were kept, with every unknown or missing value replaced by the standard one. */
-export function normal(spec: Spec, given: any): LoomiSettings {
+export function normal(spec: Spec, given: any): MascotSettings {
   const out: any = { ...spec.settings }
   if (given && typeof given === 'object') for (const [key, standard] of Object.entries(spec.settings)) {
     const value = given[key]
@@ -111,10 +111,10 @@ export function normal(spec: Spec, given: any): LoomiSettings {
   return out
 }
 
-/** What the settings mean together. Minimal shows only the technical messages, as before Loomi; Loomi shows the figure still,
- * Animated moves it. Without the loom messages the technical ones are always shown, so the status is never empty. */
+/** What the settings mean together. Minimal shows only technical messages. Static shows a still figure.
+ * Animated moves it. Without brief messages the technical ones are always shown, so the status is never empty. */
 export interface Effective { figure: boolean; motion: boolean; loom: boolean; technical: boolean; welcome: boolean; thinking: boolean; tabs: boolean; background: boolean }
-export function effective(s: LoomiSettings, systemReduced: boolean): Effective {
+export function effective(s: MascotSettings, systemReduced: boolean): Effective {
   const figure = s.mode !== 'minimal' && s.show
   const loom = s.mode !== 'minimal' && s.loom_messages
   const reduced = s.reduce_motion === 'on' || (s.reduce_motion === 'system' && systemReduced)

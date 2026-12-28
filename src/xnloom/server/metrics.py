@@ -1,7 +1,7 @@
 """What this computer is doing right now. A value that cannot be measured is None, never a guess.
 
 GPUs: NVIDIA through nvidia-smi (use, memory, temperature, power draw) and AMD through the kernel's files (use, memory and,
-where its sensor reports them, temperature and power). Apple's unified memory is not measured here: xnloom runs on Linux."""
+where its sensor reports them, temperature and power). Apple's unified memory is not measured here: goolux runs on Linux."""
 from __future__ import annotations
 
 import shutil
@@ -56,7 +56,7 @@ def _amd() -> list[dict]:
 
 
 def read(folder: str | None = None) -> dict:
-    """Measured at most once a second, however many clients ask. folder: the disk is the one that holds it (xnloom's data)."""
+    """Measured at most once a second, however many clients ask. folder: the disk is the one that holds it (goolux's data)."""
     with _lock:
         if time.monotonic() - _cache["at"] > 1:
             data = {"cpu": None, "memory_used": None, "memory_total": None, "disk_used": None, "disk_total": None, "uptime": None,
