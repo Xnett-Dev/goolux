@@ -189,4 +189,6 @@ test('a session refresh can complete the same turn before its stream finishes', 
   await page.reload()
   await expect(page.getByText('Session completion', { exact: true })).toBeVisible()
   await expect(page.locator('.mascot-moment')).toHaveCount(0)
+  // The refresh on reload may still be in flight when the saved session appears.
+  await page.unrouteAll({ behavior: 'wait' })
 })
