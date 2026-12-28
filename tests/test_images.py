@@ -143,7 +143,7 @@ def test_a_link_to_another_place_is_fetched_only_where_it_may_lead(pictures, mon
     try:
         pictures.link = f"{other.url}/files/out.png"
         with pytest.raises(ImageError, match="private network; it is not fetched"):
-            ImageClient(pictures.url, "m", "secret-key").generate("x")          # a server on the internet cannot send xnloom here
+            ImageClient(pictures.url, "m", "secret-key").generate("x")          # a server on the internet cannot send goolux here
         assert ImageClient(pictures.url, "m", "secret-key", local=True).generate("x") == [PICTURE]
         assert other.asked[-1]["authorization"] is None                         # never the key to another place
         # The name is looked up once and that address is the one connected to: a second answer cannot move it.
@@ -193,12 +193,12 @@ def test_only_pictures_are_kept_and_no_answer_is_read_past_its_limit(pictures, m
     # An answer, and a refusal, are read only up to their limit.
     monkeypatch.setattr(provider, "MAX_ANSWER", 1000)
     pictures.raw = b"x" * 5000
-    with pytest.raises(ImageError, match="sent more than xnloom reads"):
+    with pytest.raises(ImageError, match="sent more than goolux reads"):
         ImageClient(pictures.url, "m").generate("x")
     monkeypatch.setattr(provider, "MAX_ANSWER", 10_000)
     monkeypatch.setattr(provider, "MAX_ERROR", 1000)
     pictures.status = 500
-    with pytest.raises(ImageError, match="sent more than xnloom reads"):
+    with pytest.raises(ImageError, match="sent more than goolux reads"):
         ImageClient(pictures.url, "m").generate("x")
 
 

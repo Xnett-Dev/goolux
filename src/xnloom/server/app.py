@@ -1,7 +1,7 @@
 """Harness Protocol v1 over HTTP, for the harness on this machine. docs/protocol.md describes it.
 
 Every client uses only this: the desktop app, the terminal interface and the command line. A remote harness (Ops Center,
-or another xnloom) speaks the same protocol. Its address and token stay here: a client asks for /connect/<profile>/...,
+or another goolux) speaks the same protocol. Its address and token stay here: a client asks for /connect/<profile>/...,
 and this server passes the request on.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 
-from xnloom import __version__
+from xnloom import __version__, brand
 from xnloom import config as configuration
 from xnloom.memory.engine import MemoryRefused
 from xnloom.permissions import policy, sandbox
@@ -161,7 +161,7 @@ class _Guard:
 
     async def _check(self, scope, receive, send, headers):
         here, address = self.network.look(scope)
-        scope["xnloom.address"] = address
+        scope["goolux.address"] = address
         if not here and (why := self.network.refuses(scope, (scope.get("client") or ("", 0))[0])):
             return await _problem("forbidden", why, 403)(scope, receive, send)
         if scope["path"] in SIGN_IN:
@@ -169,7 +169,7 @@ class _Guard:
         given = headers.get(b"authorization", b"").removeprefix(b"Bearer ")
         if here and hmac.compare_digest(given, self.token):
             if headers.get(b"x-xnloom-device-policy") == b"1":
-                scope["xnloom.restricted"] = True
+                scope["goolux.restricted"] = True
             return await self.app(scope, receive, send)
         # A device's token works from this computer too (a browser here that was paired), with the same limits. Checking it and
         # watching for its removal happen at once: a removal in between would leave this request open.
@@ -185,7 +185,7 @@ class _Guard:
             # Through Tailscale, the request also ends when Tailscale is turned off.
             if self.network.through_tailscale(scope) and (through := self.network.watch_tailscale(loop, gone)) is None:
                 return await _problem("forbidden", "Tailscale is off for this harness", 403)(scope, receive, send)
-            scope["xnloom.device"] = device_id
+            scope["goolux.device"] = device_id
             # Revoking this token also signals its own watcher. Let the sign-out response reach the caller.
             if scope["method"] == "POST" and scope["path"] == BASE + "/devices/sign-out":
                 return await self.app(scope, receive, send)
@@ -295,7 +295,7 @@ class Api:
         self.devices = Devices(harness.store)
         self.terminals = Terminals() if terminals and possible() else None
         self.connections = Connections()
-        self.tunnels = Tunnels()        # connections over SSH to xnloom on another computer of your own
+        self.tunnels = Tunnels()        # connections over SSH to goolux on another computer of your own
         self.sign_ins: dict[str, SignIn] = {}
         self.remote = httpx.AsyncClient(timeout=httpx.Timeout(30, read=None), trust_env=True)
         self.near: dict[str, tuple[str, httpx.AsyncClient]] = {}     # per SSH connection: its tunnel's socket, and a client for it
@@ -335,7 +335,7 @@ class Api:
         # started_at changes only when the server starts again: a client that sees another value knows that running tasks were
         # interrupted and terminals closed, and that it did not merely lose its connection.
         own = ["terminal", "folders"] if self.terminals and not device else []
-        return {"protocol": PROTOCOL, "server": "xnloom", "version": __version__, "name": self.name, "user": None, "capabilities": [*(c for c in CAPABILITIES if not (device and c in DEVICE_LACKS)), "devices", *own],
+        return {"protocol": PROTOCOL, "server": "xnloom", "product": brand.NAME, "version": __version__, "name": self.name, "user": None, "capabilities": [*(c for c in CAPABILITIES if not (device and c in DEVICE_LACKS)), "devices", *own],
                 "modes": policy.MODES, "sandbox": sandbox.describe(), "provider_kinds": {k: asdict(v) for k, v in KINDS.items()},
                 "started_at": self.started, "core": self.h.core, **({"device": self.devices.get(device)} if device else {})}
 
@@ -348,7 +348,7 @@ class Api:
         _pick(data, name=str, via=str)
         ways = self.network.addresses()
         if not ways:
-            raise Refused("not_configured", "other devices are not set up: use Tailscale (Settings > Devices, or xnloom device tailscale on), "
+            raise Refused("not_configured", "other devices are not set up: use Tailscale (Settings > Devices, or goolux device tailscale on), "
                           "or give the address they open through your TLS proxy as network: public_url; see “On your phone” in the guide", 409)
         way = next((w for w in ways if w["via"] == data["via"]), None) if data.get("via") else ways[0]
         if way is None:
@@ -363,9 +363,9 @@ class Api:
         return tailscale.describe(self.h.config.network, self._listening())
 
     def change_tailscale(self, data):
-        """On: first xnloom's listener for Tailscale is open and known as Tailscale's (it refuses everything until Tailscale is on),
+        """On: first goolux's listener for Tailscale is open and known as Tailscale's (it refuses everything until Tailscale is on),
         then `tailscale serve` is pointed at it, then the settings are saved. Whatever fails, nothing is left published or
-        saved. Without a running server to listen, the port is checked and the listener starts with the server. Off: xnloom's
+        saved. Without a running server to listen, the port is checked and the listener starts with the server. Off: goolux's
         entries are removed, its listener refuses everything, and requests through it that are open end at once."""
         _pick(data, on=bool, https_port=int)
         if data.get("on") is None:
@@ -397,7 +397,7 @@ class Api:
             raise
         self.network.set_tailscale(after["tailscale_url"] if self._listening() == port else None)
         state = self.tailscale_state()
-        return {**state, "note": None if state["listening"] else "Restart xnloom to finish: run xnloom stop, then open xnloom again."}
+        return {**state, "note": None if state["listening"] else "Restart goolux to finish: run goolux stop, then open goolux again."}
 
     def _tailscale_port(self, saved: int | None) -> int:
         """A port for the listener for Tailscale, open now when the server can listen (else free now): the saved one, or a new one."""
@@ -413,7 +413,7 @@ class Api:
                 return port
             except OSError:
                 continue
-        raise Refused("tailscale", "xnloom could not open a port for Tailscale on 127.0.0.1", 409)
+        raise Refused("tailscale", "goolux could not open a port for Tailscale on 127.0.0.1", 409)
 
     def models(self, fresh=False, agent=None):
         found, problems = self.h.models(fresh)
@@ -833,6 +833,9 @@ class Api:
         row = self.h.library.get(name)
         if row is None:
             raise Refused("not_found", f"no skill named {name!r}", 404)
+        # Show the current product name without rewriting upstream content or user-installed instructions.
+        if name == "task-recovery" and row.get("source") == "built-in" and row.get("body"):
+            row = {**row, "body": row["body"].replace("in xnloom `update_plan`", f"in {brand.NAME} `update_plan`")}
         return {**row, "files": {k: v["text"] for k, v in (row.get("files") or {}).items()}}
 
 
@@ -908,7 +911,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
             raise Refused("no_workspace", "the workspace does not exist", 404)
 
     def restricted(request):
-        return request.scope.get("xnloom.device") or request.scope.get("xnloom.restricted")
+        return request.scope.get("goolux.device") or request.scope.get("goolux.restricted")
 
     def read_diff(request, _):
         context, path = harness.context(p(request)), request.query_params.get("path", "")
@@ -925,7 +928,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         return workbench.read(root, path)
 
     def sign_out_device(request, _):
-        if not (device := request.scope.get("xnloom.device")):
+        if not (device := request.scope.get("goolux.device")):
             raise Refused("not_a_device", "this is the computer the harness runs on, not another device", 409)
         api.devices.revoke(device)
 
@@ -1104,7 +1107,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         headers = {k: v for k, v in request.headers.items() if k in ("content-type", "accept", "last-event-id", "idempotency-key")}
         content = await request.body()
         try:
-            if request.scope.get("xnloom.device"):
+            if request.scope.get("goolux.device"):
                 if path == ["settings"] and request.method == "PATCH":
                     try:
                         patch = json.loads(content)
@@ -1150,11 +1153,11 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
     s = harness.store
     activity = Activity(api)
     routes = [
-        route("/info", "GET", lambda r, d: api.info(r.scope.get("xnloom.device"))),
+        route("/info", "GET", lambda r, d: api.info(r.scope.get("goolux.device"))),
         route("/devices", "GET", lambda r, d: api.device_list()),
         route("/devices/pairing", "POST", lambda r, d: api.start_pairing(d), 201),
-        route("/devices/pair", "POST", lambda r, d: api.devices.pair(str(_pick(d, code=str, name=str).get("code") or ""), d.get("name"), r.scope["xnloom.address"]), 201),
-        route("/devices/token", "POST", lambda r, d: api.devices.token(str(_pick(d, secret=str).get("secret") or ""), r.scope["xnloom.address"])),
+        route("/devices/pair", "POST", lambda r, d: api.devices.pair(str(_pick(d, code=str, name=str).get("code") or ""), d.get("name"), r.scope["goolux.address"]), 201),
+        route("/devices/token", "POST", lambda r, d: api.devices.token(str(_pick(d, secret=str).get("secret") or ""), r.scope["goolux.address"])),
         route("/devices/sign-out", "POST", sign_out_device),
         route("/devices/tailscale", "GET", lambda r, d: api.tailscale_state()),
         route("/devices/tailscale", "POST", lambda r, d: api.change_tailscale(d)),
@@ -1221,7 +1224,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         route("/tools", "GET", lambda r, d: api.tools()),
         route("/mcp", "GET", lambda r, d: api.mcp_status()),
         route("/settings", "GET", lambda r, d: api.settings()),
-        route("/settings", "PATCH", lambda r, d: api.change_settings(device_settings(d) if r.scope.get("xnloom.device") else d)),
+        route("/settings", "PATCH", lambda r, d: api.change_settings(device_settings(d) if r.scope.get("goolux.device") else d)),
         route("/settings/providers/found", "GET", lambda r, d: api.found_providers()),
         route("/search", "POST", lambda r, d: api.search(d)),
         route("/settings/providers/{name}/test", "POST", lambda r, d: api.test_provider(p(r, "name"))),

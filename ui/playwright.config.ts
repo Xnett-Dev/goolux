@@ -3,10 +3,10 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const port = 8917
-const python = process.env.XNLOOM_PYTHON ?? '../.venv/bin/python'
+const port = Number(process.env.GOOLUX_UI_PORT ?? 8917)
+const python = process.env.GOOLUX_PYTHON ?? process.env.XNLOOM_PYTHON ?? '../.venv/bin/python'
 // The server's folder, made here and told to the tests (and to the workers, which inherit it); the server removes it at the end.
-const home = process.env.XNLOOM_UI_HOME ??= mkdtempSync(join(tmpdir(), 'xnloom-ui-'))
+const home = process.env.GOOLUX_UI_HOME ??= process.env.XNLOOM_UI_HOME ?? mkdtempSync(join(tmpdir(), 'goolux-ui-'))
 export default defineConfig({
   testDir: 'tests', workers: 1, reporter: 'line', timeout: 30_000,
   use: { baseURL: `http://127.0.0.1:${port}`, viewport: { width: 1672, height: 941 }, serviceWorkers: 'block' },

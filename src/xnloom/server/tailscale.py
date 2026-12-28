@@ -1,9 +1,9 @@
 """Your phone through Tailscale (docs/guide.md, "On your phone"): `tailscale serve` gives this computer an https address inside
-your own tailnet and passes what comes to it on to a listener of xnloom's own on 127.0.0.1.
+your own tailnet and passes what comes to it on to a listener of goolux's own on 127.0.0.1.
 
 That listener is only ever the target of `tailscale serve`, so every request on it is another device's (devices.Network.look),
-whatever its headers say. Never Funnel: xnloom refuses to set itself up, or to start, where Tailscale puts that address on the
-public internet, and refuses every request that Tailscale marks as one from Funnel. xnloom never runs `tailscale funnel`.
+whatever its headers say. Never Funnel: goolux refuses to set itself up, or to start, where Tailscale puts that address on the
+public internet, and refuses every request that Tailscale marks as one from Funnel. goolux never runs `tailscale funnel`.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _json(*args: str, seconds: float = SECONDS) -> dict:
     try:
         found = json.loads(text) if text else {}
     except ValueError as exc:
-        raise TailscaleError(f"tailscale {args[0]} gave an answer xnloom does not understand") from exc
+        raise TailscaleError(f"tailscale {args[0]} gave an answer goolux does not understand") from exc
     return found if isinstance(found, dict) else {}
 
 
@@ -124,7 +124,7 @@ def target(config: dict, host: str, port: int) -> str | None:
 
 
 def pointing(config: dict, listener: int) -> list[tuple[str, int, str]]:
-    """Every (host, port, "web" or "tcp") whose requests reach xnloom's listener: any web handler, any TCP forward, also one
+    """Every (host, port, "web" or "tcp") whose requests reach goolux's listener: any web handler, any TCP forward, also one
     left from an earlier port."""
     found = []
     for c in _configs(config):
@@ -140,7 +140,7 @@ def pointing(config: dict, listener: int) -> list[tuple[str, int, str]]:
 
 
 def funnel_to(config: dict, listener: int) -> list[tuple[str, int]]:
-    """The entries to xnloom's listener that Tailscale puts on the public internet (Funnel on that port, for any name)."""
+    """The entries to goolux's listener that Tailscale puts on the public internet (Funnel on that port, for any name)."""
     return [(h, p) for h, p, _ in pointing(config, listener) if funnel(config, h, p) or _funnel_port(config, p)]
 
 
@@ -157,7 +157,7 @@ def free_port() -> int:
 
 
 def turn_on(network: dict, https_port: int = 443) -> dict:
-    """Serves https://<this computer>.<tailnet>.ts.net[:port]/ to xnloom's listener for Tailscale (tailscale_port, which the
+    """Serves https://<this computer>.<tailnet>.ts.net[:port]/ to goolux's listener for Tailscale (tailscale_port, which the
     caller has open already); the network settings with it. On any failure, the entry it made is taken back."""
     if not 1 <= https_port <= 65535:
         raise TailscaleError("the https port is a number from 1 to 65535", "bad_port")
@@ -167,12 +167,12 @@ def turn_on(network: dict, https_port: int = 443) -> dict:
     config = served()
     for host, public in [*funnel_to(config, port), *([(name, https_port)] if funnel(config, name, https_port) or _funnel_port(config, https_port) else [])]:
         raise TailscaleError(f"Tailscale Funnel is on for port {public}{' of ' + host if host else ''}, which puts it on the public internet. "
-                             f"xnloom is never served there. Turn Funnel off (tailscale funnel --https={public} off) or choose another port.", "funnel")
-    # An entry of xnloom's at another port (turned on before with another one) goes: only one way in, the one in the settings.
+                             f"goolux is never served there. Turn Funnel off (tailscale funnel --https={public} off) or choose another port.", "funnel")
+    # An entry of goolux's at another port (turned on before with another one) goes: only one way in, the one in the settings.
     for host, other, kind in pointing(config, port):
         if (host, other) != (name, https_port):
             if kind != "web" or host != name or not reaches(target(config, host, other), port):
-                raise TailscaleError(f"Tailscale passes port {other} to xnloom's listener as well, set up by hand. Remove it first "
+                raise TailscaleError(f"Tailscale passes port {other} to goolux's listener as well, set up by hand. Remove it first "
                                      f"(see tailscale serve status)", "port_busy")
             _run("serve", f"--https={other}", "off")
     config = served()
@@ -185,7 +185,7 @@ def turn_on(network: dict, https_port: int = 443) -> dict:
         try:
             config = served()
             if funnel_to(config, port):                 # set at the same moment from somewhere else
-                raise TailscaleError("Tailscale Funnel came on for this address; xnloom took its entry back. Turn Funnel off first.", "funnel")
+                raise TailscaleError("Tailscale Funnel came on for this address; goolux took its entry back. Turn Funnel off first.", "funnel")
             if not reaches(target(config, name, https_port), port):
                 raise TailscaleError("Tailscale did not take the setting; see: tailscale serve status")
         except TailscaleError:
@@ -196,7 +196,7 @@ def turn_on(network: dict, https_port: int = 443) -> dict:
 
 
 def take_back(https_port: int) -> None:
-    """Remove the entry xnloom just made, after something went wrong; what stands in the way of that is not hidden."""
+    """Remove the entry goolux just made, after something went wrong; what stands in the way of that is not hidden."""
     try:
         _run("serve", f"--https={https_port}", "off")
     except TailscaleError:
@@ -204,7 +204,7 @@ def take_back(https_port: int) -> None:
 
 
 def turn_off(network: dict) -> tuple[dict, str | None]:
-    """Removes xnloom's own entries from what Tailscale serves, and nothing else. (settings without Tailscale, a note or None)."""
+    """Removes goolux's own entries from what Tailscale serves, and nothing else. (settings without Tailscale, a note or None)."""
     left = {k: v for k, v in network.items() if k not in ("tailscale", "tailscale_url")}
     port = network.get("tailscale_port")
     if not network.get("tailscale_url") or not port:
@@ -218,13 +218,13 @@ def turn_off(network: dict) -> tuple[dict, str | None]:
             else:
                 others.append(str(https_port))
     except TailscaleError as exc:
-        return left, f"xnloom no longer takes requests through Tailscale, but its entry may still be there ({exc}). See: tailscale serve status"
-    return left, (f"Tailscale still passes port {', '.join(others)} to xnloom's listener (set up by hand); xnloom refuses it. "
+        return left, f"goolux no longer takes requests through Tailscale, but its entry may still be there ({exc}). See: tailscale serve status"
+    return left, (f"Tailscale still passes port {', '.join(others)} to goolux's listener (set up by hand); goolux refuses it. "
                   "See: tailscale serve status") if others else None
 
 
 def describe(network: dict, listening: int | None) -> dict:
-    """The state, for Settings > Devices, `xnloom device tailscale` and `xnloom doctor`. listening: the port of the running
+    """The state, for Settings > Devices, `goolux device tailscale` and `goolux doctor`. listening: the port of the running
     server's listener for Tailscale."""
     row = {"on": bool(network.get("tailscale")), "url": network.get("tailscale_url"), "port": network.get("tailscale_port"),
            "listening": listening is not None and listening == network.get("tailscale_port"), "name": None, "served": False,
@@ -239,10 +239,10 @@ def describe(network: dict, listening: int | None) -> dict:
             if host != row["name"]:
                 row["problem"], row["code"] = f"this computer is now {row['name']} in your tailnet; turn Tailscale off and on again", "renamed"
             elif row["funnel"]:
-                row["problem"], row["code"] = ("Tailscale Funnel is on for an address of xnloom's: xnloom refuses every request from it. "
+                row["problem"], row["code"] = ("Tailscale Funnel is on for an address of goolux's: goolux refuses every request from it. "
                                                "Turn it off: tailscale funnel --https=<port> off (see tailscale serve status)"), "funnel"
             elif not row["served"]:
-                row["problem"], row["code"] = "Tailscale no longer serves xnloom's address; turn Tailscale off and on again", "not_served"
+                row["problem"], row["code"] = "Tailscale no longer serves goolux's address; turn Tailscale off and on again", "not_served"
     except TailscaleError as exc:
         row["problem"], row["code"] = str(exc), exc.code
     return row

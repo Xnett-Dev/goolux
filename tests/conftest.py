@@ -98,6 +98,15 @@ def model():
     server.http.shutdown()
 
 
+@pytest.fixture(autouse=True)
+def isolated_environment(monkeypatch):
+    # A developer's portable profile and key overrides must never win over a fixture.
+    import os
+    for key in list(os.environ):
+        if key.startswith(("GOOLUX_", "XNLOOM_")):
+            monkeypatch.delenv(key)
+
+
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     monkeypatch.setenv("XNLOOM_HOME", str(tmp_path / "home"))

@@ -1,4 +1,4 @@
-//! xnloom's terminal interface. Started by `xnloom tui`, which says where the harness is.
+//! The terminal interface. Started by `goolux tui`, which says where the harness is.
 
 mod api;
 mod app;
@@ -22,6 +22,11 @@ use mux::{Mux, Note};
 use ratatui::{backend::CrosstermBackend, Terminal};
 use std::io::{stdout, IsTerminal};
 use std::time::Duration;
+
+/// The new command takes precedence, even when it explicitly clears an optional argument.
+fn setting(name: &str) -> Option<String> {
+    std::env::var(format!("GOOLUX_{name}")).or_else(|_| std::env::var(format!("XNLOOM_{name}"))).ok()
+}
 
 /// A value inside an address.
 pub fn encode(s: &str) -> String {
@@ -51,29 +56,29 @@ impl Drop for Screen {
 #[tokio::main(worker_threads = 2)]
 async fn main() {
     if std::env::args().any(|a| a == "--version") {
-        println!("xnloom-tui {}", env!("CARGO_PKG_VERSION"));
+        println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
         return;
     }
     if let Err(problem) = run().await {
-        eprintln!("xnloom-tui: {problem}");
+        eprintln!("{}: {problem}", env!("CARGO_PKG_NAME"));
         std::process::exit(1);
     }
 }
 
 async fn run() -> Result<(), String> {
-    let of = |name: &str| std::env::var(name).unwrap_or_default();
-    let (url, token, prefix) = (of("XNLOOM_URL"), of("XNLOOM_TOKEN"), of("XNLOOM_PREFIX"));
+    let of = |name: &str| setting(name).unwrap_or_default();
+    let (url, token, prefix) = (of("URL"), of("TOKEN"), of("PREFIX"));
     if url.is_empty() || token.is_empty() {
-        return Err("start it with: xnloom tui".into());
+        return Err(format!("start it with: {} tui", brand::text("command")));
     }
     if !stdout().is_terminal() {
-        return Err("it needs a terminal; use: xnloom chat".into());
+        return Err(format!("it needs a terminal. Use {} chat", brand::text("command")));
     }
     let api = api::Api::new(&url, &prefix, &token)?;
     let (tell, mut inbox) = tokio::sync::mpsc::unbounded_channel::<Note>();
-    let keys = keys::Keys::new(&of("XNLOOM_TUI_PREFIX"));
-    let mut mux = Mux::new(api, tell, of("XNLOOM_PROFILE"), prefix.starts_with("/connect/"), keys);
-    mux.start(of("XNLOOM_FOLDER"), &of("XNLOOM_SESSION"), &of("XNLOOM_LAYOUT"));
+    let keys = keys::Keys::new(&of("TUI_PREFIX"));
+    let mut mux = Mux::new(api, tell, of("PROFILE"), prefix.starts_with("/connect/"), keys);
+    mux.start(of("FOLDER"), &of("SESSION"), &of("LAYOUT"));
     let depth = theme::depth();
 
     let screen = Screen::take().map_err(|e| e.to_string())?;
@@ -89,12 +94,12 @@ async fn run() -> Result<(), String> {
     let mut checks = 0;
     let mut ticks = 0;
     while !mux.quit {
-        let shown = mux.loomi_frame();
         let frame = |f: &mut ratatui::Frame| {
             mux.draw(f, ticks);
             theme::adapt(f.buffer_mut(), depth);
         };
         terminal.draw(frame).map_err(|e| e.to_string())?;
+        let shown = mux.loomi_frame();
         // Nothing is drawn again until something happened; everything that is already here is taken first.
         loop {
             tokio::select! {

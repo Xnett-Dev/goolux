@@ -1,3 +1,3 @@
-"""xnloom, by Xnett: the open-source, local-first AI harness."""
+"""goolux, by Xnett: the open-source, local-first AI harness."""
 
-__version__ = "0.1.0a6"
+__version__ = "0.1.0a7"

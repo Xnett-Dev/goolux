@@ -1,8 +1,8 @@
 [package]
-name = "xnloom-tui"
+name = "goolux-tui"
 version = "0.1.0"
 edition = "2021"
-description = "xnloom TUI: the terminal interface of xnloom, by Xnett"
+description = "goolux TUI: the terminal interface of goolux, by Xnett"
 license = "Apache-2.0"
 publish = false
 

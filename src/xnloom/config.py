@@ -1,10 +1,10 @@
 """Configuration, data folders and secrets.
 
-  config   $XDG_CONFIG_HOME/xnloom/config.yaml   readable and editable by hand; never holds a secret
-  data     $XDG_DATA_HOME/xnloom/                the database, skills and logs
+  config   $XDG_CONFIG_HOME/<profile>/config.yaml   readable and editable by hand; never holds a secret
+  data     $XDG_DATA_HOME/<profile>/                the database, skills and logs
   secrets  the system keyring; without one, secrets.json in the config folder, readable by the user only
 
-XNLOOM_HOME puts all of it in one folder (tests, portable installs).
+GOOLUX_HOME (formerly XNLOOM_HOME) puts all of it in one folder (tests, portable installs).
 """
 from __future__ import annotations
 
@@ -13,8 +13,10 @@ import os
 import re
 import uuid
 from dataclasses import asdict, dataclass, field, fields
+from functools import lru_cache
 from pathlib import Path
 
+from xnloom.environment import setting
 from xnloom.providers.factory import KINDS, build, is_local
 
 NAME = re.compile(r"^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$")
@@ -24,20 +26,35 @@ class ConfigError(ValueError):
     """The configuration cannot be used; the message says what to change."""
 
 
-def _home(variable: str, default: str) -> Path:
-    if base := os.environ.get("XNLOOM_HOME"):
-        return Path(base).expanduser()
+@lru_cache(maxsize=16)
+def _profile(settings: Path, data: Path) -> Path:
+    # Choose a pair once per process. A config-only or data-only upgrade must never
+    # read the other half from a different profile. Leave unrelated goolux folders alone.
+    legacy = Path("xnloom")
+    if any((base / legacy).exists() or (base / legacy).is_symlink() for base in (settings, data)):
+        return legacy
+    return Path("goolux/xnett")
+
+
+def _homes() -> tuple[Path, Path]:
+    if base := setting("HOME"):
+        path = Path(base).expanduser()
+        return path, path
     if os.name == "nt":
-        return Path(os.environ.get("APPDATA", Path.home())) / "xnloom"
-    return Path(os.environ.get(variable) or Path.home() / default) / "xnloom"
+        settings = data = Path(os.environ.get("APPDATA") or Path.home())
+    else:
+        settings = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    profile = _profile(settings, data)
+    return settings / profile, data / profile
 
 
 def config_dir() -> Path:
-    return _home("XDG_CONFIG_HOME", ".config")
+    return _homes()[0]
 
 
 def data_dir() -> Path:
-    return _home("XDG_DATA_HOME", ".local/share")
+    return _homes()[1]
 
 
 def write_private(path: Path, text: str) -> None:
@@ -94,7 +111,7 @@ class AgentConfig:
 @dataclass
 class McpConfig:
     name: str
-    command: list[str] = field(default_factory=list)   # a local server started by xnloom
+    command: list[str] = field(default_factory=list)   # a local server started by goolux
     url: str | None = None                             # or a remote one (streamable HTTP)
     enabled: bool = True
 
@@ -135,7 +152,7 @@ class Config:
     limits: dict = field(default_factory=dict)
     check_tests: bool = True        # when a run changed files, the project's tests run before its answer (in the sandbox, as the folder allows)
     check_seconds: int = 300        # the most those tests may take
-    # Loomi in the terminal interface: the keys of the app's Settings > Appearance > Loomi (src/xnloom/loomi.json, "settings"),
+    # Mascot in the terminal interface: the keys of the app's Settings > Appearance > Mascot (src/xnloom/loomi.json, "settings"),
     # and charset (auto, unicode, ascii). Empty: the standard. The app keeps its own on each computer.
     loomi: dict = field(default_factory=dict)
 
@@ -210,7 +227,7 @@ def load(path: Path | None = None) -> Config:
     return config
 
 
-# tailscale: the easy way, through your tailnet (server/tailscale.py); xnloom device tailscale on writes the other two.
+# tailscale: the easy way, through your tailnet (server/tailscale.py); goolux device tailscale on writes the other two.
 NETWORK = {"host": str, "port": int, "public_url": str, "trusted_proxies": list, "tailscale": bool, "tailscale_url": str, "tailscale_port": int}
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
 
@@ -232,19 +249,19 @@ def network_problem(network) -> str | None:
     if network.get("port") is not None and not 0 <= network["port"] <= 65535:
         return "port is a number from 1 to 65535 (0: any free one)"
     if (port := network.get("tailscale_port")) is not None and (not 1 <= port <= 65535 or port == network.get("port")):
-        return "tailscale_port is a port of this computer for xnloom's listener for Tailscale, not the port of the server"
+        return "tailscale_port is a port of this computer for goolux's listener for Tailscale, not the port of the server"
     if network.get("tailscale"):
         address = urlsplit(network.get("tailscale_url") or "")
         if address.scheme != "https" or not address.hostname or address.path not in ("", "/") or address.query or address.fragment:
-            return "tailscale_url is the https address in your tailnet; set it up with: xnloom device tailscale on"
+            return "tailscale_url is the https address in your tailnet; set it up with: goolux device tailscale on"
         if not network.get("tailscale_port"):
-            return "tailscale_port is missing; set it up with: xnloom device tailscale on"
+            return "tailscale_port is missing; set it up with: goolux device tailscale on"
     if url := network.get("public_url"):
         address = urlsplit(url)
         if address.scheme not in ("https", "http") or not address.hostname or address.query or address.fragment:
-            return "public_url is the address your devices open, for example https://harness.example.org/xnloom/"
+            return "public_url is the address your devices open, for example https://harness.example.org/goolux/"
         if address.scheme == "http" and address.hostname not in LOOPBACK:
-            return "public_url must use https: put a TLS proxy in front of xnloom"
+            return "public_url must use https: put a TLS proxy in front of goolux"
     for proxy in network.get("trusted_proxies") or []:
         try:
             ipaddress.ip_network(proxy, strict=False)
@@ -284,7 +301,7 @@ def limits_problem(limits) -> str | None:
 
 
 def loomi_problem(loomi) -> str | None:
-    """Why these Loomi settings cannot be used, or None."""
+    """Why these mascot settings cannot be used, or None."""
     if loomi is None:
         return None
     if not isinstance(loomi, dict):
@@ -318,7 +335,7 @@ def host_id() -> str:
 # -- secrets
 
 def _keyring():
-    if os.environ.get("XNLOOM_HOME"):
+    if setting("HOME"):
         return None     # a portable install keeps everything in its own folder
     try:
         import keyring
@@ -334,10 +351,10 @@ def _secret_file() -> dict:
 
 
 def get_secret(name: str) -> str | None:
-    """A stored secret, or XNLOOM_<NAME>_KEY from the environment for a provider."""
+    """A stored secret, or GOOLUX_<NAME>_KEY from the environment for a provider."""
     if name.startswith("provider:"):
-        variable = "XNLOOM_" + re.sub(r"\W", "_", name[9:]).upper() + "_KEY"
-        if value := os.environ.get(variable):
+        variable = re.sub(r"\W", "_", name[9:]).upper() + "_KEY"
+        if value := setting(variable):
             return value
     ring = _keyring()
     if ring is not None:

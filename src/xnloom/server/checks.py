@@ -14,7 +14,7 @@ from dataclasses import replace
 from xnloom.tools import commands, project, registry
 
 OUTPUT_TO_MODEL = 4000
-NOTE = ("[xnloom: before your answer was given, xnloom ran this project's tests with `{command}`, and they fail:\n{output}\n"
+NOTE = ("[goolux: before your answer was given, goolux ran this project's tests with `{command}`, and they fail:\n{output}\n"
         "Find the cause and fix it, then give your answer again. Change the tests only if the request asked for that. If the failure "
         "has nothing to do with your change, or you cannot fix it, say so plainly in your answer.]")
 
@@ -95,7 +95,7 @@ class TestCheck:
         began = time.monotonic()
 
         def asked(tool, arguments, decision, preview):
-            return ask(tool, arguments, replace(decision, reason=f"xnloom checks the change with the project's tests before the answer; {decision.reason}"), preview)
+            return ask(tool, arguments, replace(decision, reason=f"goolux checks the change with the project's tests before the answer; {decision.reason}"), preview)
         try:
             output = registry.call(tool, context, {"command": command, "timeout": self.seconds}, asked)
         except Exception as exc:  # noqa: BLE001 - a check that breaks is reported, never the end of the answer
@@ -106,10 +106,10 @@ class TestCheck:
         base = {"command": command, "by": "xnloom", "rounds": self.rounds, "seconds": seconds}
         if output.get("status") == "denied":
             self.result = {**base, "status": "not_run", "reason": output["error"].removesuffix(" Do not try it another way.")}
-            return None, f"\n\n[xnloom: the project's tests (`{command}`) were not run: {self.result['reason']}]"
+            return None, f"\n\n[goolux: the project's tests (`{command}`) were not run: {self.result['reason']}]"
         if output.get("error"):
             self.result = {**base, "status": "unfinished", "reason": output["error"]}
-            return None, f"\n\n[xnloom: the project's tests (`{command}`) did not finish: {output['error']}]"
+            return None, f"\n\n[goolux: the project's tests (`{command}`) did not finish: {output['error']}]"
         if output.get("exit_code") == 0:
             self.result = {**base, "status": "passed", **({"fixed": True} if self.sent_back else {})}
             return None, ""
@@ -128,5 +128,5 @@ class TestCheck:
 
     def _still(self) -> str:
         last = next((line for line in reversed(self.result["output"].splitlines()) if line.strip()), "")
-        return f"\n\n[xnloom: the project's tests still fail (`{self.result['command']}`, exit code {self.result['exit_code']}): {last[:300]}]"
+        return f"\n\n[goolux: the project's tests still fail (`{self.result['command']}`, exit code {self.result['exit_code']}): {last[:300]}]"
 

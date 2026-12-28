@@ -2,9 +2,9 @@
 name: security-analysis
 description: "Check code, a change, configuration, a design or an exposed service the user is responsible for, for weaknesses an attacker could use, and propose fixes."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: Xnett
   category: Security Analysis
   permissions: "read"

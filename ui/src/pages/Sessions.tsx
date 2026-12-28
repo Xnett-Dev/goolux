@@ -1,6 +1,7 @@
 import { Archive, ArchiveRestore, Columns2, ExternalLink, Pin, SlidersHorizontal, Square, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { type SessionRow, type SessionSettings, WORKING, active, changed, useData } from '../api'
+import { NAME } from '../brand'
 import { Field, Status, Switch } from '../parts'
 import { ago, modelTitle, short, useShared } from '../state'
 
@@ -43,7 +44,7 @@ export default function Sessions() {
         <select aria-label="Sort by" value={sort} onChange={e => setSort(e.target.value as Sort)}><option value="activity">Last activity</option><option value="name">Name</option>{detailed && <><option value="status">Working first</option><option value="tokens">Tokens</option><option value="cost">Cost</option></>}</select>
       </div>
       {error && <p className="error">{error}</p>}
-      {editing && data?.sessions.find(r => r.id === editing) && <Settings row={data.sessions.find(r => r.id === editing)!} close={() => setEditing(null)} />}
+      {editing && data?.sessions.find(r => r.id === editing) && <Settings key={editing} row={data.sessions.find(r => r.id === editing)!} close={() => setEditing(null)} />}
       <div className="manager" role="table" aria-label="Sessions">
         {rows.length > 0 && <div className="mrow head" role="row"><span /><span>Name</span><span>Model</span><span>Folder</span><span>Status</span><span title="Tokens per second of its last model call">tok/s</span><span>Tokens</span><span>Cost</span><span title="Windows and terminals that have it open">Open in</span><span>Last activity</span><span /></div>}
         {rows.map(row => {
@@ -83,7 +84,10 @@ export default function Sessions() {
 /** What one session does differently from the others: kept with the session, used from its next message on. */
 function Settings({ row, close }: { row: SessionRow; close: () => void }) {
   const s = useShared()
-  const [values, setValues] = useState<SessionSettings>(row.settings ?? {})
+  // A save can refresh the session list just after the panel reopens. Follow that
+  // response until the first edit, then keep the user's draft through later refreshes.
+  const [draft, setValues] = useState<SessionSettings | null>(null)
+  const values = draft ?? row.settings ?? {}
   const [branch, setBranch] = useState('')
   const [busy, setBusy] = useState(false)
   const modes = s.info?.modes ?? {}
@@ -114,7 +118,7 @@ function Settings({ row, close }: { row: SessionRow; close: () => void }) {
       {s.can('worktree') && row.workspace_id && !row.settings?.worktree && <>
         <h3>Own worktree</h3>
         <p className="soft">The same Git repository on a branch of its own, in a folder of its own: two sessions then never change each other's files.</p>
-        <div className="row"><input aria-label="Branch" placeholder={`xnloom/${row.id.slice(0, 8)}`} value={branch} onChange={e => setBranch(e.target.value)} /><button className="btn" disabled={busy} onClick={worktree}>Make a worktree</button></div>
+        <div className="row"><input aria-label="Branch" placeholder={`${NAME}/${row.id.slice(0, 8)}`} value={branch} onChange={e => setBranch(e.target.value)} /><button className="btn" disabled={busy} onClick={worktree}>Make a worktree</button></div>
       </>}
       {row.settings?.worktree && <p className="soft">Works in its own worktree on the branch {row.settings.worktree.branch}, in {row.settings.worktree.path}.</p>}
     </section>

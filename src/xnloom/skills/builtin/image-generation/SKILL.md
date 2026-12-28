@@ -2,9 +2,9 @@
 name: image-generation
 description: "Make or change pictures with generate_image and edit_image: a full English prompt, the right tool, honest refusals."
 license: Apache-2.0
-compatibility: "Any agent with generate_image and edit_image tools (OpenAI images API). Written for xnloom 0.1 and later."
+compatibility: "Any agent with generate_image and edit_image tools (OpenAI images API). Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Images
   permissions: "edit, network"

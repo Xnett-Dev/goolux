@@ -1,4 +1,4 @@
-"""The skills that come with xnloom."""
+"""The skills that come with goolux."""
 from xnloom.context import engine as context
 from xnloom.skills import engine
 
@@ -54,3 +54,11 @@ def test_the_safety_scan_is_not_fooled_by_variables_backslashes_or_underscores()
     quiet = ["POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}", "https://example.com/", "https://192.0.2.44/", "https://$host/",
              "proxy_pass http://${HOST}:8080;", "https://{placeholder}/"]
     assert [t for t in quiet if engine.scan(t)] == []
+
+
+def test_the_bundled_skill_uses_the_current_name_only_in_the_display_copy(server):
+    shown = server.ok("GET", "/skills/task-recovery")
+    assert "in goolux `update_plan`" in shown["body"]
+    assert "Written for goolux" in shown["compatibility"]
+    original = next(s for s in engine.builtin() if s["name"] == "task-recovery")
+    assert original["body"] in (engine.ROOT / "task-recovery/SKILL.md").read_text()

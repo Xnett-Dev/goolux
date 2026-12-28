@@ -1,7 +1,7 @@
 """Which of the host's tools do what.
 
 The checks of a run go by tool names: what changed a file, what was only a search, whose results are sources. The
-defaults are xnloom's own tools; a platform with other tools passes its own ToolRoles in RunSpec.roles.
+defaults are goolux's own tools; a platform with other tools passes its own ToolRoles in RunSpec.roles.
 """
 from collections.abc import Callable
 from dataclasses import dataclass

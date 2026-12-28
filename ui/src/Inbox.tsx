@@ -1,5 +1,5 @@
 import { Check, ExternalLink, ShieldAlert, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { type InboxItem, type InboxResult, active, changed, useData } from './api'
 import { useShared } from './state'
 
@@ -31,6 +31,7 @@ const argumentsText = (i: InboxItem) => printable(i.arguments_text) ? visible(i.
   : i.arguments != null ? visible(JSON.stringify(i.arguments, null, 2)) : i.arguments_text != null ? visible(JSON.stringify(i.arguments_text)) : null
 /** Approved here only when there are no arguments at all, or they come as the harness's own printable text. */
 const approvable = (i: InboxItem) => i.can_approve && ((i.arguments == null && i.arguments_text == null) || printable(i.arguments_text))
+const longRequest = (i: InboxItem) => (i.arguments_text?.length ?? 0) > 4000
 const decidable = (i: InboxItem) => approvable(i) || i.can_reject
 const path = (keys: string[] | null, session?: string | null) => {
   const q = new URLSearchParams()
@@ -49,15 +50,21 @@ export function useWaiting(): number | null {
 /** The list with checkboxes and the buttons. `keys`: the items a chat answer showed; null: everything that waits. */
 export function InboxList({ keys, session, compact }: { keys: string[] | null; session?: string | null; compact?: boolean }) {
   const s = useShared()
-  const { data, error } = useData<{ items: InboxItem[]; total: number }>(path(keys, session))
+  const { data, error, reload } = useData<{ items: InboxItem[]; total: number }>(path(keys, session))
   const items = useMemo(() => data?.items ?? [], [data])
   const [unpicked, setUnpicked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
-  const [asking, setAsking] = useState<string[] | null>(null)
+  const [expanded, setExpanded] = useState(new Map<string, string>())
+  const [pending, setPending] = useState<InboxItem[] | null>(null)
+  const setAsking = (keys: string[] | null) => setPending(keys?.map(k => byKey.get(k)!) ?? null)
+  const asking = pending?.map(i => i.key) ?? null
   const [results, setResults] = useState<InboxResult[] | null>(null)
   const byKey = useMemo(() => new Map(items.map(i => [i.key, i])), [items])
+  const open = (i: InboxItem) => expanded.get(i.key) === i.fp
+  const ready = (i: InboxItem) => approvable(i) && (!longRequest(i) || open(i))
+  const changedReview = pending?.some(i => byKey.get(i.key)?.fp !== i.fp || !ready(i))
   const chosen = items.filter(i => decidable(i) && !unpicked.has(i.key)).map(i => i.key)
-  const able = (decision: 'approve' | 'reject', ks: string[]) => ks.filter(k => decision === 'approve' ? (byKey.get(k) && approvable(byKey.get(k)!)) : byKey.get(k)?.can_reject)
+  const able = (decision: 'approve' | 'reject', ks: string[]) => ks.filter(k => decision === 'approve' ? (byKey.get(k) && ready(byKey.get(k)!)) : byKey.get(k)?.can_reject)
 
   const send = async (decision: 'approve' | 'reject', ks: string[], confirm: boolean) => {
     setBusy(true)
@@ -80,11 +87,24 @@ export function InboxList({ keys, session, compact }: { keys: string[] | null; s
   const toggle = (k: string) => setUnpicked(u => { const n = new Set(u); if (n.has(k)) n.delete(k); else n.add(k); return n })
 
   const all = able('approve', items.map(i => i.key))
+  // A decision made in another app does not send a local change event.
+  const away = !busy && !asking && items.some(i => !approvable(i) || longRequest(i))
+  useEffect(() => {
+    if (!away) return
+    const refresh = () => { if (!document.hidden) reload() }
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [away, reload])
   const failed = (results ?? []).filter(r => !r.ok)
   const done = (results ?? []).length - failed.length
   const risky = (asking ?? []).map(k => byKey.get(k)).filter((i): i is InboxItem => !!i?.confirm)
   return (
     <div className={compact ? 'inbox compact' : 'inbox'}>
+      {compact && <div className="row"><ShieldAlert color="var(--amber)" /><b>{items.length ? 'Waiting for your decision' : 'Approval status'}</b></div>}
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="dim">Loading what waits…</p>}
       {results && <div role="status" className="inbox-results">
@@ -95,6 +115,8 @@ export function InboxList({ keys, session, compact }: { keys: string[] | null; s
       {items.length > 0 && <ul className="inbox-items">
         {items.map(i => {
           const id = `inbox-${i.key.replace(/[^\w-]/g, '_')}`
+          const text = argumentsText(i)
+          const fold = longRequest(i) && approvable(i)
           return <li key={i.key}>
             <input id={id} type="checkbox" checked={decidable(i) && !unpicked.has(i.key)} disabled={!decidable(i) || busy} onChange={() => toggle(i.key)}
               aria-label={`Choose ${i.title}`} className={decidable(i) ? '' : 'hidden-box'} />
@@ -103,7 +125,7 @@ export function InboxList({ keys, session, compact }: { keys: string[] | null; s
               <div className="inbox-meta">
                 <span className="badge">{i.source_label}</span>
                 {i.risk && <span className={`badge ${RISK[i.risk] ?? ''}`}>{i.level ? `L${i.level} · ` : ''}{i.risk} risk</span>}
-                {i.confirm && <span className="badge red">Needs a second confirmation</span>}
+                {i.confirm && approvable(i) && <span className="badge red">Needs a second confirmation</span>}
                 {i.here && <span className="badge green">Asked in this conversation</span>}
                 {i.code && <code>{i.code}</code>}
                 {i.requested_by && <span className="dim">by {i.requested_by}</span>}
@@ -111,9 +133,20 @@ export function InboxList({ keys, session, compact }: { keys: string[] | null; s
               </div>
               {i.detail && <p className={approvable(i) ? 'dim whole' : 'dim clip'}>{visible(i.detail)}</p>}
               {/* What is approved comes first and uncut: every argument; the agent's own reason after it, apart from it. */}
-              {argumentsText(i) != null && <pre className={approvable(i) ? 'inbox-args' : 'inbox-args capped'} aria-label="Exact arguments">{argumentsText(i)}</pre>}
+              {fold && <>
+                <button type="button" className="btn" aria-expanded={open(i)} disabled={busy || !!asking}
+                  onClick={() => setExpanded(old => {
+                    const next = new Map(old)
+                    if (next.get(i.key) === i.fp) next.delete(i.key)
+                    else next.set(i.key, i.fp)
+                    return next
+                  })}>{open(i) ? 'Collapse request' : 'Review full request'} ({text?.length} characters)</button>
+                {!open(i) && <p className="dim whole">Expand the full request to enable approval.</p>}
+              </>}
+              {text != null && (!fold || open(i)) && <pre className={approvable(i) ? 'inbox-args' : 'inbox-args capped'}
+                style={fold ? { maxHeight: '45vh', overflow: 'auto' } : undefined} aria-label="Exact arguments">{text}</pre>}
               {i.reason && <p className="dim whole"><b>Reason given:</b> {visible(i.reason)}</p>}
-              {!decidable(i) && <p className="dim">{i.note || 'Decide it on its own page.'}{i.open && <> <ExternalLink /> {s.profile.name}: {i.open}</>}</p>}
+              {!approvable(i) && <p className="dim whole">{i.can_reject && <b>Only rejection is available here. </b>}{visible(i.note) || (i.can_approve ? 'The exact arguments are missing or unsafe to display. Review this request in the host app.' : 'This request requires approval on its own page.')}{i.open && <> <ExternalLink /> {s.profile.name}: {visible(i.open)}</>}</p>}
             </div>
           </li>
         })}
@@ -121,13 +154,14 @@ export function InboxList({ keys, session, compact }: { keys: string[] | null; s
       {asking && <div role="alertdialog" aria-label="Confirm high-risk approval" className="inbox-confirm">
         <p>{risky.length === 1 ? 'This item is' : `${risky.length} of these items are`} high risk or need an admin’s level:</p>
         <ul>{risky.map(i => <li key={i.key}>{visible(i.title)}</li>)}</ul>
-        <footer><button className="btn danger" disabled={busy} onClick={() => void send('approve', asking, true)}><Check />Yes, approve {asking.length}</button>
+        {changedReview && <p role="alert">This request changed. Cancel and review it again.</p>}
+        <footer><button className="btn danger" disabled={busy || changedReview} onClick={() => void send('approve', asking, true)}><Check />Yes, approve {asking.length}</button>
           <button className="btn" disabled={busy} onClick={() => setAsking(null)}>Cancel</button></footer>
       </div>}
       {items.some(decidable) && !asking && <footer>
         <button className="btn primary" disabled={busy || !able('approve', chosen).length} onClick={() => start('approve', chosen)}><Check />Approve selected ({able('approve', chosen).length})</button>
         <button className="btn" disabled={busy || !able('reject', chosen).length} onClick={() => start('reject', chosen)}><X />Reject selected ({able('reject', chosen).length})</button>
-        {all.length > 1 && <button className="btn" disabled={busy} onClick={() => start('approve', all)}>Approve all {all.length}</button>}
+        {all.length > 1 && !items.some(i => approvable(i) && !ready(i)) && <button className="btn" disabled={busy} onClick={() => start('approve', all)}>Approve all {all.length}</button>}
       </footer>}
     </div>
   )
@@ -136,7 +170,6 @@ export function InboxList({ keys, session, compact }: { keys: string[] | null; s
 /** The card of a chat answer that offers decisions (details.approval_card). */
 export function InboxCard({ keys, session }: { keys: string[]; session?: string | null }) {
   return <section className="approval inbox-card" aria-label="Waiting for your decision">
-    <div className="row"><ShieldAlert color="var(--amber)" /><b>Waiting for your decision</b></div>
     <InboxList keys={keys} session={session} compact />
   </section>
 }

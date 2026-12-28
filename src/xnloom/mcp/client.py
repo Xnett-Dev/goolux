@@ -1,4 +1,4 @@
-"""Tools from MCP servers: local programs xnloom starts, or remote addresses.
+"""Tools from MCP servers: local programs goolux starts, or remote addresses.
 
 Every server has its own task on one background loop, which opens the connection, keeps it and closes it. A server that
 fails is shown with its error and tried again when its tools are next asked for; it never stops the others.
@@ -52,7 +52,7 @@ class _Server:
         except asyncio.CancelledError:
             raise
         except ImportError:
-            self.status, self.error = "failed", "MCP support is not installed (pip install 'xnloom[mcp]')"
+            self.status, self.error = "failed", "MCP support is not installed (pip install 'goolux[mcp]')"
         except BaseException as exc:  # noqa: BLE001 - the library raises groups; any of them is this server's failure
             while isinstance(exc, BaseExceptionGroup):
                 exc = exc.exceptions[0]

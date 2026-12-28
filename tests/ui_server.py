@@ -13,9 +13,9 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-home = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp(prefix="xnloom-ui-")
-# xnloom's own files apart from the folders it works in: those are never opened inside them (policy.too_wide).
-os.environ["XNLOOM_HOME"] = str(Path(home, "xnloom"))
+home = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp(prefix="goolux-ui-")
+# goolux's own files apart from the folders it works in: those are never opened inside them (policy.too_wide).
+os.environ["GOOLUX_HOME"] = str(Path(home, "xnloom"))
 
 import uvicorn  # noqa: E402
 from conftest import ModelServer, last_text  # noqa: E402
@@ -105,7 +105,7 @@ class Searx(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        body = json.dumps({"results": [{"title": "xnloom, by Xnett", "url": "https://xnloom.example/", "content": "A local-first AI harness."},
+        body = json.dumps({"results": [{"title": "goolux, by Xnett", "url": "https://goolux.example/", "content": "A local-first AI harness."},
                                        {"title": "Second page", "url": "https://second.example/", "content": "More."}]}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -180,8 +180,8 @@ there = Path(home, "other-computer")
 ssh = Path(home, "ssh")
 ssh.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{Path(__file__).with_name("fake_ssh.py")}" "$@"\n')
 ssh.chmod(0o755)
-there_xnloom = there / ".local" / "share" / "xnloom"     # as by default: apart from the folders opened there
-os.environ.update(XNLOOM_SSH=str(ssh), FAKE_SSH_HOME=str(there), FAKE_XNLOOM_HOME=str(there_xnloom), FAKE_SSH_LOG=str(Path(home, "ssh.log")))
+remote_profile = there / ".local" / "share" / "xnloom"     # older layout: apart from the folders opened there
+os.environ.update(GOOLUX_SSH=str(ssh), FAKE_SSH_HOME=str(there), FAKE_XNLOOM_HOME=str(remote_profile), FAKE_SSH_LOG=str(Path(home, "ssh.log")))
 # Tailscale on this computer: a stand-in for its command (fake_tailscale.py), signed in, where port 443 serves something else already.
 fake_bin = Path(home, "fake-bin")
 fake_bin.mkdir()
@@ -198,7 +198,7 @@ SUBPATH = "/xnloom"
 
 
 class ProxyStandIn:
-    """Stands for the TLS proxy in front of xnloom that a phone reaches: at /xnloom/ it passes requests on to the harness's
+    """Stands for the TLS proxy in front of goolux that a phone reaches: at /xnloom/ it passes requests on to the harness's
     root, with the headers a proxy adds, as from a phone at 198.51.100.20. Everything else reaches the harness as from this
     computer. (Without TLS here: the browser of the tests trusts 127.0.0.1 as it would trust https.)"""
 
@@ -220,7 +220,7 @@ signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))      # uvicorn raises the 
 try:
     network = Network(f"http://127.0.0.1:{port}{SUBPATH}/")
     app = create_app(harness, "test-token", ui=ui_folder(), terminals=True, network=network)
-    # As `xnloom serve` runs it: a listener for Tailscale starts when Tailscale is turned on.
+    # As `goolux serve` runs it: a listener for Tailscale starts when Tailscale is turned on.
     sockets = [local._listen("127.0.0.1", port)]
     serving = local._server(uvicorn.Config(ProxyStandIn(app), log_level="warning", proxy_headers=False))   # `server` is the model's
 
@@ -231,10 +231,10 @@ try:
         return sockets[-1].getsockname()[:2]
     network.opener = opener
     serving.run(sockets=sockets[:1])
-finally:      # Playwright stops the server with SIGTERM, and the folder goes with it, and xnloom on "the other computer"
-    if (there_xnloom / "server.json").exists():
+finally:      # Playwright stops the server with SIGTERM, and the folder goes with it, and goolux on "the other computer"
+    if (remote_profile / "server.json").exists():
         try:
-            os.kill(json.loads((there_xnloom / "server.json").read_text())["pid"], signal.SIGTERM)
+            os.kill(json.loads((remote_profile / "server.json").read_text())["pid"], signal.SIGTERM)
         except (OSError, ValueError, KeyError):
             pass
     shutil.rmtree(home, ignore_errors=True)

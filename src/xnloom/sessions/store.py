@@ -79,7 +79,7 @@ class Store:
     def _migrate(self) -> None:
         version = self._db.execute("PRAGMA user_version").fetchone()[0]
         if version > len(MIGRATIONS):
-            raise RuntimeError(f"{self.path} was written by a newer xnloom (version {version}); update xnloom or restore a backup")
+            raise RuntimeError(f"{self.path} was written by a newer goolux (version {version}); update goolux or restore a backup")
         if 0 < version < len(MIGRATIONS):
             self.backup(self.path.with_name(f"{self.path.stem}.v{version}.backup{self.path.suffix}"))
         for number, script in enumerate(MIGRATIONS[version:], version + 1):
@@ -322,7 +322,7 @@ class Store:
         with self._lock:
             left = [r["id"] for r in self.rows(f"SELECT id FROM tasks WHERE status IN ({','.join('?' * len(LIVE))})", *LIVE)]
             for task_id in left:
-                self.update("tasks", task_id, status="interrupted", reason="xnloom stopped while this ran", finished_at=time.time())
+                self.update("tasks", task_id, status="interrupted", reason="goolux stopped while this ran", finished_at=time.time())
         return left
 
 

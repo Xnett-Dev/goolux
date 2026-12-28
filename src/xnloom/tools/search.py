@@ -42,7 +42,7 @@ SERVICES = {
 
 
 def key(name: str) -> str | None:
-    """The key given to xnloom, or else the one other programs use from the environment."""
+    """The key given to goolux, or else the one other programs use from the environment."""
     service = SERVICES[name]
     if service.variable is None:
         return None
@@ -74,7 +74,7 @@ def found(addresses=("http://127.0.0.1:8888", "http://127.0.0.1:8080")) -> str |
     for address in addresses:
         try:
             with _client() as http:
-                response = http.get(address + "/search", params={"q": "xnloom", "format": "json"}, timeout=2)
+                response = http.get(address + "/search", params={"q": "goolux", "format": "json"}, timeout=2)
             if response.status_code == 200 and isinstance(response.json().get("results"), list):
                 return address
         except (httpx.HTTPError, ValueError, AttributeError):
@@ -101,7 +101,7 @@ def search(config, query: str, count: int = COUNT) -> list[dict]:
     except httpx.HTTPError as exc:
         raise SearchError(f"{label} does not answer: {exc}") from exc
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise SearchError(f"{label} gave an answer xnloom does not understand") from exc
+        raise SearchError(f"{label} gave an answer goolux does not understand") from exc
     found, seen = [], set()
     for row in rows:
         url = str(row.get("url") or "")

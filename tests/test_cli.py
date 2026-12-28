@@ -34,13 +34,13 @@ def test_from_nothing_to_an_answer(cli, model, project):
     assert any(r["type"] == "approval" for r in rows)
     assert rows[-1]["type"] == "finished" and not (project / "x").exists()
     assert "problem" not in cli("doctor")
-    assert "bubblewrap" in cli("doctor") and "harness: Local Harness (this computer): xnloom 0" in cli("version")
+    assert "bubblewrap" in cli("doctor") and "harness: Local Harness (this computer): goolux 0" in cli("version")
     assert "no connection named 'gone'" in cli("--profile", "gone", "version")
 
 
 
 def test_a_development_harness_is_one_connection_away(cli, tmp_path):
-    """A second xnloom, such as a development build, beside the one in use: connect to it, see which answers, go back."""
+    """A second goolux, such as a development build, beside the one in use: connect to it, see which answers, go back."""
     import os
     other = tmp_path / "development"
     server = subprocess.Popen([sys.executable, "-m", "xnloom", "serve", "--port", "0"], env={**os.environ, "XNLOOM_HOME": str(other), "PYTHONUNBUFFERED": "1"},
@@ -49,7 +49,7 @@ def test_a_development_harness_is_one_connection_away(cli, tmp_path):
         url = server.stdout.readline().split()[-1]
         token = next(json.loads(p.read_text())["token"] for p in other.rglob("*.json") if '"token"' in p.read_text())
         assert "Connected to Development, which calls itself Local Harness," in cli("connect", "Development", url, given=token + "\n")
-        assert f"harness: Development ({url}): xnloom" in cli("version")
+        assert f"harness: Development ({url}): goolux" in cli("version")
         cli("connect", "Local Harness")
         assert "harness: Local Harness (this computer)" in cli("version")
         assert f"harness: Development ({url})" in cli("--profile", "Development", "version")

@@ -78,7 +78,7 @@ test('tabs and split panes each hold their own session, and are kept', async ({ 
 test('two chats work side by side; the second waits for the model and says why', async ({ page }) => {
   const problems = await open(page)
   // The first answer waits after its first words until the second is seen waiting for it (tests/ui_server.py, slowly).
-  const hold = join(process.env.XNLOOM_UI_HOME!, 'hold')
+  const hold = join(process.env.GOOLUX_UI_HOME!, 'hold')
   writeFileSync(hold, '')
   try {
     await page.getByRole('button', { name: 'New tab' }).click()
@@ -115,9 +115,17 @@ test('the session manager shows each session and opens it in a tab or beside', a
   const settings = page.getByRole('region', { name: 'Settings of Tab one' })
   await settings.getByLabel('Instructions for this session').fill('Answer in short sentences.')
   await settings.getByRole('checkbox').uncheck()
-  await settings.getByRole('button', { name: 'Save' }).click()
-  await expect(settings).toHaveCount(0)
-  await row.getByRole('button', { name: 'Settings', exact: true }).click()
+  // Reopen before the refreshed list arrives. The form must pick up the saved
+  // settings even when the first render still has the previous session row.
+  let release!: () => void
+  const refresh = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/harness/v1/sessions?*', async route => { await refresh; await route.continue() }, { times: 1 })
+  try {
+    await settings.getByRole('button', { name: 'Save' }).click()
+    await expect(settings).toHaveCount(0)
+    await row.getByRole('button', { name: 'Settings', exact: true }).click()
+    await expect(settings).toBeVisible()
+  } finally { release() }
   await expect(settings.getByLabel('Instructions for this session')).toHaveValue('Answer in short sentences.')
   await expect(settings.getByRole('checkbox')).not.toBeChecked()
   await page.screenshot({ path: 'test-results/session-manager.png' })
@@ -143,7 +151,7 @@ test('the session manager shows each session and opens it in a tab or beside', a
 
 test('a terminal in a pane shows the computer and the folder, and a layout is saved and restored', async ({ page, request }) => {
   const problems = await open(page)
-  const path = readFileSync(join(process.env.XNLOOM_UI_HOME!, 'project-path'), 'utf8').trim()
+  const path = readFileSync(join(process.env.GOOLUX_UI_HOME!, 'project-path'), 'utf8').trim()
   expect((await request.post('/harness/v1/workspaces', { headers: { Authorization: 'Bearer test-token' }, data: { path } })).ok()).toBe(true)
   await page.reload()
   await page.getByRole('button', { name: 'New tab' }).click()
@@ -179,4 +187,61 @@ test('a terminal in a pane shows the computer and the folder, and a layout is sa
   await page.keyboard.type('exit\n')
   await expect(page.getByText('The shell in this terminal has ended.')).toBeVisible()
   expect(problems).toEqual([])
+})
+
+test('crowded tabs keep their actions visible and support switching by title and keyboard', async ({ page }) => {
+  const titles = ['Release notes', 'Design review', 'Local models', 'Storage overview', 'Build history', 'Python tools',
+    'Deployment checklist', 'Working with long titles in a narrow space', 'Test results', 'Desktop settings']
+  await page.addInitScript(names => {
+    const tabs = names.map((title, i) => ({ title, id: 'tab-' + i, focus: 'pane-' + i, root: { id: 'pane-' + i, kind: 'chat', session: null } }))
+    localStorage.setItem('desk', JSON.stringify({ tabs, active: tabs[0].id, closed: [] }))
+  }, titles)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const problems = await open(page)
+  await expect(tabs(page)).toHaveCount(titles.length)
+  await tabs(page).first().press('End')
+  await expect(tabs(page).last()).toBeFocused()
+  await expect(tabs(page).last()).toBeInViewport({ ratio: 1 })
+  await tabs(page).last().press('ArrowRight')
+  await expect(tabs(page).first()).toBeFocused()
+  await page.getByRole('button', { name: 'Show all tabs' }).click()
+  await expect(page.locator('.tablist-menu')).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: 'test-results/tab-list.png' })
+  await page.locator('.tablist-menu').getByText(titles[7]).click()
+  await expect(tabs(page).nth(7)).toHaveAttribute('aria-selected', 'true')
+  await expect(tabs(page).nth(7)).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: 'More for ' + titles[7] }).click()
+  await page.locator('.tabbar .menu').getByText('Rename', { exact: true }).click()
+  await page.getByLabel('Name of the tab').fill('New title')
+  await page.getByLabel('Name of the tab').press('Enter')
+  await expect(tabs(page).nth(7)).toContainText('New title')
+  await expect(page.getByRole('button', { name: 'New tab' })).toBeInViewport()
+  await tabs(page).nth(7).press('Home')
+  await tabs(page).first().press('ArrowRight')
+  await expect(tabs(page).nth(1)).toBeFocused()
+  await page.screenshot({ path: 'test-results/tab-switcher.png' })
+  expect(problems).toEqual([])
+})
+
+test('short tabs stay under the pointer when switching and renaming', async ({ page }) => {
+  await page.addInitScript(() => {
+    const tabs = ['Tab one', 'Tab two'].map((title, i) => ({ title, id: 'tab-' + i, focus: 'pane-' + i,
+      root: { id: 'pane-' + i, kind: 'chat', session: null } }))
+    localStorage.setItem('desk', JSON.stringify({ tabs, active: tabs[0].id, closed: [] }))
+  })
+  await open(page)
+  for (const width of [1280, 800]) {
+    await page.setViewportSize({ width, height: 800 })
+    const strip = page.locator('.tabstrip')
+    await expect(tabs(page)).toHaveCount(2)
+    for (let i = 0; i < 4; i++) {
+      await expect.poll(() => strip.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+      await tabs(page).nth(1).dblclick()
+      const name = page.getByLabel('Name of the tab')
+      await expect(name).toHaveValue('Tab two')
+      await name.press('Escape')
+      await tabs(page).first().click()
+      await expect(tabs(page).first()).toHaveAttribute('aria-selected', 'true')
+    }
+  }
 })

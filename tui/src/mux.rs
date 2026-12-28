@@ -221,20 +221,29 @@ impl Mux {
     }
 
     pub fn working(&self) -> bool {
-        self.panes.values().any(|b| matches!(b, Body::Chat(app, _) if app.working() || app.busy))
+        // Only visible panes need a running elapsed time. Background tabs use the slower glyph clock.
+        self.areas.iter().any(|(id, _)| matches!(self.panes.get(id), Some(Body::Chat(app, _)) if app.live.as_ref().is_some_and(|l| !l.done && !l.disconnected)))
     }
 
-    /// What Loomi shows while nothing works: the welcome figure's frame and the moment after an answer. The window draws
+    /// What the mascot shows between tasks: the welcome figure's frame and the moment after an answer. The window draws
     /// again when this changes, and not on every beat.
     pub fn loomi_frame(&self) -> u64 {
         let set = &*loomi::SETTINGS;
         let moment = std::time::Duration::from_millis(loomi::completed_ms());
         let (now, mut key) = (loomi::clock(), 0u64);
-        for body in self.panes.values() {
+        for (id, body) in &self.panes {
             if let Body::Chat(app, _) = body {
-                let home = app.session.is_none() && set.welcome && set.motion;
-                let after = app.woven.is_some_and(|at| at.elapsed() < moment);
-                key = key.wrapping_mul(31).wrapping_add(if home { 1 + loomi::frame_of(loomi::Size::Welcome, "idle", now, true) as u64 } else { 0 } + if after { 7 } else { 0 });
+                let visible = self.areas.iter().any(|(pane, _)| pane == id);
+                let frame = if visible && app.session.is_none() && set.welcome && set.motion {
+                    1 + loomi::frame_of(loomi::Size::Welcome, "idle", now, true) as u64
+                } else if visible && app.completed_at.is_some_and(|at| at.elapsed() < moment) {
+                    7
+                } else if !visible && set.motion && set.tabs && app.live.as_ref().is_some_and(|l| !l.done && !l.disconnected) {
+                    8 + now / 400 % 2
+                } else {
+                    0
+                };
+                key = key.wrapping_mul(31).wrapping_add(frame);
             }
         }
         key
@@ -622,17 +631,19 @@ impl Mux {
                 (false, false) => Style::new().fg(T.muted),
             };
             let zoom = if tab.zoom { "Z" } else { "" };
-            // A session that works behind another tab: Loomi in one cell, coloured by what it does.
+            // A session that works behind another tab: one status cell, coloured by what it does.
             if busy && n != self.active && loomi::SETTINGS.tabs {
                 let set = &*loomi::SETTINGS;
                 let doing = tab.root.panes().iter().find_map(|p| match self.panes.get(p) {
-                    Some(Body::Chat(app, _)) if app.working() => app.live.as_ref().map(|l| l.loom.view(l.clock()).visual),
+                    Some(Body::Chat(app, _)) if app.working() => app.live.as_ref().map(|l| l.visual()),
                     _ => None,
                 });
                 line.push(loomi::glyph(&doing.unwrap_or_else(|| "working".into()), loomi::clock(), set.motion, set.ascii));
             }
             line.push(Span::styled(format!("{n}:{}{}{zoom} ", self.tab_name(tab), if n == self.active { "*" } else { "" }), style));
         }
+        let used: usize = line.iter().map(Span::width).sum();
+        let room = (r.width as usize).saturating_sub(used);
         let right = if self.keys.armed {
             Span::styled(format!(" {} … ", self.keys.label()), Style::new().fg(T.bg).bg(T.accent))
         } else if !self.note.is_empty() {
@@ -641,11 +652,20 @@ impl Mux {
             match self.first_app() {
                 Some(app) if !app.problem.is_empty() => Span::styled(" Offline ", Style::new().fg(T.error)),
                 Some(app) if app.info.is_null() => Span::styled(" Connecting ", Style::new().fg(T.muted)),
-                _ => Span::styled(format!(" Online · {} ? keys ", self.keys.label()), Style::new().fg(T.success)),
+                _ => {
+                    let full = format!(" Online · {} ? keys ", self.keys.label());
+                    let status = if full.width() <= room {
+                        full
+                    } else if room >= 8 {
+                        " Online ".into()
+                    } else {
+                        String::new()
+                    };
+                    Span::styled(status, Style::new().fg(T.success))
+                }
             }
         };
-        let used: usize = line.iter().map(|s| s.content.width()).sum();
-        let gap = (r.width as usize).saturating_sub(used + right.content.width());
+        let gap = room.saturating_sub(right.width());
         line.push(Span::raw(" ".repeat(gap)));
         line.push(right);
         f.render_widget(Paragraph::new(Line::from(line)).style(Style::new().bg(T.panel)), r);
@@ -822,8 +842,10 @@ mod tests {
         keys(&mut mux, &prefix('c'));
         let shown = screen(&mut mux, 100, 20);
         let bar = shown.last().unwrap();
-        assert!(bar.starts_with("[xnloom] 0:dev 1:new*"), "{bar}");
+        assert!(bar.starts_with("[goolux] 0:dev 1:new*"), "{bar}");
         assert!(bar.ends_with("Online · Ctrl+B ? keys"), "{bar}");
+        let narrow = screen(&mut mux, 32, 20);
+        assert!(narrow.last().unwrap().ends_with("Online"));
         mux.event(Event::Key(KeyEvent::new(KeyCode::Char('b'), KeyModifiers::CONTROL)));
         assert!(screen(&mut mux, 100, 20).last().unwrap().ends_with("Ctrl+B …"));
     }

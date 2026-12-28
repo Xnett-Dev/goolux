@@ -83,7 +83,7 @@ function UseTailscale({ fail, changed, client }: { fail: (e: unknown) => void; c
         ? <button className="btn" disabled={busy} onClick={() => change(false)}>Turn off Tailscale</button>
         : <button className="btn primary" disabled={busy} onClick={() => change(true)}>Use Tailscale</button>}</div>
     {data.on
-      ? <p className="soft">Your phone opens <span className="mono">{data.url}</span>, inside your tailnet only.{!data.listening && ' Restart ' + NAME + ' to finish: run xnloom stop, then open ' + NAME + ' again.'}</p>
+      ? <p className="soft">Your phone opens <span className="mono">{data.url}</span>, inside your tailnet only.{!data.listening && ' Restart ' + NAME + ' to finish: run ' + NAME + ' stop, then open ' + NAME + ' again.'}</p>
       : <p className="soft">The easy way: with Tailscale on this computer and on your phone, your phone gets an https address inside your own tailnet. No proxy, DNS or firewall to set up, and never on the public internet.{data.code === 'not_installed' && <> Install Tailscale first: <span className="mono">tailscale.com/download</span>.</>}{data.code === 'not_running' && <> Sign in to Tailscale on this computer first.</>}</p>}
     {shown && <p className="error" role="alert">{shown}</p>}
     {problem?.code === 'port_busy' && <button className="btn" disabled={busy} onClick={() => change(true, 8443)}>Use port 8443</button>}

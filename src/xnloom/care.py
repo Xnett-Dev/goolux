@@ -72,9 +72,9 @@ def _members(tar: tarfile.TarFile) -> list[tarfile.TarInfo]:
     for member in tar.getmembers():
         name = Path(member.name)
         if name.is_absolute() or ".." in name.parts or not (member.isfile() or member.isdir()):
-            raise CareError(f"the backup holds {member.name!r}, which a backup of xnloom never does")
+            raise CareError(f"the backup holds {member.name!r}, which a backup of goolux never does")
         if member.name not in ("manifest.json", DATABASE, "config.yaml") and name.parts[0] != "skills":
-            raise CareError(f"the backup holds {member.name!r}, which a backup of xnloom never does")
+            raise CareError(f"the backup holds {member.name!r}, which a backup of goolux never does")
         allowed.append(member)
     return allowed
 
@@ -86,14 +86,14 @@ def read(source: Path) -> dict:
             _members(tar)
             handle = tar.extractfile("manifest.json")
             if handle is None:
-                raise CareError(f"{source} is not a backup of xnloom: its manifest is not a file")
+                raise CareError(f"{source} is not a backup of goolux: its manifest is not a file")
             manifest = json.load(handle)
     except (OSError, tarfile.TarError, KeyError, ValueError) as exc:
-        raise CareError(f"{source} is not a backup of xnloom: {exc}") from exc
+        raise CareError(f"{source} is not a backup of goolux: {exc}") from exc
     if manifest.get("format") != FORMAT:
-        raise CareError(f"{source} has backup format {manifest.get('format')}; this xnloom reads format {FORMAT}")
+        raise CareError(f"{source} has backup format {manifest.get('format')}; this goolux reads format {FORMAT}")
     if manifest.get("database", 0) > len(MIGRATIONS):
-        raise CareError(f"{source} was made by a newer xnloom ({manifest.get('xnloom')}); update xnloom first")
+        raise CareError(f"{source} was made by a newer goolux ({manifest.get('xnloom')}); update goolux first")
     return manifest
 
 

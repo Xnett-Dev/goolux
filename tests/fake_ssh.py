@@ -1,4 +1,4 @@
-"""Stands for ssh in the tests: "the other computer" is this one, with its own xnloom home (FAKE_SSH_HOME).
+"""Stands for ssh in the tests: "the other computer" is this one, with its own goolux home (FAKE_SSH_HOME).
 
     fake_ssh.py [-o option]... [-p port] [-N -L socket:127.0.0.1:there] [--] destination [command]
 
@@ -36,12 +36,12 @@ if not tunnel:
     with open(shim, "w") as f:
         f.write(f'#!/bin/sh\nexec "{sys.executable}" -m xnloom "$@"\n')
     os.chmod(shim, 0o755)
-    # As ssh does: the words are joined and the other computer's shell runs them. xnloom sends only its fixed start line.
-    line = " ".join(command).replace("exec xnloom ", f"exec {shim} ")
-    there = os.environ["FAKE_SSH_HOME"]      # the other computer's home, and xnloom's there
-    sys.exit(subprocess.run(line, shell=True, env={**os.environ, "HOME": there, "XNLOOM_HOME": os.environ.get("FAKE_XNLOOM_HOME", there)}).returncode)
+    # As ssh does: the words are joined and the other computer's shell runs them. goolux sends only its fixed start line.
+    line = " ".join(command).replace("command -v goolux", "false").replace("exec xnloom ", f"exec {shim} ")
+    there = os.environ["FAKE_SSH_HOME"]      # the other computer's home, and goolux's there
+    sys.exit(subprocess.run(line, shell=True, env={**os.environ, "HOME": there, "GOOLUX_HOME": os.environ.get("FAKE_XNLOOM_HOME", there)}).returncode)
 
-here, _, there = forward.rsplit(":", 2)       # -L <socket>:127.0.0.1:<port>, as xnloom asks for it
+here, _, there = forward.rsplit(":", 2)       # -L <socket>:127.0.0.1:<port>, as goolux asks for it
 listener = socket.socket(socket.AF_UNIX)
 listener.bind(here)
 listener.listen()

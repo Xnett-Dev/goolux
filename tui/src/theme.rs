@@ -26,13 +26,13 @@ pub struct Theme {
 }
 
 pub const ACTIVE: Theme = Theme {
-    bg: hex(0x0A0A0A),
+    bg: hex(0x000000),
     panel: hex(0x121212),
     border: hex(0x383838),
-    accent: hex(0x0DA2E7),
+    accent: hex(0x35B7F3),
     selection: hex(0x242424),
     key_bg: hex(0x242424),
-    text: hex(0xE9E9E7),
+    text: hex(0xF2F1EE),
     muted: hex(0xA19F9B),
     success: hex(0x29BC5F),
     warning: hex(0xF59F0A),
@@ -57,11 +57,11 @@ pub enum Depth {
 }
 
 /// The terminal's colour depth. Almost every current terminal shows 24-bit colour, but SSH usually drops
-/// `COLORTERM`, so it is the default; terminals known to lack it get a fallback. `XNLOOM_COLOR=truecolor|256|16|none`
+/// `COLORTERM`, so it is the default; terminals known to lack it get a fallback. `GOOLUX_COLOR=truecolor|256|16|none`
 /// decides; `NO_COLOR` (https://no-color.org) turns colour off.
 pub fn depth() -> Depth {
     detect_depth(
-        std::env::var("XNLOOM_COLOR").ok().as_deref(),
+        crate::setting("COLOR").as_deref(),
         std::env::var("NO_COLOR").ok().as_deref(),
         std::env::var("TERM").ok().as_deref(),
         std::env::var("TERM_PROGRAM").ok().as_deref(),

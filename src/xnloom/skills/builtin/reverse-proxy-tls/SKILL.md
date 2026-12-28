@@ -2,9 +2,9 @@
 name: reverse-proxy-tls
 description: "Serve a site or put an app behind nginx or Caddy with HTTPS: TLS certificates with certbot or ACME, redirect to HTTPS, security headers, proxy headers, WebSockets, and checks with nginx -t and openssl."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Web Servers
   permissions: "read, edit, run"

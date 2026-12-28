@@ -2,9 +2,9 @@
 name: firewall-network
 description: "Open or close ports with firewalld, nftables or ufw, and find why a host or port cannot be reached: addresses, routes, listening sockets, packet captures and path tests with ip, ss, tcpdump and mtr."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Networking
   permissions: "read, run"

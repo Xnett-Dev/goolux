@@ -140,7 +140,7 @@ def test_comparing_two_reports():
 
 def test_the_model_is_warmed_up_before_the_cases(model, monkeypatch, tmp_path):
     import shutil
-    monkeypatch.setenv("XNLOOM_HOME", str(tmp_path))   # the runner points it at its own homes; this puts it back afterwards
+    monkeypatch.setenv("GOOLUX_HOME", str(tmp_path))   # the runner points it at its own homes; this puts it back afterwards
     monkeypatch.setenv("XNLOOM_EVAL_URL", model.url)
     monkeypatch.setenv("XNLOOM_EVAL_MODEL", "test-model")
     runner = run.Runner(60)
@@ -158,7 +158,7 @@ def test_ui_lockfile_matches_the_project_licence():
     assert lock["packages"][""]["license"] == manifest["license"] == "Apache-2.0"
 
 
-def test_the_licence_check_refuses_only_terms_that_would_bind_xnloom():
+def test_the_licence_check_refuses_only_terms_that_would_bind_goolux():
     refused = _load_packaging("notices").refused
     for licence in ("GPL-3.0-only", "AGPL-3.0-or-later", "GNU General Public License v3 (GPLv3)", "SSPL-1.0", "BUSL-1.1", "Proprietary",
                     "Other/Proprietary License", "Free for non-commercial use", "CC BY-NC 4.0", "CC-BY-NC-SA-4.0", "GPL-3.0-only AND LGPL-2.1-only",

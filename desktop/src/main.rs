@@ -1,4 +1,4 @@
-// The xnloom window. It starts the harness on this computer (or finds the running one) and shows its pages.
+// The desktop starts the harness on this computer (or finds the running one) and shows its pages.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::process::Command;
@@ -18,11 +18,12 @@ struct Server {
     token: String,
 }
 
-/// The local harness. `xnloom` is looked for beside this program first, then on the path.
+/// Prefer the CLI packaged alongside the window over the one on PATH.
 #[tauri::command(async)]
 fn server() -> Result<Server, String> {
-    let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("xnloom"))).filter(|p| p.is_file());
-    let program = beside.unwrap_or_else(|| "xnloom".into());
+    let command = brand::text("command");
+    let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(command))).filter(|p| p.is_file());
+    let program = beside.unwrap_or_else(|| command.into());
     let done = Command::new(&program).args(["serve", "--background"]).output().map_err(|e| format!("{}: {e}", program.display()))?;
     if !done.status.success() {
         return Err(String::from_utf8_lossy(&done.stderr).trim().to_string());
@@ -58,7 +59,7 @@ fn tray(app: &tauri::App) -> tauri::Result<()> {
     let name = brand::text("name");
     let open = MenuItem::with_id(app, "open", format!("Open {name}"), true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", format!("Quit {name}"), true, None::<&str>)?;
-    TrayIconBuilder::with_id("xnloom")
+    TrayIconBuilder::with_id(name)
         .icon(tauri::include_image!("icons/tray.png"))
         .title(name)
         .tooltip(brand::text("byline"))
@@ -86,7 +87,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![server, pick_folder, open_link])
         .setup(|app| {
             if let Err(e) = tray(app) {
-                eprintln!("xnloom-desktop: no tray icon: {e}");
+                eprintln!("{}: no tray icon: {e}", brand::part("desktop"));
             }
             Ok(())
         })

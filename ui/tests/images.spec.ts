@@ -22,7 +22,7 @@ const open = async (page: Page, request: any) => {
   await expect(page.getByLabel('Message', { exact: true })).toBeVisible()
   // A folder of its own, where changes are made without asking: the picture is the point here, not the question. The demo
   // project of the other tests stays as they expect it.
-  const folder = join(process.env.XNLOOM_UI_HOME!, 'pictures-project')
+  const folder = join(process.env.GOOLUX_UI_HOME!, 'pictures-project')
   mkdirSync(folder, { recursive: true })
   const headers = { Authorization: 'Bearer test-token' }
   const made = await (await request.post('/harness/v1/workspaces', { headers, data: { path: folder } })).json()

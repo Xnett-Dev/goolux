@@ -2,6 +2,7 @@
 import { startTransition, useEffect, useState, useSyncExternalStore } from 'react'
 import { type Approval, type Details, type Made, type Measured, type PlanStep, type Task, type TaskEvent, type Usage, follow } from './api'
 import { SPEC, start, step } from './loomi'
+import { useShared } from './state'
 import type { Loom } from './loomi/machine'
 
 export interface Step { id: string; tool: string; helper?: string; arguments: any; status?: string; output?: string; ms?: number; live?: string; at?: number }
@@ -12,7 +13,8 @@ export interface Calling { model: string; provider: string; at: number; first: n
 /** One thing the harness did, as the status card shows it. tool: the step it belongs to; a phase without one ends when the next begins. */
 export interface Phase { text: string; detail?: string; at: number; end?: number; failed?: boolean; tool?: string }
 export interface Live { phases: Phase[]; agent: string; calls: Measured[]; call: Calling | null; began: number; skew: number | null; text: string; thinking: string; steps: Step[]; approvals: Approval[]; notes: string[]; usage: Usage | null; details: Details; model: string; now: string; done: any | null; plan: PlanStep[] | null; helpers: { name: string; request: string; status: string }[]; images: Made[]
-  /** Loomi's state for this task, from the same events (loomi/machine.ts). */
+  /** The visual state is derived from the same events as the detailed status. */
+  disconnected?: boolean
   loom: Loom }
 const empty: Live = { loom: start(), images: [], phases: [], agent: '', calls: [], call: null, began: 0, skew: null, plan: null, helpers: [], text: '', thinking: '', steps: [], approvals: [], notes: [], usage: null, details: {}, model: '', now: '', done: null }
 
@@ -147,18 +149,32 @@ export function useTask(task: Task | null, finished: () => void): Live {
       pending.push(event)
       frame ||= requestAnimationFrame(show)
       if (event.type === 'finished') { cancelAnimationFrame(frame); startTransition(show); finished() }     // not urgent: see useData
-    }, stop.signal)
+    }, stop.signal, lost => {
+      if (!stop.signal.aborted) setCurrent(c => c.id !== task.id || !!c.live.disconnected === lost
+        ? c : { id: c.id, live: { ...c.live, disconnected: lost } })
+    })
     return () => { stop.abort(); cancelAnimationFrame(frame) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task?.id])
   return current.id === task?.id ? current.live : empty
 }
 
-// The running task of the open session, for the parts of the window that show a little of it. They draw again only when their part changes.
-let shown: Live | null = null
+// Multiple split panes can stream at once. Each subscriber reads only its selected session.
+interface Activity { live: Live | null; visual: string }
+const shown = new Map<string, Activity>()
 const told = new Set<() => void>()
-export function publish(live: Live | null): void { shown = live; told.forEach(tell => tell()) }
+export function publish(session: string, activity: Activity | null): void {
+  if (activity) shown.set(session, activity)
+  else shown.delete(session)
+  told.forEach(tell => tell())
+}
 const subscribe = (tell: () => void) => { told.add(tell); return () => { told.delete(tell) } }
-export const useLive = <T,>(pick: (live: Live | null) => T): T => useSyncExternalStore(subscribe, () => pick(shown))
+export function useLive<T>(pick: (live: Live | null, visual?: string) => T): T {
+  const { session } = useShared()
+  return useSyncExternalStore(subscribe, () => {
+    const activity = session ? shown.get(session) : undefined
+    return pick(activity?.live ?? null, activity?.visual)
+  })
+}
 /** Now on the harness's clock, in ms. */
 export const clock = (skew: number | null | undefined) => Date.now() - (skew ?? 0)

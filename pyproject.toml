@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "xnloom"
-description = "xnloom, by Xnett: the open-source, local-first AI harness"
+name = "goolux"
+description = "goolux, by Xnett: the open-source, local-first AI harness"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -19,6 +19,7 @@ keyring = ["keyring>=25,<26"]
 dev = ["pytest>=8", "ruff>=0.8"]
 
 [project.scripts]
+goolux = "xnloom.cli.launch:main"
 xnloom = "xnloom.cli.launch:main"
 
 [tool.hatch.version]

@@ -2,9 +2,9 @@
 name: troubleshooting
 description: "Find the root cause of a fault in a methodical way when the cause is not obvious: a system that misbehaves, a failing test, a bug or an error message."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: Xnett
   category: Troubleshooting
   permissions: "read, run"

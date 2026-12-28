@@ -16,7 +16,7 @@ let mode: 'app' | 'here' | 'device' | 'pair' = 'here'
 let pairCode = ''
 let device: Device | null = null
 
-/** Where the pages are: '' at the root of a host, '/xnloom' when a proxy serves them under /xnloom/. The harness is there too. */
+/** Where the pages are: '' at the root of a host, '/app' when a proxy serves them under /app/. The harness is there too. */
 const root = () => location.pathname.replace(/\/[^/]*$/, '')
 const SECRET = () => `xnloom-device:${root()}`
 
@@ -30,7 +30,7 @@ export async function start(): Promise<void> {
     return
   }
   origin = root()
-  // `xnloom serve` prints an address with #token=...; it is kept for this tab only and leaves the address bar at once. A code
+  // `goolux serve` prints an address with #token=...; it is kept for this tab only and leaves the address bar at once. A code
   // to pair this device (#pair=..., from the QR code) leaves it too.
   const asked = new URLSearchParams(location.hash.slice(1))
   const given = asked.get('token')
@@ -180,7 +180,7 @@ async function* rows(base: string, path: string, stop: AbortSignal): AsyncGenera
 }
 
 /** Read a stream until `tell` says it has ended or `stop` is aborted; a lost connection is taken up again from where it was. */
-async function read(path: (after: number) => string, stop: AbortSignal, tell: (row: any) => { at: number; end?: boolean }): Promise<void> {
+async function read(path: (after: number) => string, stop: AbortSignal, tell: (row: any) => { at: number; end?: boolean }, disconnected?: (lost: boolean) => void): Promise<void> {
   const base = prefix
   let at = 0
   let misses = 0
@@ -188,16 +188,18 @@ async function read(path: (after: number) => string, stop: AbortSignal, tell: (r
   while (!stop.aborted) {
     try {
       for await (const row of rows(base, path(at), stop)) {
+        disconnected?.(false)
         const told = tell(row)
         if (told.at > at) { misses = 0; pause = 300 }
         if (told.end) return
         at = Math.max(at, told.at)
       }
     } catch (e) {
-      if (e instanceof Gone) return
+      if (e instanceof Gone) { if (!stop.aborted) disconnected?.(true); return }
       if (e instanceof TypeError || (e instanceof Error && e.message === '401')) await foundAgain()   // no answer, or a new token
     }
     if (stop.aborted) return
+    disconnected?.(true)
     if (path(at).startsWith('/tasks/') && ++misses > 5) return
     await new Promise(r => setTimeout(r, pause))
     pause = Math.min(pause * 2, 5000)
@@ -205,12 +207,12 @@ async function read(path: (after: number) => string, stop: AbortSignal, tell: (r
 }
 
 /** Every event of a task. */
-export function follow(task: string, tell: (event: TaskEvent) => void, stop: AbortSignal): Promise<void> {
+export function follow(task: string, tell: (event: TaskEvent) => void, stop: AbortSignal, disconnected?: (lost: boolean) => void): Promise<void> {
   let seq = 0
   return read(after => `/tasks/${task}/events?after=${after}`, stop, (event: TaskEvent) => {
     if (event.seq > seq) { seq = event.seq; tell(event) }
     return { at: seq, end: event.type === 'finished' }
-  })
+  }, disconnected)
 }
 
 /** What a terminal shows, and how it ended. */
@@ -269,7 +271,8 @@ export interface SessionRow { id: string; title: string; agent: string; model: s
   status?: string; task_id?: string | null; queue?: string | null; clients?: Client[]; settings?: SessionSettings
   usage?: { input_tokens: number; output_tokens: number; cost: number | null; tokens_per_second: number | null } }
 export interface Client { id: string; kind: string; name: string; since: number; seen: number }
-export interface SessionSettings { instructions?: string; memory?: boolean; skills?: string[]; tools?: string[]; mcp?: string[]; mode?: string; worktree?: { path: string; branch: string; from: string } }
+export type Thinking = 'auto' | 'fast' | 'smart' | 'deep'
+export interface SessionSettings { thinking?: Thinking; instructions?: string; memory?: boolean; skills?: string[]; tools?: string[]; mcp?: string[]; mode?: string; worktree?: { path: string; branch: string; from: string } }
 export interface QueueRow { task_id: string; session_id: string; title: string; model: string; local: boolean; priority: 'interactive' | 'background'; reason?: string | null; position?: number }
 export interface Queue { running: QueueRow[]; waiting: QueueRow[]; limits: { running: number; local_model: number; models: Record<string, number>; per_minute: Record<string, number> }; files: { path: string; task_id: string; session_id: string; title: string }[]; terminals: number }
 export interface SavedLayout { id: string; name: string; client: string; data: any; sessions: string[]; updated_at: number }
@@ -287,7 +290,7 @@ export interface InboxResult { key: string; ok: boolean; status: number; title: 
 /** Pictures a tool made and saved in the open folder (capability image_tools). */
 export interface Made { op: 'generate' | 'edit'; prompt: string; model: string; seconds: number; source?: string; images: { path: string; bytes: number; width?: number; height?: number }[] }
 /** The project's tests, run before the answer when the task changed files. status: passed, failed, not_run (refused), unfinished (stopped), none (no tests found). */
-export interface TestCheck { status: 'passed' | 'failed' | 'not_run' | 'unfinished' | 'none'; command?: string; by?: 'xnloom' | 'assistant'; rounds?: number; seconds?: number; fixed?: boolean; reason?: string; exit_code?: number; output?: string }
+export interface TestCheck { status: 'passed' | 'failed' | 'not_run' | 'unfinished' | 'none'; command?: string; by?: 'xnloom' | 'goolux' | 'assistant'; rounds?: number; seconds?: number; fixed?: boolean; reason?: string; exit_code?: number; output?: string }
 /** A model call as it was measured. gen_source: 'server' when the model server timed it, 'client' when the harness's clock did.
  * A missing value was not measured; nothing here is an estimate. gpu: the GPU of the computer the model ran on, when its harness samples it. */
 export interface Measured { id?: string; model: string; provider: string; local: boolean; status: 'ok' | 'error'; helper?: string; where?: string | null; total_ms: number; ttft_ms: number | null; load_ms: number | null; prompt_ms: number | null; gen_ms: number | null; pieces?: number; harness_ms?: number; input_tokens?: number | null; output_tokens?: number | null; cached_tokens?: number; gen_tps?: number | null; gen_source?: 'server' | 'client' | null; prompt_tps?: number; e2e_tps?: number; cost?: number; vram?: number; size?: number; average_tps?: number; average_of?: number; gpu?: Gpu & { host?: string } }

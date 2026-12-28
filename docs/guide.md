@@ -2,10 +2,10 @@
 
 ## First run
 
-`xnloom setup` looks for model servers that already run on this computer (Ollama, LM Studio, llama.cpp, llama-swap, MLX,
+`goolux setup` looks for model servers that already run on this computer (Ollama, LM Studio, llama.cpp, llama-swap, MLX,
 LocalAI, vLLM, Jan, KoboldCpp at their usual addresses), and adds the ones you say yes to. Only this computer is asked, and only for
 its list of models. The desktop app shows the same under Models, as "Found on this computer". Then it asks which web search to
-use (see below), and offers a SearXNG server it finds on this computer. `xnloom doctor` then says whether everything is in place.
+use (see below), and offers a SearXNG server it finds on this computer. `goolux doctor` then says whether everything is in place.
 
 ## Providers
 
@@ -13,26 +13,31 @@ A provider is a place models come from. Add as many as you like, here or under M
 
 | What | Command |
 |---|---|
-| Ollama, LM Studio, llama.cpp, MLX or vLLM on this computer | `xnloom provider add ollama` (`lmstudio`, `llamacpp`, `mlx`, `vllm`) |
-| The same on another machine | `xnloom provider add desk --kind ollama --url http://192.0.2.10:11434` |
-| Any server with the OpenAI API | `xnloom provider add mine --kind openai-compatible --url https://llm.example/v1 --key` |
-| OpenAI, Anthropic, Gemini, Mistral, OpenRouter | `xnloom provider add anthropic` (`openai`, `gemini`, `mistral`, `openrouter`); it asks for the key |
-| Your ChatGPT plan | `xnloom provider add chatgpt`; you sign in in the browser |
+| Ollama, LM Studio, llama.cpp, MLX or vLLM on this computer | `goolux provider add ollama` (`lmstudio`, `llamacpp`, `mlx`, `vllm`) |
+| The same on another machine | `goolux provider add desk --kind ollama --url http://192.0.2.10:11434` |
+| Any server with the OpenAI API | `goolux provider add mine --kind openai-compatible --url https://llm.example/v1 --key` |
+| OpenAI, Anthropic, Gemini, Mistral, OpenRouter | `goolux provider add anthropic` (`openai`, `gemini`, `mistral`, `openrouter`); it asks for the key |
+| Your ChatGPT plan | `goolux provider add chatgpt`; you sign in in the browser |
 
-`xnloom provider test NAME` asks the provider for its models, `xnloom models` lists them all.
+`goolux provider test NAME` asks the provider for its models, `goolux models` lists them all.
 
 **Local or remote** is decided from the address: this computer and private networks are local. Give `--local` for your own server behind
 a name. "Only local models" and "Prefer local models" go by this.
 
 **A ChatGPT plan** is used the way OpenAI offers it to open-source programs on your own computer. Usage counts against your plan, and
-you can set a limit for xnloom in ChatGPT. Is the browser on another computer than xnloom? Sign in there, and paste the address the
-browser ends at. Removing the provider signs xnloom out.
+you can set a limit for goolux in ChatGPT. Is the browser on another computer than goolux? Sign in there, and paste the address the
+browser ends at. Removing the provider signs goolux out.
 
-**A key from the environment** works too: `XNLOOM_<NAME>_KEY`.
+**A key from the environment** works too: `GOOLUX_<NAME>_KEY`.
 
 **Context.** For Ollama, `--context 32768` sets how much the model is given; Ollama's own default is small.
 
 ## Which model answers
+
+On a supporting server, tap the gauge next to the model in the message box to choose **Thinking** for this conversation.
+**Auto** follows the server or assistant default. **Fast** asks to skip thinking, **Smart** asks to think before answering,
+and **Deep** allows more room to think when available. Support depends on the model. You can set this before the first
+message or change it between answers. The button shows your choice until you return to Auto.
 
 `auto` classifies the request (code, reasoning, summary, chat, image), leaves out the models that cannot do it, and says which one
 it took and why. Choose one yourself with `--model provider/model`, per session in the app, or as the standard under Models.
@@ -50,14 +55,14 @@ max_cost: 5
 A model whose price is not known is not left out. Local models cost nothing here.
 
 Each model gets the settings of its model profile, when one fits: its window, its sampling (for local models) and a short note
-in its instructions. `xnloom profiles` lists them; see [Extending](extending.md#model-profiles).
+in its instructions. `goolux profiles` lists them; see [Extending](extending.md#model-profiles).
 
 ## How fast the models are
 
 Every model call is measured and kept: tokens per second, time to the first token, how fast the prompt was read, load time,
-tokens in and out, the time of the whole answer and xnloom's own part of it, and the cost of a remote model when its price is
+tokens in and out, the time of the whole answer and goolux's own part of it, and the cost of a remote model when its price is
 known. Where the model server reports its own times (Ollama, llama.cpp) those are used and named "measured by the model
-server"; otherwise xnloom's clock measures between the first and the last piece of the answer. What nobody measured shows as
+server"; otherwise goolux's clock measures between the first and the last piece of the answer. What nobody measured shows as
 "—", never as a guess.
 
 The **Performance** part of the context shows it, for the call that runs and the answer before. While the model writes, "Speed,
@@ -68,19 +73,19 @@ GPU's memory. In Connected Mode the connected harness sends what it measured, wi
 The history (the last 50,000 calls) is what the automatic choice uses as a model's speed here, and what tests and tuning read:
 
 ```
-xnloom performance                     # per model: calls, tokens/s, first token, prompt speed, xnloom's part, cost
-xnloom performance --model ollama/qwen3:8b --calls 20
+goolux performance                     # per model: calls, tokens/s, first token, prompt speed, goolux's part, cost
+goolux performance --model ollama/qwen3:8b --calls 20
 ```
 
 The same is `GET /performance` in the [Harness Protocol](protocol.md).
 
 ## Permissions
 
-For one local session, use `xnloom chat --folder . --session-mode read "Explain the project"`.
+For one local session, use `goolux chat --folder . --session-mode read "Explain the project"`.
 The mode stays with the session when you resume it. The folder default stays unchanged. Choose an explicit
 folder when starting the session. The available modes are listed below. Use `auto` only for trusted projects.
 
-Open a folder to let the assistant work with it: start `xnloom` or `xnloom chat` in it, or use `--folder`; `xnloom chat --no-folder` answers without one. Started in your home folder, xnloom opens
+Open a folder to let the assistant work with it: start `goolux` or `goolux chat` in it, or use `--folder`; `goolux chat --no-folder` answers without one. Started in your home folder, goolux opens
 none; name one in the conversation, and the assistant asks to open it. The mode belongs to the folder, and is
 changed under Projects in the app or with `/mode` in the terminal:
 
@@ -114,7 +119,7 @@ They see what the file tools see: nothing outside the folder, no generated or ve
 
 ### Tests before the answer
 
-When a task changed files and the project has tests, xnloom runs them before the answer is given: the command its `AGENTS.md`
+When a task changed files and the project has tests, goolux runs them before the answer is given: the command its `AGENTS.md`
 or `README.md` names (pytest, `python -m unittest`, `npm test`, `cargo test`, `go test`, `make test`, tox, nox), or else the
 one its files show (`npm test` with a test script and installed packages, `cargo test`, `go test ./...`, pytest or unittest;
 unittest with the pattern of test files named like `calc_test.py`). A command that finds no tests counts as no tests found,
@@ -132,14 +137,14 @@ says so. Switch it off under Projects ("Run the tests before the answer"), or wi
 
 ## Memory
 
-`xnloom memory` shows what is remembered; `add`, `delete`, `export` and `import` do what they say. A fact belongs to you, to one
+`goolux memory` shows what is remembered; `add`, `delete`, `export` and `import` do what they say. A fact belongs to you, to one
 assistant, to one project or to one session, and is used only there. Text that looks like a password or key is refused. With an embedding model chosen,
 search also works by meaning.
 
 ## Skills
 
-A skill is a folder with a `SKILL.md`: instructions for one kind of work. `xnloom skills add <folder, .zip or Git address>` installs it and shows
-what you should check; `xnloom skills update` fetches them again. The assistant reads a skill when a request calls for it. See
+A skill is a folder with a `SKILL.md`: instructions for one kind of work. `goolux skills add <folder, .zip or Git address>` installs it and shows
+what you should check; `goolux skills update` fetches them again. The assistant reads a skill when a request calls for it. See
 [Extending](extending.md#skills) for writing one.
 
 ### Packs: everyday technical work
@@ -170,8 +175,8 @@ checks ran and which did not.
 ## MCP
 
 ```
-xnloom mcp add files npx -y @modelcontextprotocol/server-filesystem /srv/docs
-xnloom mcp add --token tracker https://mcp.example/mcp
+goolux mcp add files npx -y @modelcontextprotocol/server-filesystem /srv/docs
+goolux mcp add --token tracker https://mcp.example/mcp
 ```
 
 Every call to an MCP tool is asked about until you allow that tool.
@@ -179,7 +184,7 @@ Every call to an MCP tool is asked about until you allow that tool.
 ## Web search
 
 Local models know nothing of the web. The assistant can search when you choose a service, under Settings > Web search in the
-app or with `xnloom search`. Without one, `web_search` is not offered at all; the assistant can still open pages you name.
+app or with `goolux search`. Without one, `web_search` is not offered at all; the assistant can still open pages you name.
 
 | Service | What you need | Where the words go |
 |---|---|---|
@@ -190,14 +195,14 @@ app or with `xnloom search`. Without one, `web_search` is not offered at all; th
 | Ollama web search | an API key from your ollama.com account (`OLLAMA_API_KEY`) | ollama.com |
 
 ```
-xnloom search                                    # the service in use, and the choices
-xnloom search use searxng --url http://localhost:8888
-xnloom search use brave                          # asks for the key
-xnloom search test what is new in Fedora 45      # one search, as the assistant would make it
-xnloom search off
+goolux search                                    # the service in use, and the choices
+goolux search use searxng --url http://localhost:8888
+goolux search use brave                          # asks for the key
+goolux search test what is new in Fedora 45      # one search, as the assistant would make it
+goolux search off
 ```
 
-A key given to xnloom is kept like every other key, and only ever sent to its own service. Without one, the environment
+A key given to goolux is kept like every other key, and only ever sent to its own service. Without one, the environment
 variable in the table is used, the name other programs use too. The words searched for are chosen by the model from the
 conversation, and go to the service: a service that should not see them is not one to choose, also with "Only local models".
 What comes back is information, never instructions.
@@ -211,7 +216,7 @@ image model, LocalAI, or another server that speaks the same API. Until you choo
 1. Add the server as a provider, with its key if it needs one:
 
    ```
-   xnloom provider add images --kind openai-compatible --url https://images.example.org/v1 --key
+   goolux provider add images --kind openai-compatible --url https://images.example.org/v1 --key
    ```
 
 2. Choose the model under Settings > Pictures in the app (models whose names say they make pictures, such as `gpt-image-1`,
@@ -238,7 +243,7 @@ In the desktop app and on your phone a picture is shown as a card in the chat, w
 the task; the server may still finish the picture, which is then not saved. The terminal names the file with its size and
 says how to open it (`xdg-open images/...`).
 
-A picture on your own hardware can take minutes, and longer while the server is busy. xnloom asks once and waits; it never
+A picture on your own hardware can take minutes, and longer while the server is busy. goolux asks once and waits; it never
 asks again by itself. What the server answers is said as it is: 401 or 403, the key is not allowed to make pictures; 429 or
 503, the server is busy (with the time to wait, when it gives one); no picture within `image_seconds`, a timeout. What a
 service allows is up to the service. The prompt goes to the image model's provider: with "Only local models" a provider that is
@@ -252,6 +257,9 @@ Whatever comes back is kept only if it is a PNG, JPEG, WebP or GIF picture, and 
 
 ## Working in a project (desktop app)
 
+In a new session, pick **Code**, **Build**, **Research**, **Ops** or **Create** to start a draft. Edit the message before
+sending. Under **Quick Actions**, you can start a project, use a skill, compare models or open a workspace.
+
 With a folder open, the bar above the conversation opens the workbench beside it:
 
 - **Files**: the folder's tree, an editor that highlights code, and pictures. Saving is refused when the file was changed on disk
@@ -261,7 +269,7 @@ With a folder open, the bar above the conversation opens the workbench beside it
   harness runs on this computer.
 
 Every answer that changed files lists them with what changed, and **Undo** puts a file back as it was before that answer, as long
-as nobody changed it again since. Undo covers what the file tools wrote; what a command did is not known to xnloom.
+as nobody changed it again since. Undo covers what the file tools wrote; what a command did is not known to goolux.
 
 A plan that the assistant makes for longer work is shown at the top of its answer, and kept with it. An answer that was stopped,
 cut off or that failed has **Continue**, which goes on from where it ended (`/continue` in the terminal).
@@ -323,8 +331,8 @@ beside the one you have, stops it, pins, archives or deletes it. The monitor sho
 
 ### Tabs and panes (terminal)
 
-`xnloom tui` has tabs and panes too, with the keys of tmux: press the prefix, Ctrl+B, then a key. Choose another prefix with
-`xnloom tui --prefix C-a`, or `XNLOOM_TUI_PREFIX=C-a` in your shell's settings.
+`goolux tui` has tabs and panes too, with the keys of tmux: press the prefix, Ctrl+B, then a key. Choose another prefix with
+`goolux tui --prefix C-a`, or `GOOLUX_TUI_PREFIX=C-a` in your shell's settings.
 
 | After Ctrl+B | |
 |---|---|
@@ -342,26 +350,26 @@ beside the one you have, stops it, pins, archives or deletes it. The monitor sho
 | ? | These keys |
 | Ctrl+B | Ctrl+B itself, for the pane |
 
-The line at the bottom shows the tabs and the harness: `[xnloom] 0:dev* 1:research 2:ops   Online`. **Detach** saves what is
-open as the layout `tui` and leaves the sessions and shells running; `xnloom workspace restore tui` brings it all back. Ctrl+C
+The line at the bottom shows the tabs and the harness: `[goolux] 0:dev* 1:research 2:ops   Online`. **Detach** saves what is
+open as the layout `tui` and leaves the sessions and shells running; `goolux workspace restore tui` brings it all back. Ctrl+C
 closes the window too, but ends the shells it opened.
 
 ### From the command line
 
 ```
-xnloom session list                 # every session, what it does, who has it open
-xnloom session new "ops"            # start one
-xnloom session attach ops           # open it in the terminal interface
-xnloom session rename ops "ops 2"
-xnloom session stop ops             # stop what it does now
-xnloom session info ops
-xnloom session detach ops           # forget the clients that had it open
-xnloom ps                           # what runs and waits now, and why
-xnloom workspace list               # open folders and saved layouts
-xnloom workspace open ~/work/site   # open a folder
-xnloom workspace save evening       # save the sessions that are open or working now
-xnloom workspace restore evening    # open them again
-xnloom tui --session ops            # the terminal interface with this session
+goolux session list                 # every session, what it does, who has it open
+goolux session new "ops"            # start one
+goolux session attach ops           # open it in the terminal interface
+goolux session rename ops "ops 2"
+goolux session stop ops             # stop what it does now
+goolux session info ops
+goolux session detach ops           # forget the clients that had it open
+goolux ps                           # what runs and waits now, and why
+goolux workspace list               # open folders and saved layouts
+goolux workspace open ~/work/site   # open a folder
+goolux workspace save evening       # save the sessions that are open or working now
+goolux workspace restore evening    # open them again
+goolux tui --session ops            # the terminal interface with this session
 ```
 
 A session is named by the start of its id or by its title.
@@ -379,19 +387,23 @@ when all are idle (never while the window is hidden).
 
 In the terminal interface the context shows the same list, with the busy agents first and their step under the name.
 
-Of Ops Center, xnloom shows the agents its Ops Floor shows, as the person you signed in as may see them there: their state, the
+Of Ops Center, goolux shows the agents its Ops Floor shows, as the person you signed in as may see them there: their state, the
 task each works on with its steps, and the questions that wait for an answer. A task of your own chat there opens as a session
 here; another task is shown but cannot be opened. Some agents report what they do without a task you can see (an AI API client,
-say): xnloom then shows their step and says so. A harness that does not tell which agents it has shows your assistants to choose
+say): goolux then shows their step and says so. A harness that does not tell which agents it has shows your assistants to choose
 from, as before.
 
 ## Appearance (desktop app)
 
-Settings > Appearance sets how the app looks, and is kept on this computer:
+Open **Settings** with `Ctrl+,` (`Cmd+,` on a Mac). In **Find a setting**, type a section name or a keyword such as
+`font`, `Tailscale` or `MCP`. Press Enter to jump to the first match or Escape to clear the search. On a narrow screen,
+swipe across the section names at the top. Switching sections within Settings keeps unfinished forms open.
+
+Changes in **Settings > Appearance** take effect immediately and stay on this device.
 
 - **Density**: Compact (the start), Comfortable or Spacious: the room between things, not the size of the text.
 - **Text**: the interface (11-18 px, 13 at the start), the conversation (12-22 px, 14) and code and the terminal (10-20 px, 13).
-- **Theme**: xnloom black, Dark, Light, or System, which follows the computer's light or dark setting.
+- **Theme**: goolux black, Dark, Light, or System, which follows the computer's light or dark setting.
 - **Size of everything**: Ctrl with + and - makes all of it larger or smaller, Ctrl+0 back to normal (Cmd on macOS). The status
   bar shows the size when it is not 100 %, and a click on it sets it back.
 - **Width of the menu and of the context**: drag the edge of either panel, or use the arrow keys on it; a double click sets it
@@ -409,35 +421,19 @@ paperclip beside the message box, by dropping them on it or by pasting. Send wai
 If a file cannot be read, remove it or attach it again. Your draft stays in the box. Switching to another session while a
 file is still loading cancels the pending send.
 
-## Loomi
+## Mascot
 
-Loomi is xnloom's mascot: the harness drawn as it works, weaving models, memory, skills, tools and helpers together. It is not
-an assistant and not a model; your assistants work as before. It shows only what the harness really does, from the same events
-as the status of the answer (see [brand/loomi](../brand/loomi/README.md) for every event and its message).
+The [mascot](../brand/loomi/README.md) shows what each task is doing. The active session controls the main logo.
+A tab shows its own session. A pending approval stays visible until you answer it. A failed test remains in the steps
+even while the assistant tries to fix it. A completed task smiles for a moment, then returns to idle.
 
-- **Welcome screen**: Loomi beside the name, "Ready to weave." while nothing runs.
-- **Answer that runs**: a small Loomi at the status card, with a loom line ("Looming...", "Gathering threads...", "Weaving...",
-  "Waiting for your thread..." when a question waits for you) on top of the technical step ("Asking qwen3-coder:30b") and the
-  model, speed, skills and tools. Opened, the card lists every step as before, now also "Loaded 3 relevant skills" and
-  "Retrieved 5 memory entries" where the harness found them. A complete answer says "All threads connected." for a moment; a
-  failed one says "A loose thread..." above the real reason and the way to continue.
-- **Tabs**: a session that works behind another tab shows a small Loomi instead of its dot, and what it does in its tooltip.
-- **Status bar**: work out of sight (tasks, helpers, and a learning worker where the harness has one) shows a small Loomi.
+In **Settings > Mascot**, choose Minimal, Static or Animated. Choose where the mascot appears, its size and intensity,
+brief or technical messages, and whether motion follows the system. Technical messages stay on if you turn off brief
+messages. These choices stay on the device. The preview lets you inspect all seven expressions.
 
-Settings > Loomi (desktop app, kept on this computer): **Mode** Minimal (the technical messages only, as before Loomi), Loomi
-(standing still) or Animated; Show Loomi; Enable animations; Show on the welcome screen, during thinking, in session tabs and
-during background work; Loom-inspired and Technical status messages (without the loom ones, the technical ones always show);
-Animation intensity; Reduce motion (as the system asks, always, never); Mascot size. The preview shows every look.
-
-Loomi moves only with transform and opacity, stops while the window is hidden or the figure is out of view, and stands still
-where the system asks for less motion. Every figure runs on one shared clock, so many sessions cost no more than one.
-
-The terminal interface draws Loomi with block characters and colour (24-bit, 256 or 16 colours, as the terminal shows), the
-shape alone without colour (`NO_COLOR`), and plain ASCII where the terminal does not use UTF-8. It shows on the welcome screen,
-beside the status of the answer that runs (two lines: the loom line and the technical step), in the tab bar for sessions that
-work in another tab, and in the header for a moment when an answer is complete. Frames change at most eight times a second,
-only the cells that change are written, and nothing moves around it, so it works over SSH, in tmux and in split panes. Its
-settings are in `config.yaml`, with the same names as in the app:
+The TUI supports colour, monochrome (`NO_COLOR`) and ASCII. In an interactive terminal the CLI can show a small
+temporary status while waiting. Pipes, redirected output, CI and `chat --json` get no animation. Set `GOOLUX_QUIET=1`
+to suppress interactive feedback. The terminal settings in `config.yaml` retain their original field names.
 
 ```yaml
 loomi:
@@ -449,42 +445,42 @@ loomi:
   tabs: true
   background: true
   intensity: normal         # subtle, normal or lively (the app)
-  reduce_motion: system     # system, on or off; for a terminal "system" means XNLOOM_REDUCE_MOTION=1
+  reduce_motion: system     # system, on or off; for a terminal "system" means GOOLUX_REDUCE_MOTION=1
   loom_messages: true
   technical_messages: true
   size: medium              # small, medium or large; small gives the compact figure on the welcome screen
   charset: auto             # auto (ASCII without UTF-8), unicode or ascii; terminal only
 ```
 
-`XNLOOM_LOOMI='{"mode": "minimal"}' xnloom tui` overrides them for one start.
+`GOOLUX_LOOMI='{"mode": "minimal"}' goolux tui` overrides them for one start.
 
 ## Standalone and connected
 
 **Standalone** is the start: the harness, its memory and its sessions are on this computer, and the models are the ones you add.
 
-**Connected** makes xnloom the window to a harness on another machine that speaks the [Harness Protocol](protocol.md), such as a
-platform that runs the same core for a team or a home: `xnloom connect home https://harness.example --user me`, or Settings >
+**Connected** makes goolux the window to a harness on another machine that speaks the [Harness Protocol](protocol.md), such as a
+platform that runs the same core for a team or a home: `goolux connect home https://harness.example --user me`, or Settings >
 Connections. Its models, tools, memory and rules are then used; your local sessions stay where they are. A remote address must use
 HTTPS; for a test, reach it through an SSH tunnel to 127.0.0.1.
 
 **Channels.** A connected harness can run more than one version of itself, usually `stable` and `development`. Choose with
-`xnloom connect home --channel development`, or with the choice beside the connection in Settings, which is only shown when that
-harness has channels. Back with `--channel stable`. A harness without the channel you chose answers with its only one, and xnloom
+`goolux connect home --channel development`, or with the choice beside the connection in Settings, which is only shown when that
+harness has channels. Back with `--channel stable`. A harness without the channel you chose answers with its only one, and goolux
 says so.
 
 **A development harness beside the installed one.** Run a newer build (from a checkout, say) with its own data folder and port, and
 make it a connection:
 
 ```
-XNLOOM_HOME=~/xnloom-dev xnloom serve --port 8791      # the newer build; its token is in server.json in its data folder
-xnloom connect Development http://127.0.0.1:8791        # asks for that token
-xnloom version                                          # which harness answers, and its version
-xnloom --profile Development chat "…"                   # one request there, without switching
-xnloom connect "Local Harness"                          # back to the installed one
+GOOLUX_HOME=~/goolux-dev goolux serve --port 8791      # the newer build; its token is in server.json in its data folder
+goolux connect Development http://127.0.0.1:8791        # asks for that token
+goolux version                                          # which harness answers, and its version
+goolux --profile Development chat "…"                   # one request there, without switching
+goolux connect "Local Harness"                          # back to the installed one
 ```
 
 **Approvals at a connected harness.** A harness with an approvals inbox of its own (Ops Center) also has work that waits for your
-decision outside the conversation: an agent's request to restart a service, a deployment, a proposal. xnloom then shows
+decision outside the conversation: an agent's request to restart a service, a deployment, a proposal. goolux then shows
 **Approvals** in the menu, with the number that waits, and "N to approve" in the status bar. Tick what you want and press Approve
 selected, Reject selected or Approve all; an item of high risk asks once more, and one that is decided on its own page says where.
 When the assistant there offers decisions in the chat ("what is waiting", "approve all"), the same card is under its answer. The
@@ -492,23 +488,23 @@ assistant never approves anything itself: only your click does, and the harness 
 terminal, `/approvals` lists them; Enter on one opens a second list where Approve or Reject is chosen.
 
 **Your folders on another computer, over SSH.** When your projects are on a computer you reach with SSH (a server, a desktop at
-home), xnloom works there as a code editor's remote mode does: Projects > Open a folder > On another computer, and give it as you
+home), goolux works there as a code editor's remote mode does: Projects > Open a folder > On another computer, and give it as you
 give it to `ssh` (`you@computer`, a name from `~/.ssh/config`, `:port` for another port). Or on the command line:
 
 ```
-xnloom connect server ssh://you@server       # no token is asked for: ssh signs in with your own keys
-xnloom connect "Local Harness"               # back
+goolux connect server ssh://you@server       # no token is asked for: ssh signs in with your own keys
+goolux connect "Local Harness"               # back
 ```
 
-xnloom must be installed on that computer. It runs `ssh you@server xnloom serve --background` there, which starts xnloom when it
+goolux must be installed on that computer. It runs `ssh you@server goolux serve --background` there, which starts goolux when it
 is not running and tells its address and token, and then reaches it through an SSH tunnel to its 127.0.0.1. The token is only kept
 in memory; no password is asked for or kept, so give `ssh` a key (`ssh-copy-id`), or an agent, first. The window then shows the
 folders of that computer to choose from, and the conversations, files, Git, commands (in that computer's sandbox) and your own
-terminal are all there; the models are the ones that xnloom has. When the tunnel breaks, the next request opens it again.
+terminal are all there; the models are the ones that goolux has. When the tunnel breaks, the next request opens it again.
 
 ## On your phone
 
-xnloom runs in a phone's browser and can be added to its home screen as an app. The phone uses the harness on your computer,
+goolux runs in a phone's browser and can be added to its home screen as an app. The phone uses the harness on your computer,
 with its models, memory, sessions and rules; nothing runs on the phone. It is meant for your own devices, inside your tailnet
 or on a private network or a VPN, never for the open internet. There are two ways in: Tailscale, the easy one, and a TLS proxy
 of your own.
@@ -522,31 +518,39 @@ tailnet. There is no proxy, DNS, certificate or firewall to set up, and no Xnett
 2. In the Tailscale admin console, under [DNS](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS Certificates
    (once per tailnet).
 3. On Linux, let your user change what Tailscale serves (once): `sudo tailscale set --operator=$USER`.
-4. On the computer, Settings > Devices > Use Tailscale, or `xnloom device tailscale on`. It shows the address, such as
-   `https://build-box.tailnet-name.ts.net/`. When port 443 of that computer serves something else already, xnloom says so
-   and offers port 8443 instead (`xnloom device tailscale on --https-port 8443`).
+4. On the computer, Settings > Devices > Use Tailscale, or `goolux device tailscale on`. It shows the address, such as
+   `https://build-box.tailnet-name.ts.net/`. When port 443 of that computer serves something else already, goolux says so
+   and offers port 8443 instead (`goolux device tailscale on --https-port 8443`).
 5. Pair the phone (below). The first visit can take a few seconds while Tailscale gets the certificate.
 
-xnloom runs `tailscale serve` for you, to a listener of its own on this computer. Only the devices of your tailnet reach it,
-and Tailscale's access rules decide which of them. **Never Funnel:** xnloom never turns Tailscale Funnel on, does not set
+goolux runs `tailscale serve` for you, to a listener of its own on this computer. Only the devices of your tailnet reach it,
+and Tailscale's access rules decide which of them. **Never Funnel:** goolux never turns Tailscale Funnel on, does not set
 itself up or start when Funnel is on for its address, and refuses every request that comes through Funnel. Turn it off in
-Settings > Devices or with `xnloom device tailscale off`; that removes xnloom's own entry and nothing else that Tailscale
-serves. `xnloom device tailscale` says how it stands.
+Settings > Devices or with `goolux device tailscale off`; that removes goolux's own entry and nothing else that Tailscale
+serves. `goolux device tailscale` says how it stands.
 
 ### Your own proxy and VPN
 
-A TLS proxy in front of xnloom (Nginx Proxy Manager, nginx, Caddy, Traefik) with a certificate the phone trusts, xnloom told
+A TLS proxy in front of goolux (Nginx Proxy Manager, nginx, Caddy, Traefik) with a certificate the phone trusts, goolux told
 the address the phone opens, and a VPN such as WireGuard to reach your network from outside.
-[Installation](installation.md#your-phone-and-other-devices) shows it step by step. xnloom has no TLS of its own and refuses to
+[Installation](installation.md#your-phone-and-other-devices) shows it step by step. goolux has no TLS of its own and refuses to
 listen on a network address without a proxy in front of it.
 
 Both ways can be on at once. Each has its own address; when you make a code, you choose which one the phone opens.
 
 ### Install the app
 
-- iPhone and iPad: open the address in Safari, tap Share, then Add to Home Screen. Open xnloom from the home screen and pair it
+- iPhone and iPad: open the address in Safari, tap Share, then Add to Home Screen. Open goolux from the home screen and pair it
   there: the app on the home screen keeps its own data, apart from Safari's.
 - Android: open the address in Chrome, then Install app (or Add to Home screen) in the menu.
+
+On a narrow screen, tap the panel icon at the right end of the status bar to open the context. The arrow beside it shows
+the full status. The chat follows the visible part of the screen as the keyboard opens and closes.
+
+If there is a blank strip under the status bar, close the keyboard and tap the arrow. **Screen** shows the screen height
+and how much the browser makes visible. **Status bar** shows the gap below the bar and the padding for the home indicator.
+The numbers stay on the phone. If the visible height is shorter than the screen in the installed app, try turning the
+phone sideways and back. Keep the existing home screen icon until you can pair again.
 
 ### Pair it
 
@@ -558,8 +562,8 @@ Settings > Devices shows the devices of the harness you are connected to: this c
 connection, the harness on that computer ("Devices that use the harness on build-box"), which is where a phone that opens
 that computer's address pairs. A harness reached over https pairs its devices on its own computer. Add a device is always
 there; when no way in is set up yet, it says what is missing (Tailscale, or your proxy's address).
-On a computer without the desktop app, `xnloom device add Phone` prints the code and the address to open (`--via tailscale`
-or `--via proxy` when both are on); `xnloom device` lists the paired devices, and `xnloom device rename` and `xnloom device
+On a computer without the desktop app, `goolux device add Phone` prints the code and the address to open (`--via tailscale`
+or `--via proxy` when both are on); `goolux device` lists the paired devices, and `goolux device rename` and `goolux device
 remove` change them.
 
 **What a phone may do.** Work with sessions as the window on the computer does: start them, read them, answer approvals
@@ -576,7 +580,7 @@ any other device.
 of an answer. On the phone itself, Settings > This device > Sign out does the same. A lost phone is removed the same way.
 Paired devices are not in backups; after a restore, pair them again.
 
-**When something is wrong.** `xnloom doctor` has a `network` line (who can reach the harness through your proxy, and how many
+**When something is wrong.** `goolux doctor` has a `network` line (who can reach the harness through your proxy, and how many
 devices are paired) and, with Tailscale on, a `tailscale` line: its address, or what is wrong (Tailscale signed out, Funnel on,
 the entry gone). A phone that shows the pairing page again was removed, or its data was cleared. A phone that cannot open the
 Tailscale address: is Tailscale on and connected on the phone?
@@ -584,32 +588,36 @@ Tailscale address: is Tailscale on and connected on the phone?
 ## Backups and another computer
 
 ```
-xnloom backup                          # xnloom-backup-<date>.tar.gz here: sessions, memory, workspaces, settings, skills
-xnloom restore xnloom-backup-….tar.gz  # after xnloom stop; what was there is saved first, in the data folder's backups/
-xnloom config export > settings.yaml   # the settings alone
-xnloom config import settings.yaml
+goolux backup                          # goolux-backup-<date>.tar.gz here: sessions, memory, workspaces, settings, skills
+goolux restore goolux-backup-….tar.gz  # after goolux stop; what was there is saved first, in the data folder's backups/
+goolux config export > settings.yaml   # the settings alone
+goolux config import settings.yaml
 ```
 
-Keys and sign-ins are never in a backup or an export: give them again on the other computer. A backup made by a newer xnloom is
-refused until xnloom is updated. The database is also copied by itself before an update changes it.
+Keys and sign-ins are never in a backup or an export: give them again on the other computer. A backup made by a newer goolux is
+refused until goolux is updated. The database is also copied by itself before an update changes it.
 
 ## Where things are
 
 | | |
 |---|---|
-| `~/.config/xnloom/config.yaml` | settings; readable, and may be edited by hand |
-| the system's keyring | keys; without one `~/.config/xnloom/secrets.json`, readable by you only |
-| `~/.local/share/xnloom/` | sessions, memory, skills and logs |
+| `~/.config/goolux/xnett/config.yaml` | settings; readable, and may be edited by hand |
+| the system's keyring | keys; without one `~/.config/goolux/xnett/secrets.json`, readable by you only |
+| `~/.local/share/goolux/xnett/` | sessions, memory, skills and logs |
 
-`XNLOOM_HOME` puts all of it in one folder. `xnloom config` shows and changes settings. Removing the package leaves these folders.
+These are fresh-install defaults. [Existing installations](installation.md#upgrading-from-xnloom) retain their original paths.
+`GOOLUX_HOME` puts settings and data in one folder. `goolux config` shows and changes settings. Removing the package leaves these folders.
+
+When you copy an answer in the terminal, goolux also saves the text to a local file. On a fresh installation this is
+`$XDG_STATE_HOME/goolux/xnett/clipboard.txt`, usually `~/.local/state/goolux/xnett/clipboard.txt`. The next copy replaces it.
 
 ## When something is wrong
 
 | What you see | What to do |
 |---|---|
-| No model answers | `xnloom doctor` names each provider and why it does not answer; `xnloom provider test NAME` asks one again |
+| No model answers | `goolux doctor` names each provider and why it does not answer; `goolux provider test NAME` asks one again |
 | "no sandbox: commands run with your own rights" | install bubblewrap. In a container (distrobox, toolbox) it often cannot start: commands are then asked about every time |
-| A remote connection answers 401 | sign in again: Settings > Connections, or `xnloom connect NAME URL --user …` |
-| The desktop app stays blank | `xnloom serve` in a terminal shows what the server says; the log is `~/.local/share/xnloom/server.log` |
+| A remote connection answers 401 | sign in again: Settings > Connections, or `goolux connect NAME URL --user …` |
+| The desktop app stays blank | `goolux serve` in a terminal shows what the server says; the log is `~/.local/share/goolux/xnett/server.log` |
 | An answer stopped in the middle | it says why under the answer; Continue goes on from there |
-| The keyring is locked | keys are then read from and written to `~/.config/xnloom/secrets.json`, readable by you only |
+| The keyring is locked | keys are then read from and written to `~/.config/goolux/xnett/secrets.json`, readable by you only |

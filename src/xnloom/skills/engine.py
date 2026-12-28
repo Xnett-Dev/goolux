@@ -1,7 +1,7 @@
 """Agent skills in the Agent Skills format (agentskills.io): a folder with SKILL.md (YAML header + instructions)
 and optional text resources. 
 Header fields: name, description (the standard's required fields), license, compatibility, metadata,
-allowed-tools (standard, optional); xnloom adds version, category, agents, triggers and tools (also read
+allowed-tools (standard, optional); goolux adds version, category, agents, triggers and tools (also read
 from metadata). `tools` / `allowed-tools` are the tools the procedure relies on: a skill whose tools an agent
 lacks is not loaded for it. A skill never grants a tool or a permission.
 
@@ -91,7 +91,7 @@ def _facts(value) -> list[str]:
 
 
 def normalise(meta: dict, body: str) -> dict:
-    """The fields xnloom keeps, validated."""
+    """The fields goolux keeps, validated."""
     extra = meta.get("metadata") if isinstance(meta.get("metadata"), dict) else {}
     name = str(meta.get("name") or "").strip()
     if not NAME.match(name):
@@ -328,8 +328,13 @@ def unzip(data: bytes, folder: str | None = None) -> dict[str, bytes]:
 
 @functools.lru_cache(maxsize=1)
 def builtin() -> tuple[dict, ...]:
-    """The skills that come with xnloom."""
-    return load(ROOT)
+    """The skills that come with goolux."""
+    # Preserve the upstream package bytes and any user-installed skill verbatim.
+    skills = load(ROOT)
+    for skill in skills:
+        if text := skill.get("compatibility"):
+            skill["compatibility"] = text.replace("Written for xnloom ", "Written for goolux ")
+    return skills
 
 
 def load(root: Path) -> tuple[dict, ...]:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What is in the built packages, and is any of it known to be vulnerable?
 #   packaging/scan.sh [folder with the packages (.rpm and .deb), default dist]
-# Writes xnloom.cdx.json (CycloneDX) in that folder and stops on a finding rated high or critical. The vulnerability data is
+# Writes goolux.cdx.json (CycloneDX) in that folder and stops on a finding rated high or critical. The vulnerability data is
 # about 5 GB; it is fetched each time and removed again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,7 +34,7 @@ done < "$work/packages"
 # Compiled into the programs, so only the lock files know them.
 for lock in ui/package-lock.json tui/Cargo.lock desktop/Cargo.lock; do install -Dm644 "$lock" "$work/content/$lock"; done
 run() { podman run --rm --security-opt label=disable -v "$work":/work "$@"; }
-run docker.io/anchore/syft:v1.58.0 dir:/work/content -q -o cyclonedx-json=/work/xnloom.cdx.json
-cp "$work/xnloom.cdx.json" "$packages/"
-run -e GRYPE_DB_CACHE_DIR=/work/db docker.io/anchore/grype:v0.124.0 sbom:/work/xnloom.cdx.json -q --fail-on high
-echo "$(grep -o '"type": *"library"' "$packages/xnloom.cdx.json" | wc -l) parts listed, none with a known vulnerability rated high or critical"
+run docker.io/anchore/syft:v1.58.0 dir:/work/content -q -o cyclonedx-json=/work/goolux.cdx.json
+cp "$work/goolux.cdx.json" "$packages/"
+run -e GRYPE_DB_CACHE_DIR=/work/db docker.io/anchore/grype:v0.124.0 sbom:/work/goolux.cdx.json -q --fail-on high
+echo "$(grep -o '"type": *"library"' "$packages/goolux.cdx.json" | wc -l) parts listed, none with a known vulnerability rated high or critical"

@@ -55,7 +55,7 @@ def test_a_backup_with_other_files_is_refused(home, tmp_path, name):
 
 def test_a_backup_of_a_newer_version_is_refused(home, tmp_path):
     _tar(tmp_path / "new.tar.gz", {"manifest.json": json.dumps({"format": 1, "database": 999, "xnloom": "9.0"}).encode()})
-    with pytest.raises(care.CareError, match="newer xnloom"):
+    with pytest.raises(care.CareError, match="newer goolux"):
         care.read(tmp_path / "new.tar.gz")
 
 

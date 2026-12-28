@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // The agents of the harness at work (capability agents_live), against the real harness of the tests and, over SSH, another
-// xnloom: what they show is what those harnesses report, nothing made up here.
-const fromServer = (name: string) => readFileSync(join(process.env.XNLOOM_UI_HOME!, name), 'utf8')
+// goolux: what they show is what those harnesses report, nothing made up here.
+const fromServer = (name: string) => readFileSync(join(process.env.GOOLUX_UI_HOME!, name), 'utf8')
 const auth = { Authorization: 'Bearer test-token' }
 
 const open = async (page: Page) => {
@@ -82,7 +82,7 @@ test('the part fits the 288 px context, also with a task open', async ({ page })
 })
 
 test('connected to another harness, its agents are shown', async ({ page, request }) => {
-  // xnloom on "the other computer", reached over SSH (tests/fake_ssh.py), with the same scripted model.
+  // goolux on "the other computer", reached over SSH (tests/fake_ssh.py), with the same scripted model.
   const name = 'agents-box'
   expect((await request.put(`/harness/v1/settings/profiles/${name}`, { headers: auth, data: { url: 'ssh://me@box' } })).ok()).toBe(true)
   const there = `/connect/${name}`

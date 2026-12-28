@@ -104,8 +104,8 @@ pub struct App {
     /// Lines up from the end of the conversation.
     pub scroll: usize,
     pub toast: String,
-    /// When the last answer was complete: Loomi says so for a moment.
-    pub woven: Option<std::time::Instant>,
+    /// When the last answer finished successfully, for the brief completion indicator.
+    pub completed_at: Option<std::time::Instant>,
     pub help: bool,
     pub details: bool,
     pub quit: bool,
@@ -206,7 +206,7 @@ impl App {
             waiting: None,
             scroll: 0,
             toast: String::new(),
-            woven: None,
+            completed_at: None,
             help: false,
             details: false,
             quit: false,
@@ -305,7 +305,7 @@ impl App {
                 live.apply(&event);
                 if live.done {
                     if live.loom.state == "completed" {
-                        self.woven = Some(std::time::Instant::now());
+                        self.completed_at = Some(std::time::Instant::now());
                     }
                     // Remote harnesses may change state outside the visible tools.
                     let folders = self.remote || live.steps.iter().any(|s| s.tool == "open_folder");
@@ -318,6 +318,15 @@ impl App {
                     if memory && self.can("memory") {
                         self.get(What::Memory, "/memory"); // it may have learned something
                     }
+                }
+            }
+            Message::StreamLost(task, gone) => {
+                let Some(live) = self.live.as_mut().filter(|l| l.id == task && !l.done) else { return };
+                live.disconnected = true;
+                if gone {
+                    live.done = true;
+                    self.toast = "The task is no longer available.".into();
+                    self.reload();
                 }
             }
             Message::Got(what, Err(problem)) => {
@@ -427,6 +436,7 @@ impl App {
         self.session = Some(session);
         self.version += 1;
         if open {
+            self.completed_at = None;
             self.scroll = 0;
             if agent != self.chosen_agent() {
                 self.of_agent();
@@ -437,10 +447,11 @@ impl App {
             None => self.live = None,
             Some(id) if self.live.as_ref().is_some_and(|l| l.id == id && !l.done) => {}
             Some(id) => {
+                self.completed_at = None;
                 self.live = Some(Live { id: id.clone(), ..Live::default() });
                 let (api, tell) = (self.api.clone(), self.tell.clone());
                 tokio::spawn(async move {
-                    api.follow(&id, |event| tell.send(Message::Event(id.clone(), event)).is_ok()).await;
+                    api.follow(&id, |message| tell.send(message).is_ok()).await;
                 });
             }
         }
@@ -465,6 +476,7 @@ impl App {
 
     fn close(&mut self) {
         self.session = None;
+        self.completed_at = None;
         self.live = None;
         self.replace = None;
         self.scroll = 0;
@@ -1016,6 +1028,24 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn transitions_are_scoped_to_the_open_task_and_clear_on_session_change() {
+        let mut app = app();
+        app.live = Some(Live { id: "t".into(), ..Live::default() });
+        let visual = |app: &App| app.live.as_ref().unwrap().visual();
+        app.message(Message::Event("t".into(), json!({"type": "model_call", "data": {}})));
+        app.message(Message::StreamLost("other".into(), false));
+        assert_eq!(visual(&app), "thinking");
+        app.message(Message::StreamLost("t".into(), false));
+        assert!(app.live.as_ref().unwrap().disconnected);
+        app.message(Message::Event("t".into(), json!({"type": "tool_started", "data": {"id": 1, "tool": "run_command"}})));
+        assert_eq!(visual(&app), "working");
+        app.message(Message::Event("t".into(), json!({"type": "finished", "data": {"status": "completed"}})));
+        assert!(app.completed_at.is_some());
+        app.opened(json!({"id": "another", "turns": []}), true);
+        assert!(app.live.is_none() && app.completed_at.is_none());
+    }
+
+    #[tokio::test]
     async fn a_question_is_answered_once_and_never_by_typing() {
         let mut app = app();
         app.session = Some(json!({"id": "s", "agent": "a", "turns": [{"id": "t", "status": "running"}]}));
@@ -1133,7 +1163,7 @@ mod tests {
 
     #[tokio::test]
     async fn attached_files_go_with_the_next_message_and_stay_when_it_fails() {
-        let folder = std::env::temp_dir().join(format!("xnloom-attach-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("goolux-attach-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(folder.join("notes.txt"), "hello").unwrap();
         std::fs::write(folder.join("dot.png"), [137u8, 80, 78, 71]).unwrap();

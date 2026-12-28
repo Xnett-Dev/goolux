@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=goolux desktop
+GenericName=AI harness
+Comment=Your models. Your memory. Your intelligence.
+Exec=goolux-desktop
+Icon=goolux
+Categories=Development;
+Keywords=goolux;Xnett;AI;assistant;chat;agent;
+StartupWMClass=goolux-desktop

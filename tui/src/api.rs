@@ -1,5 +1,5 @@
 //! The Harness Protocol (docs/protocol.md), through the local server: plain HTTP to this computer and nowhere else.
-//! `xnloom tui` gives the address, the token and the connection in the environment.
+//! `goolux tui` gives the address, the token and the connection in the environment.
 
 use futures_util::StreamExt;
 use reqwest::{Client, Method};
@@ -36,19 +36,22 @@ impl Api {
     }
 
     /// Every event of a task until it ends. A lost connection is taken up again after the last event.
-    pub async fn follow(&self, task: &str, tell: impl Fn(Value) -> bool) {
+    pub async fn follow(&self, task: &str, tell: impl Fn(Message) -> bool) {
         let mut seq = 0;
         let mut misses = 0;
         let mut pause = 300;
+        let mut offline = false;
         loop {
             let url = format!("{}/tasks/{task}/events?after={seq}", self.base);
             if let Ok(answer) = self.http.get(url).bearer_auth(&self.token).send().await {
                 if answer.status() == 404 {
+                    tell(Message::StreamLost(task.into(), true));
                     return;
                 }
                 let mut stream = answer.bytes_stream();
                 let mut rest = Events::default();
-                while let Some(Ok(chunk)) = stream.next().await {
+                // The server sends a heartbeat every 15 seconds, even when the model is silent.
+                while let Ok(Some(Ok(chunk))) = tokio::time::timeout(Duration::from_secs(40), stream.next()).await {
                     for event in rest.push(&chunk) {
                         let at = event["seq"].as_u64().unwrap_or(0);
                         if at <= seq {
@@ -58,12 +61,17 @@ impl Api {
                         misses = 0;
                         pause = 300;
                         let last = event["type"] == "finished";
-                        if !tell(event) || last {
+                        offline = false;
+                        if !tell(Message::Event(task.into(), event)) || last {
                             return;
                         }
                     }
                 }
             }
+            if !offline && !tell(Message::StreamLost(task.into(), false)) {
+                return;
+            }
+            offline = true;
             misses += 1;
             if misses > 5 {
                 return;
@@ -167,6 +175,8 @@ fn event_of(block: &[u8]) -> Option<Value> {
 pub enum Message {
     Got(What, Result<Value, String>),
     Event(String, Value),
+    /// Last known task state is stale. The flag is true if the server no longer knows the task.
+    StreamLost(String, bool),
 }
 
 #[derive(Clone, Debug, PartialEq)]

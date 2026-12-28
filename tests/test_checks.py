@@ -32,7 +32,7 @@ def session_in(server, harness, folder, mode="edit", rules=()):
 
 
 def script(*steps):
-    """The model's turns in order: a tool call, or the text of an answer. A note of xnloom's is answered by the steps after "NOTE"."""
+    """The model's turns in order: a tool call, or the text of an answer. A note of goolux's is answered by the steps after "NOTE"."""
     def answer(request):
         turns = [m for m in request["messages"] if m["role"] == "assistant"]
         return steps[len(turns)] if len(turns) < len(steps) else "out of steps"

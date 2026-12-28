@@ -4,7 +4,7 @@ the model wrote, and then a few rules of good practice; what the model says abou
 
 The checks run in containers (rootless Podman, no network, the folder mounted read only), so nothing is installed on the
 machine that runs the evaluation:
-    podman build -t xnloom-checkers evals/checkers
+    podman build -t goolux-checkers evals/checkers
     podman pull docker.io/hadolint/hadolint:latest-alpine
 systemd-analyze, which only reads the unit files, runs on the machine itself.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import yaml
 
-CHECKERS = "xnloom-checkers"
+CHECKERS = "goolux-checkers"
 HADOLINT = "docker.io/hadolint/hadolint:latest-alpine"
 POSTGRES = "docker.io/library/postgres:16"
 
@@ -37,7 +37,7 @@ def missing(needs: tuple[str, ...]) -> list[str]:
             if not podman:
                 out.append("podman")
             elif subprocess.run([podman, "image", "exists", need], capture_output=True).returncode:
-                out.append(f"the image {need} ({'podman build -t xnloom-checkers evals/checkers' if need == CHECKERS else 'podman pull ' + need})")
+                out.append(f"the image {need} ({'podman build -t goolux-checkers evals/checkers' if need == CHECKERS else 'podman pull ' + need})")
     return out
 
 

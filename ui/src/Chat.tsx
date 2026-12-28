@@ -6,7 +6,7 @@ import { CopyButton, Counts, Diff, Text } from './parts'
 import { modelTitle, short, useShared } from './state'
 import { type Live, RUNNING, type Step, clock, publish, useTask } from './task'
 import { NAME } from './brand'
-import { Loomi, SIZES, SPEC, useLoomi, view } from './loomi'
+import { Mascot, SIZES, SPEC, useMascot, view } from './loomi'
 import { InboxCard } from './Inbox'
 
 export default function Chat() {
@@ -20,8 +20,8 @@ export default function Chat() {
   const room = useRef<HTMLDivElement>(null)
   const follow = useRef(true)
   const [finding, setFinding] = useState(false)
-  // The task that has just ended well: Loomi says so for a moment under it.
-  const [woven, setWoven] = useState<string | null>(null)
+  // Share a single completion deadline between the banner and the result line.
+  const [completed, setCompleted] = useState<string | null>(null)
   // A refresh can deliver the final state before the stream. Observe both, once per turn.
   // Opening a session with an already completed answer must not replay the notification.
   const seen = useRef<{ session: string; id?: string; status?: string } | null>(null)
@@ -31,10 +31,21 @@ export default function Chat() {
     const previous = seen.current
     const id = last?.id
     if (previous?.session === session.id && id && status === 'completed' &&
-        (id !== previous.id || previous.status !== 'completed')) setWoven(id)
+        (id !== previous.id || previous.status !== 'completed')) setCompleted(id)
     seen.current = { session: session.id, id, status }
   }, [session, last?.id, status])
-  useEffect(() => { publish(running ? live : null); return () => publish(null) }, [live, running])
+  useEffect(() => {
+    if (!completed) return
+    const timer = setTimeout(() => setCompleted(null), SPEC.completed_ms)
+    return () => clearTimeout(timer)
+  }, [completed])
+  const result = live.done?.status ?? last?.status ?? ''
+  const settled = last && completed === last.id ? 'completed' : ENDED[result] && result !== 'cancelled' ? 'error' : 'idle'
+  const state = running ? (live.approvals.length ? 'waiting' : live.loom.state) : settled
+  useEffect(() => {
+    if (s.session) publish(s.session, { live: running ? live : null, visual: SPEC.states[state].visual })
+  }, [s.session, live, running, state])
+  useEffect(() => () => { if (s.session) publish(s.session, null) }, [s.session])
   useEffect(() => {
     const keys = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'f' && !(e.target as Element).closest?.('.editor, .shell')) { e.preventDefault(); setFinding(true) } }
     addEventListener('keydown', keys)
@@ -136,7 +147,7 @@ export default function Chat() {
       </div>
       {finding && <Find close={() => setFinding(false)} again={`${session.id}${turns.length}`} />}
       <div className="chat">
-        {turns.map(turn => <Turn key={turn.id} turn={turn} reload={reload} sessionId={session.id} last={turn.id === last?.id} woven={turn.id === woven} workspace={session.workspace?.id} say={running ? undefined : say} go={turn.id === last?.id && !running ? () => say('Continue from where you stopped, in the language we have used.') : undefined} live={turn.id === last?.id && RUNNING.includes(turn.status) ? live : null} change={running ? undefined : text => again(turn, text)} />)}
+        {turns.map(turn => <Turn key={turn.id} turn={turn} reload={reload} sessionId={session.id} last={turn.id === last?.id} completed={turn.id === completed && turn === last} workspace={session.workspace?.id} say={running ? undefined : say} go={turn.id === last?.id && !running ? () => say('Continue from where you stopped, in the language we have used.') : undefined} live={turn.id === last?.id && RUNNING.includes(turn.status) ? live : null} change={running ? undefined : text => again(turn, text)} />)}
         <div ref={end} />
       </div>
       <div ref={room} aria-hidden />
@@ -183,9 +194,9 @@ function Find({ close, again }: { close: () => void; again: string }) {
     <button className="icon" aria-label="The one before" onClick={() => step(-1)}><ChevronUp /></button><button className="icon" aria-label="The next one" onClick={() => step(1)}><ChevronDown /></button><button className="icon" aria-label="Close the search" onClick={close}><X /></button></div>
 }
 
-function Turn({ turn, live, reload, change, go, workspace, say, last, woven, sessionId }: { turn: Task; live: Live | null; reload: () => void; change?: (text?: string) => void; go?: () => void; workspace?: string; say?: (text: string) => void; last?: boolean; woven?: boolean; sessionId?: string }) {
+function Turn({ turn, live, reload, change, go, workspace, say, last, completed, sessionId }: { turn: Task; live: Live | null; reload: () => void; change?: (text?: string) => void; go?: () => void; workspace?: string; say?: (text: string) => void; last?: boolean; completed?: boolean; sessionId?: string }) {
   const s = useShared()
-  const loomi = useLoomi()
+  const mascot = useMascot()
   const [edit, setEdit] = useState<string | null>(null)
   const [more, setMore] = useState(false)
   const status = live?.done?.status ?? turn.status
@@ -197,6 +208,8 @@ function Turn({ turn, live, reload, change, go, workspace, say, last, woven, ses
   const reason = live?.done?.reason ?? turn.reason
   const approvals = live ? live.approvals : turn.approvals ?? []
   const outcome = details.outcome
+  const reportFailure = last && mascot.loom && status === 'failed'
+  const check = details.checks?.tests
   const plan = live?.plan ?? details.plan
   const hasSteps = live ? live.steps.length : details.tools?.length
   const made = live ? live.images : details.images ?? []
@@ -223,8 +236,11 @@ function Turn({ turn, live, reload, change, go, workspace, say, last, woven, ses
       {approvals.map(a => <Ask key={a.id} approval={a} answered={running ? undefined : reload} />)}
       {!running && details.approval_card && s.can('inbox') && <InboxCard keys={details.approval_card.keys} session={sessionId} />}
       {running && (live ? <Status task={turn.id} live={live} model={model ?? ''} waiting={!!approvals.length} /> : <p className="row dim" role="status"><i className="busy" />{status === 'queued' ? 'Waiting for its turn' : 'Working'}{model && ` · ${modelTitle(model)}`}</p>)}
-      {!running && last && loomi.loom && ENDED[status] && status !== 'cancelled' && <p className="loomi-line error" role="status">{loomi.figure && <Loomi visual="error" place="chat" />}{SPEC.states.error.message}</p>}
-      {!running && ENDED[status] && <p className={status === 'failed' ? 'error' : 'note'}>{ENDED[status]}{reason && reason !== 'Stopped by you' ? `: ${reason}` : ''}</p>}
+      {!running && check?.status === 'failed' && <p role="status" className="error">Tests failed. {check.command && <code>{check.command}</code>}{check.exit_code !== undefined && ` exited with code ${check.exit_code}.`}</p>}
+      {!running && ENDED[status] && <p role="status" className={status === 'failed' ? 'mascot-line error' : 'note'}>
+        {last && mascot.figure && status !== 'cancelled' && <Mascot visual="error" place="chat" />}
+        <span>{reportFailure ? SPEC.states.error.message : ENDED[status]}{reason && reason !== 'Stopped by you' ? `${reportFailure ? ' ' : ': '}${reason}` : ''}</span>
+      </p>}
       {!running && outcome && <p className="dim" title={outcome.verification === 'tests_passed' ? 'Project tests check the change. They may cover only part of the request.' : undefined}>
         {outcome.answer === 'answered' ? 'Model answered' : outcome.answer === 'partial' ? 'Partial model answer' : 'No model answer'}
         {' · '}
@@ -236,7 +252,7 @@ function Turn({ turn, live, reload, change, go, workspace, say, last, woven, ses
         {change && <button className="icon" title="Answer again" aria-label="Answer again" onClick={() => change()}><RotateCcw /></button>}
         {change && <button className="icon" title="Edit the message" aria-label="Edit the message" onClick={() => setEdit(turn.request)}><Pencil /></button>}
         <button className="icon" title="How this was answered" aria-label="How this was answered" aria-expanded={more} onClick={() => setMore(!more)}><Info /></button>
-        {woven && (loomi.figure || loomi.loom) && <Woven />}
+        {completed && (mascot.figure || mascot.loom) && <Completed />}
         {model && <span className="meta" title="Model and speed of this answer"><b>{modelTitle(model)}</b>{usage && <span>· {short(usage.output_tokens)} tokens</span>}{usage?.tokens_per_second ? <span>· {usage.tokens_per_second.toFixed(0)} tokens/s</span> : null}</span>}
       </div>}
       {more && <div className="panel"><div className="facts">
@@ -412,7 +428,7 @@ export function Ask({ approval, answered }: { approval: Approval; answered?: () 
   const command = approval.arguments.command
   return (
     <section className="approval" aria-label="Approval">
-      <div className="row"><ShieldQuestion color="var(--amber)" /><b>{approval.tool.replaceAll('_', ' ')}</b><span className="dim">on {approval.where}{approval.source !== 'xnloom' && approval.source !== 'builtin' ? ` · ${approval.source}` : ''}</span></div>
+      <div className="row"><ShieldQuestion color="var(--amber)" /><b>{approval.tool.replaceAll('_', ' ')}</b><span className="dim">on {approval.where}{!['xnloom', NAME, 'builtin'].includes(approval.source) ? ` · ${approval.source}` : ''}</span></div>
       <p>{approval.reason}</p>
       {approval.preview?.diff ? <Diff text={approval.preview.diff} /> : <pre className="out">{typeof command === 'string' ? command : JSON.stringify(approval.arguments, null, 2)}</pre>}
       <input className="search" placeholder="What to do instead (sent with “No”)" aria-label="What to do instead" value={note} onChange={e => setNote(e.target.value)} />
@@ -431,16 +447,14 @@ const seconds = (ms: number) => ms < 60_000 ? `${(ms / 1000).toFixed(1)}s` : `${
 // Which tasks' cards are open. Kept outside the card, so that it stays open when the card is drawn anew while the task runs.
 const opened = new Set<string>()
 
-/** Loomi says for a moment that the answer is complete. It is laid over the end of the row, so nothing moves when it goes. */
-function Woven() {
-  const loomi = useLoomi()
-  const [on, setOn] = useState(true)
-  useEffect(() => { const timer = setTimeout(() => setOn(false), SPEC.completed_ms); return () => clearTimeout(timer) }, [])
-  return on ? <span className="loomi-moment" data-motion={loomi.motion ? 'on' : 'off'}>{loomi.figure && <Loomi visual="completed" place="chat" />}{loomi.loom && SPEC.states.completed.message}</span> : null
+/** Mascot says for a moment that the answer is complete. It is laid over the end of the row, so nothing moves when it goes. */
+function Completed() {
+  const mascot = useMascot()
+  return <span role="status" className="mascot-moment" data-motion={mascot.motion ? 'on' : 'off'}>{mascot.figure && <Mascot visual="completed" place="chat" />}{mascot.loom && SPEC.states.completed.message}</span>
 }
 
 function Status({ task, live, model, waiting }: { task: string; live: Live; model: string; waiting: boolean }) {
-  const loomi = useLoomi()
+  const mascot = useMascot()
   const [open, setShown] = useState(() => opened.has(task))
   const setOpen = (on: boolean) => { if (on) opened.add(task); else opened.delete(task); setShown(on) }
   const [, tick] = useState(0)
@@ -448,25 +462,27 @@ function Status({ task, live, model, waiting }: { task: string; live: Live; mode
   const now = clock(live.skew)
   const phases = live.phases
   const current = phases.findLast(p => p.end === undefined && !p.tool) ?? phases.findLast(p => p.end === undefined)
-  const text = waiting ? 'Waiting for your answer' : current?.text || live.now || (phases.length ? 'Working' : 'Starting')
+  const offline = !!useShared().problem || !!live.disconnected
+  const text = offline ? 'Waiting for a connection' : waiting ? 'Waiting for your answer' : current?.text || live.now || (phases.length ? 'Working' : 'Starting')
   const since = current?.at ?? phases.at(-1)?.end ?? live.began
   const c = live.call
   const pace = c && c.first !== null && c.last - c.first > 250 ? Math.round((c.pieces - c.base) / ((c.last - c.first) / 1000)) : null
   const skills = live.details.skills?.length ?? 0, tools = live.steps.length
   const who = [live.agent, model && modelTitle(model), pace && `${pace} tok/s`, skills && `${skills} skill${skills === 1 ? '' : 's'}`, tools && `${tools} tool${tools === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
-  // Loomi's line over the technical one: the same events, said the loom's way (loomi/machine.ts).
+  // Keep the clock and changing token counts outside the live region.
   const loom = view(SPEC, live.loom, now / 1000)
-  const shown = waiting ? { visual: SPEC.states.waiting.visual, message: SPEC.states.waiting.message } : loom
+  const shown = offline ? { visual: 'idle', message: text } : waiting ? SPEC.states.waiting : loom
   return (
-    <div className={`status-card${loomi.loom ? ' loom' : ''}`} role="status" aria-live="polite" data-loomi={loom.state}
-      style={{ '--lead': loomi.thinking ? `calc(${SIZES.chat[loomi.settings.size]}px * var(--zoom))` : '8px' } as CSSProperties}>
+    <div className="status-card" data-mascot={offline ? 'disconnected' : waiting ? 'waiting' : loom.state}
+      style={{ '--lead': mascot.thinking ? `calc(${SIZES.chat[mascot.settings.size]}px * var(--zoom))` : '8px' } as CSSProperties}>
+      <span className="status-announce" role="status">{mascot.loom ? shown.message : text}</span>
       <button className="status-head" aria-expanded={open} aria-label={open ? 'Hide the steps' : 'Show the steps'} onClick={() => setOpen(!open)}>
-        {loomi.thinking ? <Loomi visual={shown.visual} place="chat" /> : <i className="pulse" aria-hidden />}
-        <span className="status-text">{loomi.loom ? <span className="loom-text">{shown.message}</span> : text}</span>
+        {mascot.thinking ? <Mascot visual={shown.visual} place="chat" paused={offline} /> : <i className="pulse" aria-hidden />}
+        <span className="status-text">{mascot.loom ? <span className="brief-text">{shown.message}</span> : text}</span>
         {since > 0 && <span className="status-time">{seconds(Math.max(0, now - since))}</span>}
         <ChevronDown className={open ? 'turned' : ''} aria-hidden />
       </button>
-      {loomi.loom && loomi.technical && <div className="status-tech">{text}</div>}
+      {!offline && mascot.loom && mascot.technical && <div className="status-tech">{text}</div>}
       {who && <div className="status-who dim">{who}</div>}
       {open && <ol className="status-steps">
         {phases.map((p, i) => <li key={i} className={p.failed ? 'failed' : p.end === undefined ? 'now' : ''}>

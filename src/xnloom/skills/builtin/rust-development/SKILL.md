@@ -2,9 +2,9 @@
 name: rust-development
 description: "Write and fix Rust: ownership and lifetime errors, error types, async, and cargo."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: Xnett
   category: Rust
   permissions: "read, edit, run"

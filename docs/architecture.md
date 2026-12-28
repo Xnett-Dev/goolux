@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-  desktop app (Tauri + ui/)     terminal (tui/, Rust)     xnloom chat / scripts
+  desktop app (Tauri + ui/)     terminal (tui/, Rust)     goolux chat / scripts
               \                        |                        /
                '------- Harness Protocol: HTTP + JSON, events as SSE -------'
                                        |
@@ -24,7 +24,7 @@
 `harness/loop.py` runs one request until the model has answered: the model call with retries and fallbacks, keeping the request
 inside the model's context (`context/compaction.py`), repairing small models' tool calls (`tool_repair.py`), spotting a run that
 repeats itself (`stuck.py`), and checking the answer against what the run really did (`claims.py`, `verification.py`).
-A host may check the work as well before the answer is given (`Host.before_answer`): xnloom's server runs the project's
+A host may check the work as well before the answer is given (`Host.before_answer`): goolux's server runs the project's
 tests there when files were changed (`server/checks.py`), and sends the model back once when they fail.
 
 It knows nothing about storage, approvals, users or money. Those belong to the **host** that starts the run: the local server
@@ -60,7 +60,7 @@ MCP servers, mode) are stored with the session and applied when its task starts.
 
 The clients arrange sessions themselves: the desktop app in tabs of split panes (`ui/src/layout.ts`, `Desk.tsx`), the terminal
 interface in tabs of split panes with tmux's keys (`tui/src/layout.rs`, `keys.rs`, `mux.rs`, and `vt.rs`, which reads a shell's
-output into a screen). Both can keep their arrangement in the harness as a named layout, which `xnloom workspace restore` opens
+output into a screen). Both can keep their arrangement in the harness as a named layout, which `goolux workspace restore` opens
 again.
 
 ## Clients
@@ -76,7 +76,7 @@ Tailscale, `tailscale serve` passes requests to a listener of their own on 127.0
 request on that listener is a device's, whatever its headers say; on the server's own listener, a request from loopback
 without any header a proxy adds is this computer's.
 
-**Agents at work** (`server/agents_live.py`): what each agent does now, for the context's Agents part and page. For xnloom
+**Agents at work** (`server/agents_live.py`): what each agent does now, for the context's Agents part and page. For goolux
 it is read from its sessions' tasks and their events; for a connected harness that has its agents only in its own API (Ops
 Center) the local server reads that API with the connection's token, only by `GET`, and answers in the protocol's form, so the
 clients know one shape. Clients ask again every two seconds while an agent works and every eight when all are idle.

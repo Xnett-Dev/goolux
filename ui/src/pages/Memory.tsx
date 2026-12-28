@@ -23,7 +23,7 @@ export default function Memory() {
   const download = () => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([JSON.stringify(data!.memory, null, 2)], { type: 'application/json' }))
-    link.download = 'xnloom-memory.json'
+    link.download = `${NAME}-memory.json`
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }

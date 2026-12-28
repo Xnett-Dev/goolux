@@ -96,7 +96,7 @@ function Choose({ close, open }: { close: () => void; open: (path: string) => vo
   )
 }
 
-/** A computer reached over SSH, with your own keys: xnloom runs there and works in its folders. */
+/** A computer reached over SSH, with your own keys: goolux runs there and works in its folders. */
 function Reach({ close, connect }: { close: () => void; connect: (name: string) => void }) {
   const s = useShared()
   const [computer, setComputer] = useState('')

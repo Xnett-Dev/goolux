@@ -110,7 +110,7 @@ def sign_in(openai, saved=None, **changes):
 def test_the_first_sign_in_registers_and_the_next_one_reuses_it(openai):
     attempt, asked, [saved], page = sign_in(openai)
     assert attempt.state == "done" and "signed in" in page
-    assert (asked["client_id"], asked["agent_name_hint"], asked["ext_agent_host_id"]) == ("dynamic_agent_client", "xnloom", "urn:uuid:here")
+    assert (asked["client_id"], asked["agent_name_hint"], asked["ext_agent_host_id"]) == ("dynamic_agent_client", "goolux", "urn:uuid:here")
     assert asked["redirect_uri"].startswith("http://127.0.0.1:") and asked["code_challenge_method"] == "S256"
     assert (saved["client_id"], saved["subject"], saved["access_token"]) == ("oaiapp_1", "user-1", "access-1")
     assert openai.forms[0][1]["client_id"] == "oaiapp_1" and "client_secret" not in openai.forms[0][1]

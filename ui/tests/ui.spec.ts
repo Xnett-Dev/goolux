@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** A file the test server leaves in its folder (playwright.config.ts makes it and names it). */
-const fromServer = (name: string) => readFileSync(join(process.env.XNLOOM_UI_HOME!, name), 'utf8')
+const fromServer = (name: string) => readFileSync(join(process.env.GOOLUX_UI_HOME!, name), 'utf8')
 
 const open = async (page: Page) => {
   const problems: string[] = []
@@ -20,7 +20,7 @@ const ask = async (page: Page, text: string) => { await page.getByLabel('Message
 test('the home page shows the real state and starts a session', async ({ page }) => {
   const problems = await open(page)
   await expect(page.getByTitle('2 models available')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'xnloom', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'goolux', exact: true })).toBeVisible()
   await expect(page.getByText('Standalone Mode')).toBeVisible()
   await page.screenshot({ path: 'test-results/home.png' })
   await ask(page, 'Good morning')
@@ -38,29 +38,46 @@ test('the home page shows the real state and starts a session', async ({ page })
 
 test('the name is shown as the brand sets it, on every page', async ({ page, request }) => {
   const problems = await open(page)
-  await expect(page).toHaveTitle('xnloom')
-  const look = (selector: string) => page.locator(selector).first().evaluate(e => {
-    const s = getComputedStyle(e)
-    return { text: e.textContent, family: s.fontFamily, weight: s.fontWeight, spacing: parseFloat(s.letterSpacing) / parseFloat(s.fontSize), color: s.color }
+  await expect(page).toHaveTitle('goolux')
+  const master = await (await request.get('/wordmark.svg')).text()
+  for (const selector of ['.side .brand', '.home h1']) {
+    const wordmark = page.locator(selector).locator('.gx-banner')
+    await expect(wordmark).toHaveAttribute('aria-label', 'goolux')
+    await expect(wordmark).toHaveAttribute('viewBox', '0 0 1180 400')
+    await expect(wordmark.locator('text, .gx-cursor')).toHaveCount(0)
+    const paths = wordmark.locator('g[fill-rule="evenodd"] path')
+    await expect(paths).toHaveCount(6)
+    for (const d of await paths.evaluateAll(ps => ps.map(p => p.getAttribute('d')))) expect(master).toContain(`d="${d}"`)
+    await expect(paths.first()).toHaveCSS('fill', 'rgb(242, 241, 238)')
+  }
+  const paints = await page.locator('.gx linearGradient').evaluateAll(gs => gs.map(g => g.id))
+  expect(new Set(paints).size).toBe(paints.length)
+  expect(paints.length).toBeGreaterThan(1)
+  // Check the bundled font independently of the outlines, requesting the Latin glyphs explicitly.
+  const faces = await page.evaluate(async () => {
+    const loaded = await document.fonts.load('600 16px "Space Grotesk Variable"', 'goolux')
+    return loaded.map(face => ({ family: face.family, status: face.status }))
   })
-  const side = await look('.side .brand .wordmark')
-  expect(side).toMatchObject({ text: 'xnloom', weight: '600' })
-  expect(side.family).toContain('Space Grotesk')
-  expect(side.spacing).toBeCloseTo(-0.04, 3)
-  expect(side.color).toBe(await page.evaluate(() => getComputedStyle(document.body).color))
-  expect(await look('.home h1 .wordmark')).toMatchObject({ text: 'xnloom', weight: '700' })
-  expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('600 16px "Space Grotesk Variable"') })).toBe(true)
+  expect(faces.length).toBeGreaterThan(0)
+  for (const face of faces) {
+    expect(face.family).toContain('Space Grotesk Variable')
+    expect(face.status).toBe('loaded')
+  }
   await expect(page.locator('.home h2')).toHaveText('Your models. Your memory. Your intelligence.')
-  await expect(page.locator('.maker')).toHaveAttribute('title', 'xnloom, by Xnett')
+  await expect(page.locator('.maker')).toHaveAttribute('title', 'goolux, by Xnett')
   // Every spelling of the name on every page is the lower-case one.
   for (const name of ['Sessions', 'Projects', 'Skills', 'Models', 'Memory', 'Settings']) {
     await page.getByRole('button', { name, exact: true }).click()
     await expect(page.locator('.main .scroll')).not.toBeEmpty()
-    const spelled = (await page.locator('body').innerText()).match(/xnloom/gi) ?? []
-    expect(spelled.filter(n => n !== 'xnloom'), name).toEqual([])
+    const copy = await page.locator('body').innerText()
+    // The proxy address of an existing installation must remain unchanged in Devices.
+    const proxy = 'through your proxy at ' + new URL('/xnloom/', page.url()).href
+    expect(copy.replace(proxy, '')).not.toMatch(/\bxn[-_]?loom\b|\bloomi(?:ng)?\b|\bweav(?:e|ing)\b/i)
+    const spelled = copy.match(/goolux/gi) ?? []
+    expect(spelled.filter(n => n !== 'goolux'), name).toEqual([])
   }
   const splash = await (await request.get('/wordmark.svg')).text()
-  expect(splash).toContain('aria-label="xnloom"')
+  expect(splash).toContain('aria-label="goolux"')
   await page.getByRole('button', { name: 'Sessions', exact: true }).click()
   await page.screenshot({ path: 'test-results/brand.png' })
   expect(problems).toEqual([])
@@ -105,7 +122,8 @@ test('the status card says what the harness does now, for how long, and every st
   const problems = await open(page)
   await ask(page, 'Write until I stop it')
   const card = page.locator('.status-card')
-  await expect(card.getByText('Writing the answer')).toBeVisible()
+  await expect(card.locator('.status-tech')).toHaveText('Writing the answer')
+  await expect(card.locator('.status-tech')).toBeVisible()
   await expect(card.locator('.status-head .status-time')).toHaveText(/^\d+\.\ds$/)
   await expect(card.locator('.status-who')).toHaveText(/^assistant · .+/)
   await card.getByRole('button', { name: 'Show the steps' }).click()
@@ -155,6 +173,9 @@ test('a change in a project waits for the user', async ({ page, request }) => {
   await ask(page, 'Please write a file')
   const question = page.getByRole('region', { name: 'Approval' })
   await expect(question).toContainText('+Hello')
+  await expect(page.locator('.status-card .mascot')).toHaveAttribute('data-visual', 'waiting')
+  await expect(page.locator('.brand .gx-banner')).toHaveAttribute('data-visual', 'waiting')
+  await expect(page.locator('.gx-cursor')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/approval.png' })
   // Open the steps after the stream finishes but before the saved turn replaces it.
   let release!: () => void
@@ -352,7 +373,7 @@ test('web search is chosen and tried in the settings', async ({ page }) => {
   await form.getByLabel('SearXNG address').fill(searx)
   await form.getByRole('button', { name: 'Save' }).click()
   await form.getByRole('button', { name: 'Try it' }).click()
-  await expect(form.getByText('SearXNG found 2 pages, first: xnloom, by Xnett.')).toBeVisible()
+  await expect(form.getByText('SearXNG found 2 pages, first: goolux, by Xnett.')).toBeVisible()
   await page.screenshot({ path: 'test-results/search.png' })
   await service.selectOption('None')
   await form.getByRole('button', { name: 'Save' }).click()
@@ -459,8 +480,9 @@ test('the desktop app finds its server again when it has been restarted', async 
   await page.goto('/')
   await expect(page.getByTitle(/[1-9]\d* models? available/)).toBeVisible()      // earlier tests may have added one
   await expect(page.getByRole('button', { name: 'Minimise' })).toBeVisible()
-  await expect(page.locator('.titlebar .wordmark')).toHaveText('xnloom desktop')
-  await expect(page.locator('.home p').first()).toContainText('Welcome to xnloom desktop, the open-source AI harness from Xnett.')
+  await expect(page.locator('.titlebar .wordmark .gx-banner')).toHaveAttribute('aria-label', 'goolux')
+  await expect(page.locator('.titlebar .wordmark-part')).toHaveText('desktop')
+  await expect(page.locator('.home p').first()).toContainText('Welcome to goolux desktop, the open-source AI harness from Xnett.')
   expect(await page.evaluate(() => (window as any).asked)).toBe(2)
   await ask(page, 'Good morning')
   await expect(page.getByText('You said: Good morning')).toBeVisible()
@@ -586,7 +608,7 @@ test('a folder on another computer is opened over SSH, and its terminal is there
   await expect(reach.getByRole('textbox', { name: /^Name/ })).toHaveAttribute('placeholder', 'box')
   await page.screenshot({ path: 'test-results/ssh-connect.png' })
   await reach.getByRole('button', { name: 'Connect' }).click()
-  // The window is now xnloom's on that computer, and shows its folders by itself.
+  // The window is now goolux's on that computer, and shows its folders by itself.
   const choose = page.getByRole('dialog', { name: 'Choose a folder on box' })
   await choose.getByRole('button', { name: 'work', exact: true }).click({ timeout: 20_000 })
   await choose.getByRole('button', { name: 'app', exact: true }).click()
@@ -596,7 +618,7 @@ test('a folder on another computer is opened over SSH, and its terminal is there
   await choose.getByRole('button', { name: 'Open this folder' }).click()
   const app = page.locator('.item', { hasText: 'other-computer/work/app' })
   await expect(app).toBeVisible()
-  await expect(page.getByText('xnloom on box, over SSH')).toBeVisible()
+  await expect(page.getByText('goolux on box, over SSH')).toBeVisible()
   await app.getByRole('button', { name: 'Work here' }).click()
   await page.keyboard.press('Control+j')
   await expect(page.locator('.xterm')).toBeVisible()

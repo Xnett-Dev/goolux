@@ -2,9 +2,9 @@
 name: task-recovery
 description: "Resume an interrupted task, retry a failed step, or get out of a loop when the same failure repeats: check what is really done, change the approach, and escalate clearly."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: General
   permissions: "read, run"
@@ -13,7 +13,7 @@ metadata:
 # Resuming and recovering a task
 
 ## Resuming
-1. Read what was done: the plan and the notes kept for the task (in xnloom `update_plan` and `remember`), the conversation, and the
+1. Read what was done: the plan and the notes kept for the task (in goolux `update_plan` and `remember`), the conversation, and the
    repository's history (`git status`, `git log`).
 2. **Check the real state against it** before acting: the files and the diff, the service, the data. Notes go stale, and "done" without
    evidence is not done.

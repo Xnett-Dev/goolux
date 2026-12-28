@@ -1,5 +1,5 @@
 {
-  "_about": "The answers of Ops Center's own API that xnloom reads for the Agents panel, with every field Ops Center sent when they were recorded (December 2026). The values are made up: no real agent, task, person or address.",
+  "_about": "The answers of Ops Center's own API that goolux reads for the Agents panel, with every field Ops Center sent when they were recorded (December 2026). The values are made up: no real agent, task, person or address.",
   "info": {"protocol": 1, "server": "ops-center", "version": "0.0.0-test", "name": "Ops Center", "user": "kari",
            "capabilities": ["sessions", "events", "approvals", "memory", "skills", "images", "edit_message", "login", "agents", "measured", "activity"],
            "modes": {}, "sandbox": ""},

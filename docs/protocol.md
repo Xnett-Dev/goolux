@@ -35,10 +35,15 @@ another server that implements the protocol. All paths below start with `/harnes
   not have is answered with 409 `no_channel`. Each task records its channel in `details.channel`.
 - **Remote harnesses.** A client never talks to a remote harness itself. The local server keeps the address and token of each
   connection and passes on `/connect/<connection>/harness/v1/...`. A remote address must use HTTPS, or be `ssh://[user@]host[:port]`:
-  the local server then starts xnloom there with `ssh <host> xnloom serve --background` (which prints `url` and `token` as JSON),
+  the local server then starts goolux there with `goolux serve --background` over SSH, with `xnloom` as a fallback on older hosts.
+  The command prints `url` and `token` as JSON. The local server
   keeps the token in memory only, and passes requests through `ssh -N -L` from a socket in a folder that only the user may
   enter (never a TCP port, which another user could take first) to that computer's 127.0.0.1. A request that changes something
   is not sent again after it may have arrived; one that only asks is, once, through a new tunnel.
+
+The local server retains the v1 identifier `server: "xnloom"` and adds `product: "goolux"` for display.
+The channel header, event values, agent sources and check attribution keep their v1 spelling. Clients accept both
+generations, including responses without a product field.
 
 ## Required of every harness
 
@@ -148,6 +153,8 @@ harness may send it again after a lost connection. A value nobody measured is nu
 | `agents_live` | What the harness's agents do now; see Agents at work, below |
 | `providers`, `mcp`, `agents`, `connections` | `/settings`, `/settings/{providers,mcp,agents,profiles}/{name}`, `/mcp`. A secret is written with `secret` and never sent back; `has_key` and `has_token` say that one is stored. A provider whose kind has `sign_in` takes no secret: `POST /settings/providers/{name}/sign-in` answers with the `url` to open in a browser, `GET` with `state` (`waiting`, `done`, `failed`) and `problem`, and `POST` with `callback` takes the address the browser ended at when it runs on another computer. `GET /settings/providers/found`: `found`, model servers that answer on the harness's own computer at their usual addresses and are not added yet: `kind`, `base_url`, `label`, `models`, `examples` |
 
+In the inbox, expand requests longer than 4,000 displayed characters before approving them. Collapsing a request disables approval again. The host decides which requests are eligible. Read the reason and review location on the card if approval is unavailable. Returning to the window refreshes these cards.
+
 ## Checks before the answer
 
 A harness with `check_tests` runs the project's tests when a task changed files, before it gives the answer. They are a command
@@ -205,7 +212,12 @@ again at least every 90 seconds while it shows the session; one that does not is
 (names; only these are offered), `tools` and `mcp` (names; only these), `mode` (instead of the folder's mode, for this
 session only; the folder's rules and network setting stay). A setting that is left out is the harness's own. `worktree` is set by the harness.
 
-**`worktree`.** `POST /sessions/{id}/worktree` with `branch` (optional, `xnloom/<id>` without it): the session gets a Git
+**`thinking_modes`.** Independently of `session_settings`, a server may support `settings.thinking` on `POST /sessions`,
+`PATCH /sessions/{id}` and `GET /sessions/{id}`. The client shows this choice only when the server advertises it.
+The default `auto` follows the server's policy. `fast` requests thinking off, `smart` requests it on and `deep` also
+requests a larger output budget where supported. The actual behavior depends on the model and provider.
+
+**`worktree`.** `POST /sessions/{id}/worktree` with `branch` (optional, `goolux/<id>` without it): the session gets a Git
 worktree of its folder's repository on that branch, in a folder of its own that is opened as a workspace with the same mode and
 rules, and the session works there from then on. It answers with that workspace. 409 when the session works, has no folder, or
 the folder is not in a Git repository.

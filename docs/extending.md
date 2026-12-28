@@ -1,11 +1,11 @@
-# Extending xnloom
+# Extending goolux
 
 Four ways to give the assistant more to work with, from the one that needs no code to the one that needs most.
 
 | | Code? | Where |
 |---|---|---|
 | a skill: a procedure for one kind of work | no | a folder with `SKILL.md` |
-| an MCP server: tools of another program | no, or a server in any language | `xnloom mcp add` |
+| an MCP server: tools of another program | no, or a server in any language | `goolux mcp add` |
 | a provider: another kind of model server | Python, when it does not speak the OpenAI API | `src/xnloom/providers/` |
 | a built-in tool | Python | `src/xnloom/tools/` |
 
@@ -35,17 +35,17 @@ compatibility: Any agent that reads Agent Skills; needs git
 - `description` decides when the skill is read: say what it does and when to use it, in words a request would use.
 - `metadata.tools` (or the standard `allowed-tools`) lists the tools the procedure relies on. A skill whose tools an assistant
   does not have is not offered to it. A skill never grants a tool or a permission; it is advice.
-- Raise `metadata.version` on every change. xnloom shows the version, author, licence and where it came from.
-- `metadata.permissions` says what the procedure normally needs; `metadata.requires` names other skills it builds on, and xnloom
+- Raise `metadata.version` on every change. goolux shows the version, author, licence and where it came from.
+- `metadata.permissions` says what the procedure normally needs; `metadata.requires` names other skills it builds on, and goolux
   says which of them are missing; `dependencies` lists software it uses (`python>=3.8, pandas`). All are shown before and after
-  installing; none grants anything, and a form xnloom cannot read is left out rather than making the skill unusable.
+  installing; none grants anything, and a form goolux cannot read is left out rather than making the skill unusable.
 - Files that come with a skill are read, never run. The assistant reads one with `read_skill` and its `file`; templates are
   a good use (`templates/nginx-site.conf`). Only text files are kept: give a file without a known ending `.txt` (`app.service.txt`).
 - The automatic check warns about addresses in a skill, except names and networks reserved for examples (`example.com`,
   `192.0.2.0/24`, `2001:db8::/32`), loopback, and variables of a configuration file (`https://$host`). Use those in examples.
 
-`xnloom skills add <folder, .zip or Git address>` installs one and shows what to check; `xnloom skills show <name>` shows it with its
-manifest; `xnloom skills update [name]` fetches skills again from where they came from (Update on the Skills page). With
+`goolux skills add <folder, .zip or Git address>` installs one and shows what to check; `goolux skills show <name>` shows it with its
+manifest; `goolux skills update [name]` fetches skills again from where they came from (Update on the Skills page). With
 `skill_sources` in `config.yaml` (addresses or folders), skills are installed only from those: an address on the same host under
 the same path, without `.` or `..`, and a folder after following `..` and links. An update goes on when one source cannot be
 reached, and says which skills were not updated and why.
@@ -57,7 +57,7 @@ See the [built-in skills](../src/xnloom/skills/builtin) for examples of headers,
 
 ## Model profiles
 
-A profile says what is known to work best with a family of models, apart from xnloom's code, so that it can be improved without
+A profile says what is known to work best with a family of models, apart from goolux's code, so that it can be improved without
 a new release of the program. It is one YAML file:
 
 ```yaml
@@ -77,13 +77,12 @@ Sampling takes `temperature`, `top_p`, `top_k`, `min_p`, `presence_penalty`, `fr
 and is sent only to models on your own hardware: services tune their own and refuse some values. The window is used only for
 services: a server on your own hardware often serves less than the model was trained for, so set its window on the provider. Of the profiles whose pattern
 fits a model, the one whose pattern says most wins; an id with a path, as gateways give them (`node/qwen3:8b`), is also matched
-on its last part. A profile with a wrong value is not used, and the reason is shown; a field xnloom does not know is left out with
-a warning, so an older xnloom can read a newer collection.
+on its last part. A profile with a wrong value is not used, and the reason is shown; a field goolux does not know is left out with
+a warning, so an older goolux can read a newer collection.
 
-xnloom comes with the profiles of the xnloom model profiles repository (`packaging/sync-profiles.sh` copies them in when the
-package is built). `xnloom profiles add <folder or Git address>` installs a collection; it replaces built-in profiles of the
-same name. One broken profile stops the installation, so a half-broken collection is never used. `xnloom profiles update`
-fetches the installed collections again, `xnloom profiles remove <source>` removes one, and `xnloom profiles` lists them with
+goolux includes [built-in model profiles](../src/xnloom/routing/profiles/). `goolux profiles add <folder or Git address>` installs a collection; it replaces built-in profiles of the
+same name. One broken profile stops the installation, so a half-broken collection is never used. `goolux profiles update`
+fetches the installed collections again, `goolux profiles remove <source>` removes one, and `goolux profiles` lists them with
 the models each is used for (also under Models in the app). `skill_sources`, when set, limits where profiles come from too.
 The profile in use is shown with each answer's context.
 
@@ -92,8 +91,8 @@ The profile in use is shown with each answer's context.
 Any [MCP](https://modelcontextprotocol.io) server adds its tools, over standard input and output or HTTP:
 
 ```
-xnloom mcp add files npx -y @modelcontextprotocol/server-filesystem /srv/docs
-xnloom mcp add --token tracker https://mcp.example/mcp
+goolux mcp add files npx -y @modelcontextprotocol/server-filesystem /srv/docs
+goolux mcp add --token tracker https://mcp.example/mcp
 ```
 
 Its tools pass the same permission check as the built-in ones, and each is asked about until you allow it. The token is kept
@@ -154,5 +153,5 @@ The assistant saves a fact with `remember` and finds one with `search_memory`; t
 its context. Search is by words, and by meaning as well when an embedding model is set; facts saved under another embedding
 model are found by words until they are indexed again. Text that looks like a password or key is refused.
 
-People see and change memory with `xnloom memory` and on the Memory page of the app; `export` and `import` move it as JSON.
+People see and change memory with `goolux memory` and on the Memory page of the app; `export` and `import` move it as JSON.
 A connected harness keeps its own memory, and shows it only to a user it has signed in.

@@ -10,8 +10,7 @@ pub fn text(key: &str) -> &'static str {
     BRAND[key].as_str().unwrap_or_default()
 }
 
-/// The name of a part, such as "desktop": "xnloom desktop".
-#[allow(dead_code)]
+/// The full name of a part, such as the desktop app.
 pub fn part(key: &str) -> &'static str {
     BRAND["parts"][key].as_str().unwrap_or_default()
 }

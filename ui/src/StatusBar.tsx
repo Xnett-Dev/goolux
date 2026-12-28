@@ -1,11 +1,13 @@
 import { Activity, Box, Brain, ChevronUp, Database, Gauge, PanelLeft, PanelRight, ShieldCheck, Wrench, Zap } from 'lucide-react'
+import { useState } from 'react'
 import { type Activity as Found, type Session, type Task, type Working, WORKING, useData } from './api'
+import { serverName } from './brand'
 import { Light } from './App'
 import { setLook, useLook } from './appearance'
 import { Menu } from './parts'
 import { modelTitle, short, toolGroups, useShared } from './state'
 import { useLive } from './task'
-import { Loomi, SPEC, fromBackground, fromSession, useLoomi } from './loomi'
+import { Mascot, SPEC, fromBackground, fromSession, useMascot } from './loomi'
 import { useWaiting } from './Inbox'
 
 /** The order in which what sessions do is told, the most pressing first. */
@@ -15,6 +17,18 @@ const PRESSING = ['waiting_approval', 'waiting', 'executing', 'learning', 'gener
  * are left out (data-p: the higher, the sooner), and all of them are in the menu at its end. */
 export default function StatusBar({ context, toggle, hidden, hide }: { context: boolean; toggle: () => void; hidden: boolean; hide: () => void }) {
   const s = useShared()
+  const [display, setDisplay] = useState<[string, string][]>([])
+  // Measure when asked, before opening the menu. These numbers stay on the phone.
+  const measure = (bar: HTMLElement) => {
+    if (!matchMedia('(pointer: coarse)').matches) return
+    const view = window.visualViewport
+    const height = Math.round(view?.height ?? innerHeight)
+    const gap = Math.round(height + (view?.offsetTop ?? 0) - bar.getBoundingClientRect().bottom)
+    setDisplay([
+      ['Screen', `${screen.height} px high · ${height} px visible`],
+      ['Status bar', `${gap} px below · ${parseFloat(getComputedStyle(bar).paddingBottom)} px padding`],
+    ])
+  }
   const look = useLook()
   const online = !!s.info && !s.problem
   const { data: session } = useData<Session>(s.session ? `/sessions/${s.session}` : null)
@@ -29,19 +43,19 @@ export default function StatusBar({ context, toggle, hidden, hide }: { context: 
   const tools = toolGroups(s.tools)
   const asking = tasks.filter(t => t.status === 'waiting').length
   // Work that goes on out of sight: tasks, helpers, and a learning worker where the harness has one (GET /activity says so).
-  const loomi = useLoomi()
-  const found = useData<Found>(online && loomi.background && s.can('activity') ? '/activity' : null, undefined, 10_000).data
+  const mascot = useMascot()
+  const found = useData<Found>(online && mascot.background && s.can('activity') ? '/activity' : null, undefined, 10_000).data
   const helpers = found?.activity?.helpers ?? 0
   const learning = found?.learning?.engine && found.learning.worker === 'running'
   const pressing = PRESSING.find(p => s.sessions.some(x => x.status === p && WORKING.includes(p)))
-  const loom = loomi.background ? fromSession(SPEC, pressing ?? (tasks.length ? 'running' : null)) ?? (learning ? fromBackground(SPEC, 'learning') : null) : null
+  const loom = mascot.background ? fromSession(SPEC, pressing ?? (tasks.length ? 'running' : null)) ?? (learning ? fromBackground(SPEC, 'learning') : null) : null
   const behind = [tasks.length && `${tasks.length} task${tasks.length === 1 ? '' : 's'} running`, asking && `${asking} waiting for you`, helpers && `${helpers} helper${helpers === 1 ? '' : 's'}`,
     learning && 'learning in the background'].filter(Boolean).join(', ')
   const part = limit && usage ? Math.min(100, Math.round(100 * usage.context_tokens / limit)) : null
   const where = s.problem ? `${s.profile.name} does not answer` : s.remote ? s.profile.name : 'Local harness'
   const facts: [string, string][] = [
     ['Harness', s.problem ? `${s.profile.name} does not answer: ${s.problem}` : s.remote ? `Connected to ${s.profile.name} (${s.profile.url})` : 'Runs on this computer'],
-    ...(s.info ? [['Version', `${s.info.server} ${s.info.version}`] as [string, string]] : []),
+    ...(s.info ? [['Version', `${serverName(s.info.server)} ${s.info.version}`] as [string, string]] : []),
     ...(online ? [
       ['Model', chosen === 'auto' ? `Automatic: ${model}` : model], ['Speed', usage?.tokens_per_second ? `${usage.tokens_per_second.toFixed(0)} tokens/s in the last answer` : 'No answer yet'],
       ['Context', part !== null ? `${part}%: ${short(usage!.context_tokens)} of ${short(limit!)} tokens` : 'Not known yet'], ['Skills', `${skills} active`],
@@ -63,15 +77,16 @@ export default function StatusBar({ context, toggle, hidden, hide }: { context: 
         <span data-p="3" title={`${s.tools.length} tools: ${facts[7][1]}`}><Wrench />{s.tools.length}</span>
         {s.can('memory') && <span data-p="3" title="Memory is on"><Database />on</span>}
         {!!waiting && <button title={`${waiting} waiting for your decision at ${s.profile.name}`} onClick={() => s.go('approvals')}><ShieldCheck />{waiting} to approve</button>}
-        {loom ? <span className="loomi-bar" title={`${loomi.loom ? `${loom.message} ` : ''}${behind}`}><Loomi visual={loom.visual} place="bar" />{tasks.length > 0 && `${tasks.length} running`}{!tasks.length && learning && 'Learning'}</span>
+        {loom ? <span className="mascot-bar" title={`${mascot.loom ? `${loom.message} ` : ''}${behind}`}><Mascot visual={loom.visual} place="bar" />{tasks.length ? `${tasks.length} running` : loom.visual === 'learning' ? 'Learning' : mascot.loom ? loom.message : 'Working'}</span>
           : tasks.length > 0 && <span title={facts[9][1]}>{asking ? <i className="dot warn" /> : <Activity />}{tasks.length} running</span>}
       </>}
       <span className="gap" />
       {look.zoom !== 1 && <button title="Size of everything; Ctrl+0 for 100%" onClick={() => setLook({ zoom: 1 })}>{Math.round(look.zoom * 100)}%</button>}
-      <Menu className="menu right facts" trigger={open => <button aria-label="All of the status" title="All of the status" onClick={open}><ChevronUp /></button>}>
-        {facts.map(([k, text]) => <div key={k}><span className="k">{k}</span><span>{text}</span></div>)}
+      <Menu className="menu right facts" trigger={open => <button aria-label="All of the status" title="All of the status"
+        onClick={e => { measure(e.currentTarget.closest('footer')!); open() }}><ChevronUp /></button>}>
+        {[...display, ...facts].map(([k, text]) => <div key={k}><span className="k">{k}</span><span>{text}</span></div>)}
       </Menu>
-      <button aria-pressed={context} aria-label={context ? 'Hide the context' : 'Show the context'} title={`${context ? 'Hide' : 'Show'} the context (Ctrl+.)`} onClick={toggle}><PanelRight />{!context && 'Context'}</button>
+      <button aria-pressed={context} aria-label={context ? 'Hide the context' : 'Show the context'} title={`${context ? 'Hide' : 'Show'} the context (Ctrl+.)`} onClick={toggle}><PanelRight />{!context && <span className="context-label">Context</span>}</button>
     </footer>
   )
 }

@@ -2,9 +2,9 @@
 name: incident-analysis
 description: "Reconstruct an incident after the fact: build the timeline from evidence, follow the chain of events back to the root cause and write the incident report or postmortem."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Operations
   permissions: "read, run"

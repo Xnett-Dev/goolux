@@ -16,7 +16,12 @@ use std::collections::HashMap;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 const WIDE: u16 = 110;
-const SPINNER: [&str; 8] = ["⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"];
+fn indicator(tick: usize) -> &'static str {
+    if !loomi::SETTINGS.motion {
+        return "*";
+    }
+    ["|", "/", "-", "\\"][tick / 3 % 4]
+}
 
 /// A time that runs, as 3.6s or 2m 5s.
 fn elapsed(seconds: f64) -> String {
@@ -162,23 +167,37 @@ fn header(f: &mut Frame, app: &App, r: Rect, tick: usize) {
     };
     let title = app.session.as_ref().map_or("New session", |s| text(s, "title"));
     let name = if app.focused { bold(T.accent) } else { fg(T.muted) };
-    let mut line = vec![span(format!(" {} ", brand::text("name")), name), light, span(app.profile.clone(), fg(T.muted)), span("  ", Style::new())];
-    let room = (r.width as usize).saturating_sub(line.iter().map(Span::width).sum::<usize>() + 3);
-    line.push(span(cut(title, room), if app.focused { bold(T.text) } else { fg(T.muted) }));
+    let mut end = vec![];
     if app.working() || app.busy {
-        line.push(span(format!(" {}", SPINNER[tick % SPINNER.len()]), fg(T.info)));
-    } else if let Some(moment) = woven(app) {
-        line.push(span(" ", Style::new()));
-        line.extend(moment);
+        let set = &*loomi::SETTINGS;
+        if set.thinking {
+            let visual = app.live.as_ref().map_or_else(|| "working".into(), Live::visual);
+            end.push(span(" ", Style::new()));
+            end.push(loomi::glyph(&visual, loomi::clock(), set.motion, set.ascii));
+        } else {
+            end.push(span(format!(" {}", indicator(tick)), fg(T.info)));
+        }
+    } else if let Some(moment) = completion(app) {
+        end.push(span(" ", Style::new()));
+        end.extend(moment);
     }
+    // Reserve the whole status, even in a split pane with a long session title.
+    let mut line = vec![span(format!(" {} ", brand::text("name")), name), light];
+    let room = (r.width as usize).saturating_sub(line.iter().chain(&end).map(Span::width).sum::<usize>());
+    if room > 6 {
+        let profile = cut(&app.profile, room.saturating_sub(6));
+        let title = cut(title, room.saturating_sub(profile.width() + 2));
+        line.extend([span(profile, fg(T.muted)), span("  ", Style::new()), span(title, if app.focused { bold(T.text) } else { fg(T.muted) })]);
+    }
+    line.extend(end);
     f.render_widget(Paragraph::new(Line::from(line)).style(Style::new().bg(if app.focused { T.panel } else { T.bg })), r);
 }
 
-/// Loomi says for a moment that the answer is complete: the glyph and the message, or nothing.
-fn woven(app: &App) -> Option<Vec<Span<'static>>> {
+/// Briefly show that the answer is complete: the glyph and the message, or nothing.
+fn completion(app: &App) -> Option<Vec<Span<'static>>> {
     let set = &*loomi::SETTINGS;
     let moment = std::time::Duration::from_millis(loomi::completed_ms());
-    app.woven.filter(|at| at.elapsed() < moment && (set.figure || set.loom))?;
+    app.completed_at.filter(|at| at.elapsed() < moment && (set.figure || set.loom))?;
     let mut out = vec![];
     if set.figure {
         out.push(loomi::glyph("completed", loomi::clock(), set.motion, set.ascii));
@@ -193,30 +212,33 @@ fn woven(app: &App) -> Option<Vec<Span<'static>>> {
 fn home(f: &mut Frame, app: &App, r: Rect) {
     let set = &*loomi::SETTINGS;
     let mut lines = vec![];
-    // Loomi above the name, as large as the window allows: the welcome size, or the compact one, or none.
+    // The mascot above the name, as large as the window allows: the welcome size, or the compact one, or none.
     if set.welcome && r.height >= 12 {
         let size = if set.size == "small" || r.height < 20 || r.width < 40 { Size::Compact } else { Size::Welcome };
         lines.extend(loomi::figure(size, "idle", loomi::clock(), set.motion, set.ascii, *loomi::DEPTH));
         lines.push(Line::default());
     }
-    lines.extend([Line::from(span(brand::text("name"), bold(T.text))), Line::from(span(brand::text("tagline"), fg(T.info)))]);
+    let width = r.width as usize;
+    lines.push(Line::from(span(brand::text("name"), bold(T.text))));
+    if width >= brand::text("tagline").width() {
+        lines.push(Line::from(span(brand::text("tagline"), fg(T.info))));
+    }
     if set.loom {
         lines.push(Line::from(span(loomi::message("idle"), fg(T.accent))));
     }
     lines.push(Line::default());
     if !app.problem.is_empty() {
-        lines.push(Line::from(span(app.problem.clone(), fg(T.error))));
+        lines.extend(wrap(&app.problem, width).into_iter().map(|line| Line::from(span(line, fg(T.error)))));
     } else if !app.info.is_null() {
         let n = app.models.len();
-        lines.push(Line::from(span(
-            if n == 0 {
-                "No model is ready. Add one with: xnloom provider add".into()
-            } else {
-                format!("{n} model{} · {} tools · {} skills", if n == 1 { "" } else { "s" }, app.tools.len(), app.skills.len())
-            },
-            fg(if n == 0 { T.warning } else { T.muted }),
-        )));
-        lines.push(Line::from(span("Write a message, or / for commands", fg(T.muted))));
+        let summary = if n == 0 {
+            format!("No model is ready. Add one with {} provider add", brand::text("command"))
+        } else {
+            format!("{n} model{} · {} tools · {} skills", if n == 1 { "" } else { "s" }, app.tools.len(), app.skills.len())
+        };
+        lines.extend(wrap(&summary, width).into_iter().map(|line| Line::from(span(line, fg(if n == 0 { T.warning } else { T.muted })))));
+        let hint = if width < 34 { "/ for commands" } else { "Write a message, or / for commands" };
+        lines.push(Line::from(span(hint, fg(T.muted))));
     }
     let top = r.height.saturating_sub(lines.len() as u16) / 2;
     let area = Rect { y: r.y + top, height: r.height - top, ..r };
@@ -253,7 +275,7 @@ fn conversation(f: &mut Frame, app: &mut App, drawn: &mut Drawn, r: Rect, tick: 
     }
 }
 
-/// The status of a running answer with Loomi: its figure beside the loom's line, and the technical step under it. Gives the
+/// The status of a running answer with a figure beside the message, and the technical step under it. Gives the
 /// width the lines after it are indented by.
 fn status_lines(live: &Live, what: &str, time: &str, width: usize, tick: usize, out: &mut Vec<Line<'static>>) -> usize {
     let set = &*loomi::SETTINGS;
@@ -264,7 +286,7 @@ fn status_lines(live: &Live, what: &str, time: &str, width: usize, tick: usize, 
     let start = |i: usize| -> Vec<Span<'static>> {
         match figure.get(i) {
             Some(row) => row.spans.iter().cloned().chain([span(" ", Style::new())]).collect(),
-            None if i == 0 && !set.thinking => vec![span(format!("{} ", SPINNER[tick % SPINNER.len()]), fg(T.info))],
+            None if i == 0 && !set.thinking => vec![span(format!("{} ", indicator(tick)), fg(T.info))],
             None => vec![span(" ".repeat(lead), Style::new())],
         }
     };
@@ -338,7 +360,9 @@ fn turn_lines(turn: &Value, live: Option<&Live>, width: usize, details: bool, ti
         step_lines(&step, width, true, &mut out);
     }
     let status = text(turn, "status");
-    if live.is_some_and(|l| !l.done) {
+    if live.is_some_and(|l| l.disconnected && !l.done) {
+        out.push(Line::from(span(cut("Connection lost. Reconnecting...", width), fg(T.warning))));
+    } else if live.is_some_and(|l| !l.done) {
         let live = live.unwrap();
         let fallback = if live.steps.iter().any(|s| s.status.is_none()) {
             "Working"
@@ -354,7 +378,7 @@ fn turn_lines(turn: &Value, live: Option<&Live>, width: usize, details: bool, ti
             status_lines(live, what, &time, width, tick, &mut out)
         } else {
             let room = width.saturating_sub(2 + time.chars().count());
-            out.push(Line::from(vec![span(format!("{} ", SPINNER[tick % SPINNER.len()]), fg(T.info)), span(cut(what, room), fg(T.text)), span(time, fg(T.muted))]));
+            out.push(Line::from(vec![span(format!("{} ", indicator(tick)), fg(T.info)), span(cut(what, room), fg(T.text)), span(time, fg(T.muted))]));
             2
         };
         let who = [live.agent.clone(), if live.model.is_empty() { String::new() } else { model_title(&live.model).to_string() }]
@@ -540,7 +564,17 @@ fn footer(f: &mut Frame, app: &App, r: Rect) {
         let esc = if app.working() { "Esc stop" } else { "/ commands" };
         let folder =
             app.folder().map_or(if app.can("workspaces") { "no folder open · ".into() } else { String::new() }, |w| format!("{} ({}) · ", text(w, "name"), text(w, "mode")));
-        Line::from(span(cut(&format!(" {} · {folder}{esc} · Ctrl+T details · F1 help", model_title(app.chosen_model())), width), fg(T.muted)))
+        let model = model_title(app.chosen_model());
+        let full = format!(" {model} · {folder}{esc} · Ctrl+T details · F1 help");
+        let short = format!(" {model} · {esc} · F1 help");
+        let hint = if full.width() <= width {
+            full
+        } else if short.width() <= width {
+            short
+        } else {
+            format!(" {esc} · F1 help")
+        };
+        Line::from(span(hint, fg(T.muted)))
     };
     f.render_widget(Paragraph::new(line).style(Style::new().bg(T.panel)), r);
 }
@@ -691,7 +725,7 @@ fn yes(v: &Value) -> bool {
     !(v.is_null() || *v == false || *v == "")
 }
 
-/// How fast the model answers, as it was measured: by the model server where it reports its own times, else by xnloom's clock.
+/// How fast the model answers, as it was measured: by the model server where it reports its own times, else by the harness's clock.
 /// While a call runs, its pace is counted from the pieces that stream in and marked with ≈. Nothing is estimated: what nobody
 /// measured is left out. The same as Performance in ui/src/Context.tsx.
 fn performance(app: &App, width: usize) -> Part {
@@ -1129,9 +1163,18 @@ mod tests {
     use ratatui::{backend::TestBackend, Terminal};
     use serde_json::json;
 
+    #[tokio::test]
+    async fn a_split_pane_keeps_the_complete_status_visible() {
+        let mut app = app();
+        app.profile = "A connection with a long name".into();
+        app.session = Some(json!({"id":"s", "title":"How do I start another chat?", "turns":[]}));
+        app.completed_at = Some(std::time::Instant::now());
+        assert!(screen(&mut app, 47, 18).lines().next().unwrap().ends_with(loomi::message("completed")));
+    }
+
     #[test]
     fn the_tests_before_the_answer_are_said_plainly() {
-        let fixed = tested(&json!({"status": "passed", "command": "pytest -q", "by": "xnloom", "fixed": true})).unwrap();
+        let fixed = tested(&json!({"status": "passed", "command": "pytest -q", "by": "goolux", "fixed": true})).unwrap();
         assert_eq!((fixed.0.as_str(), fixed.1.as_str()), ("passed", "Tests pass after one fix: pytest -q."));
         assert_eq!(tested(&json!({"status": "failed", "command": "npm test", "exit_code": 1})).unwrap().1, "Tests fail: npm test ended with 1.");
         assert_eq!(tested(&json!({"status": "not_run", "reason": "The user did not allow this."})).unwrap().0, "not run");

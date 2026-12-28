@@ -55,11 +55,11 @@ def test_memory_confirmation_needs_a_save_and_the_next_session_can_recall_it(ser
 def test_missing_or_refused_save_cannot_be_confirmed(server, model):
     model.answer = lambda r: "Saved."
     events = server.events(server.say("Husk at jeg liker te.")[1])
-    assert len(model.requests) == 2 and "No fact was saved" in events[-1]["data"]["answer"]
+    assert len(model.requests) == 2 and "goolux: No fact was saved" in events[-1]["data"]["answer"]
     replies = iter([{"tool": "remember", "arguments": {"key": "drink", "content": ""}}, "Saved."])
     model.answer = lambda r: next(replies)
     events = server.events(server.say("Remember that I like tea.")[1])
-    assert len(model.requests) == 4 and "No fact was saved" in events[-1]["data"]["answer"]
+    assert len(model.requests) == 4 and "goolux: No fact was saved" in events[-1]["data"]["answer"]
     assert not server.ok("GET", "/memory")["memory"]
 
 
@@ -68,7 +68,7 @@ def test_memory_off_hides_tools_and_does_not_retry(server, model):
     server.ok("PATCH", f"/sessions/{session}", json={"settings": {"memory": False}})
     model.answer = lambda r: "Saved."
     events = server.events(server.say("Remember that I like tea.", session)[1])
-    assert len(model.requests) == 1 and "No fact was saved" in events[-1]["data"]["answer"]
+    assert len(model.requests) == 1 and "goolux: No fact was saved" in events[-1]["data"]["answer"]
     assert not {"search_memory", "remember"} & {t["function"]["name"] for t in model.requests[-1]["tools"]}
 
 
@@ -288,7 +288,7 @@ def test_store_refuses_a_newer_file(tmp_path):
     db.execute("PRAGMA user_version=99")
     db.commit()
     db.close()
-    with pytest.raises(RuntimeError, match="newer xnloom"):
+    with pytest.raises(RuntimeError, match="newer goolux"):
         Store(path)
 
 

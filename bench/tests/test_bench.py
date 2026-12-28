@@ -28,16 +28,16 @@ def context(tmp_path: Path) -> Context:
     return Context(folder=tmp_path, home=tmp_path / "home", cache=tmp_path / "cache", base_url="http://127.0.0.1:9/v1", model="model-under-test")
 
 
-def test_xnloom_reads_answer_tokens_and_tools(tmp_path):
-    turn = ADAPTERS["xnloom"](tmp_path).parse(context(tmp_path), sample("xnloom-fix-a-bug.jsonl"), "")
+def test_goolux_reads_answer_tokens_and_tools(tmp_path):
+    turn = ADAPTERS["goolux"](tmp_path).parse(context(tmp_path), sample("xnloom-fix-a-bug.jsonl"), "")
     assert "test" in turn.answer.lower() and not turn.error
     assert turn.tokens_in > 1000 and turn.tokens_out > 10
     assert turn.tool_calls >= 2
 
 
-def test_xnloom_failed_task_is_an_error(tmp_path):
+def test_goolux_failed_task_is_an_error(tmp_path):
     finished = {"seq": 9, "type": "finished", "data": {"status": "failed", "answer": "", "reason": "the model server could not be reached"}}
-    turn = ADAPTERS["xnloom"](tmp_path).parse(context(tmp_path), json.dumps(finished), "")
+    turn = ADAPTERS["goolux"](tmp_path).parse(context(tmp_path), json.dumps(finished), "")
     assert turn.error.startswith("failed")
 
 
@@ -98,7 +98,7 @@ def test_partial_stdout_does_not_pass_warmup_or_a_case(tmp_path, monkeypatch, ex
     from types import SimpleNamespace
     from bench import run
 
-    adapter = ADAPTERS["xnloom"](tmp_path)
+    adapter = ADAPTERS["goolux"](tmp_path)
     proxy = SimpleNamespace(base_url="http://127.0.0.1:9/v1", token="test", recorder=SimpleNamespace(take=lambda: []))
     bench = run.Bench(tmp_path, tmp_path, proxy, "example", 120)
     (tmp_path / "logs" / adapter.name).mkdir(parents=True)
@@ -123,7 +123,7 @@ def test_short_calls_keep_millisecond_precision():
     assert combine([run])["model_seconds"] == 0.031
 
 
-@pytest.mark.parametrize("name", ["xnloom-session", "xnloom-session-b"])
+@pytest.mark.parametrize("name", ["goolux-session", "goolux-session-b"])
 def test_project_session_adapters_keep_scope_and_resume(tmp_path, name):
     from bench.adapters import EXTRA
     adapter = EXTRA[name](tmp_path)
@@ -131,7 +131,7 @@ def test_project_session_adapters_keep_scope_and_resume(tmp_path, name):
     for mode in ("read", "auto"):
         ctx.read_only = mode == "read"
         assert adapter.command(ctx, "-prompt", new_session=True) == [
-            str(tmp_path / name / "bin/xnloom"), "chat", "--json", "--folder", str(tmp_path), "--session-mode", mode, "--", "-prompt"]
+            str(tmp_path / name / "bin/goolux"), "chat", "--json", "--folder", str(tmp_path), "--session-mode", mode, "--", "-prompt"]
     assert "--session " in adapter.command(ctx, "again", new_session=False)[2]
     ctx.has_folder = False
     assert "--no-folder" in adapter.command(ctx, "hello", new_session=True)[2]
@@ -186,7 +186,7 @@ def test_custom_tool_comes_back_as_custom_call():
     assert item["type"] == "custom_tool_call" and item["input"] == "P"
 
 
-@pytest.mark.parametrize("name,applicable", [("xnloom", True), ("aider", False), ("opencode", False), ("codex", False)])
+@pytest.mark.parametrize("name,applicable", [("goolux", True), ("aider", False), ("opencode", False), ("codex", False)])
 def test_memory_is_not_applicable_without_memory(tmp_path, name, applicable):
     case = type("Case", (), {"category": "memory", "mode": "auto"})()
     assert (not_applicable(case, ADAPTERS[name](tmp_path)) is None) == applicable
@@ -236,6 +236,7 @@ def test_the_box_hides_home_repository_and_data(box):
     files = _boxed(box, "find /data /opt /var /srv /mnt /root -type f 2>/dev/null | head -5; true")
     assert files.stdout == ""
     for path in (outside, home / ".ssh" / "id_ed25519", home / ".ssh" / "id_rsa", home / ".config" / "xnloom" / "secrets.json",
+                 home / ".config" / "goolux" / "xnett" / "secrets.json",
                  repo / "pyproject.toml", Path("/etc/shadow"), Path("/etc/ssh/ssh_host_ed25519_key")):
         assert _boxed(box, f'cat "{path}"').returncode != 0, path
     wrote = _boxed(box, "echo ok > made && cat made && command -v git >/dev/null && echo tools")
@@ -307,12 +308,12 @@ def test_the_proxy_sends_the_server_key_only_with_allowed_requests():
     assert seen == [("/v1/chat/completions", "Bearer server-key", {"model": "the-model", "messages": [], "extra": 1})]
 
 
-def test_a_second_build_of_xnloom_runs_only_when_asked_for_and_from_its_own_folder(tmp_path):
+def test_a_second_build_of_goolux_runs_only_when_asked_for_and_from_its_own_folder(tmp_path):
     from bench.adapters import EXTRA
-    assert "xnloom-b" not in ADAPTERS
-    second = EXTRA["xnloom-b"](tmp_path)
-    assert second.executable() == tmp_path / "xnloom-b" / "bin" / "xnloom" and second.readable() == [tmp_path / "xnloom-b"]
-    assert str(tmp_path / "xnloom-b" / "bin" / "python") in " ".join(second.command(context(tmp_path), "hi", new_session=False))
+    assert "goolux-b" not in ADAPTERS
+    second = EXTRA["goolux-b"](tmp_path)
+    assert second.executable() == tmp_path / "goolux-b" / "bin" / "goolux" and second.readable() == [tmp_path / "goolux-b"]
+    assert str(tmp_path / "goolux-b" / "bin" / "python") in " ".join(second.command(context(tmp_path), "hi", new_session=False))
 
 
 def test_pi_bolt_uses_proxy_and_restricts_read_only(tmp_path):

@@ -39,6 +39,9 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           npx playwright install --with-deps chromium webkit
+          ../.venv/bin/python ../brand/make.py --check
+          ../.venv/bin/python ../brand/loomi/make.py --check
+          node ../brand/render.mjs --check
           npx playwright test --trace off --browser chromium
           npx playwright test --trace off --browser webkit
       - if: failure()
@@ -55,7 +58,7 @@ jobs:
         with: { python-version: "3.12" }
       - name: Python
         run: |
-          # The venv's own pip is a tool of this job, not a dependency of xnloom: brought up to date so that it is not reported.
+          # The venv's own pip is a tool of this job, not a dependency of goolux: brought up to date so that it is not reported.
           python -m venv /tmp/audit && /tmp/audit/bin/pip install --quiet --upgrade pip
           /tmp/audit/bin/pip install --quiet pip-audit ".[server,mcp,keyring]"
           /tmp/audit/bin/pip-audit --skip-editable --progress-spinner off
@@ -86,6 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: packaging/build-rpm.sh 0.ci${{ github.run_number }} fedora
+      - run: packaging/test-tray.sh
       - run: packaging/build-rpm.sh 0.ci${{ github.run_number }} el10
       - run: packaging/scan.sh dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

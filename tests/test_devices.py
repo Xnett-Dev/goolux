@@ -13,7 +13,7 @@ from xnloom.server.devices import FAILURES_PER_ADDRESS, PAIRING_SECONDS, Devices
 from xnloom.server.runtime import Refused
 
 PUBLIC = "https://harness.example.org/xnloom/"
-# What the TLS proxy in front of xnloom adds to every request it passes on, from a phone at 192.0.2.10.
+# What the TLS proxy in front of goolux adds to every request it passes on, from a phone at 192.0.2.10.
 PROXIED = {"X-Forwarded-For": "192.0.2.10", "X-Forwarded-Proto": "https", "X-Forwarded-Host": "harness.example.org", "Origin": "https://harness.example.org"}
 
 
@@ -305,7 +305,7 @@ def test_who_a_request_comes_from():
 
 
 def test_the_network_settings_are_checked(home):
-    assert config.network_problem({"public_url": "http://harness.example.org/"}) == "public_url must use https: put a TLS proxy in front of xnloom"
+    assert config.network_problem({"public_url": "http://harness.example.org/"}) == "public_url must use https: put a TLS proxy in front of goolux"
     assert config.network_problem({"public_url": "http://127.0.0.1:8790/"}) is None
     assert "proxies" in config.network_problem({"trusted_proxies": ["not an address"]})
     assert "unknown" in config.network_problem({"tls": True})
@@ -340,7 +340,7 @@ def test_one_server_serves_this_computer_and_the_proxy(home, monkeypatch):
     monkeypatch.setattr(uvicorn.Server, "run", run)
     local.serve("192.0.2.5", 8765, public_url=PUBLIC, trusted_proxies=["198.51.100.1/32"], announce=lambda *_: None)
     assert bound == ["192.0.2.5", "127.0.0.1"] and len(seen["sockets"]) == 2
-    assert seen["note"]["url"] == f"http://127.0.0.1:{seen['sockets'][1][1]}"        # what `xnloom serve --background` and ssh use
+    assert seen["note"]["url"] == f"http://127.0.0.1:{seen['sockets'][1][1]}"        # what `goolux serve --background` and ssh use
     token = {"Authorization": f"Bearer {seen['note']['token']}"}
     # Without `with`: one client's end would close the harness that the others still use.
     here = TestClient(seen["app"], client=("127.0.0.1", 50000))
@@ -385,7 +385,7 @@ def test_devices_from_the_command_line(cli, model):
     assert "an https public_url and trusted_proxies are not both set" in cli("doctor", expect=1)
 
 
-def test_folders_that_start_programs_or_hold_xnloom_are_never_opened(home, tmp_path, monkeypatch):
+def test_folders_that_start_programs_or_hold_goolux_are_never_opened(home, tmp_path, monkeypatch):
     from xnloom.permissions import policy
     person = tmp_path / "person"
     monkeypatch.setenv("HOME", str(person))

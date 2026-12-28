@@ -1,7 +1,7 @@
 """Installed skills: folders with a SKILL.md in the data folder, beside the built-in ones.
 
 A skill is text the model reads. It is untrusted: it grants no tool and no permission, and its scripts are never run by
-xnloom itself. Installing shows what it asks for; `state.json` records what the user turned off.
+goolux itself. Installing shows what it asks for; `state.json` records what the user turned off.
 """
 from __future__ import annotations
 

@@ -2,9 +2,9 @@
 name: python-development
 description: "Write and fix Python code and packages: typing, errors, tests with pytest, environments and dependencies."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: Xnett
   category: Python
   permissions: "read, edit, run"

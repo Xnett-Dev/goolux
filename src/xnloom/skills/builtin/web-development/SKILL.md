@@ -2,9 +2,9 @@
 name: web-development
 description: "Build or fix web pages and web apps: structure, layout, accessibility, speed and browser errors."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: Xnett
   category: Web Development
   permissions: "read, edit, run"

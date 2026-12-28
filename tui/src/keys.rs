@@ -1,4 +1,4 @@
-//! The keys for panes and tabs, as in tmux: a prefix key (Ctrl+B unless XNLOOM_TUI_PREFIX says another), then one key.
+//! The keys for panes and tabs, as in tmux: a prefix key (Ctrl+B unless GOOLUX_TUI_PREFIX says another), then one key.
 //! Every other key goes to the pane with the focus; the prefix twice sends the prefix itself.
 
 use crate::layout::Dir;

@@ -1,8 +1,32 @@
 # Changes
 
+## 0.1.0a7 · 28 December 2026
+
+- Rename the application to goolux, by Xnett. The desktop, web, terminal and command line share a blue mascot,
+  English status messages and the same seven activity states. Use the Mascot settings to reduce motion or hide it.
+- Start with `goolux`. Existing `xnloom` commands, provider variables, profiles, keyring entries and paired devices
+  continue to work. Read [the upgrade guide](docs/installation.md#upgrading-from-xnloom) before replacing packages.
+- Keep the current session settings in view when reopening a form just after a save.
+
+- Choose Auto, Fast, Smart or Deep for one conversation with the Thinking button on supporting servers, including on phones.
+- Give new sessions clearer starter cards, quick actions and a larger message box on desktop. Keep Send in reach on phones.
+- Keep a new message steady when it follows immediately after an answer.
+- Search Settings by section or keyword and jump between sections without losing edits. Group text sizes and panel widths
+  under Appearance. Connection and tool server forms now have a Cancel button.
+- Fit the chat to the visible screen on iPhone as the keyboard opens and closes or the app returns to the foreground.
+  Keep the status controls in view when approvals are waiting. Show screen measurements in the status menu on phones.
+- Expand long requests to review their exact arguments before approval. Explain when the host blocks approval.
+
+- Keep short tabs in place when double-clicking to rename them in the desktop app.
+- Desktop tabs now highlight the active conversation and offer a list of all open tabs and keyboard navigation.
+- Save the last answer copied in the terminal under `$XDG_STATE_HOME/goolux/xnett/` on fresh installations.
+
+<details>
+<summary>Earlier versions, released under the original name</summary>
+
 ## 0.1.0a6 · 23 December 2026
 
-[Signed Linux packages](https://github.com/Xnett-Dev/xnloom/releases/tag/v0.1.0a6) · [Local model benchmarks](docs/benchmarks/benchmark.md)
+[Signed Linux packages](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a6) · [Local model benchmarks](docs/benchmarks/benchmark.md)
 
 ### Startup, tools and evaluation
 
@@ -307,3 +331,5 @@ The first alpha: for testing by the maintainer, as a draft pre-release on GitHub
 - A request no longer waits for a provider to list its models (up to a second for a platform with many): a list older than a
   minute is used and asked for again meanwhile, and the server asks for the lists when it starts.
 - Packages for Fedora 45 and EL10.
+
+</details>

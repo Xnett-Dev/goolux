@@ -1,4 +1,4 @@
-# The desktop window on Linux, macOS and Windows. Linux is what xnloom supports today. macOS and Windows are built to find out what
+# The desktop window on Linux, macOS and Windows. Linux is what goolux supports today. macOS and Windows are built to find out what
 # is missing; they are allowed to fail and are not offered until they work and have been tested on such a computer.
 name: Desktop
 # Not on every push or pull request: while the repository is private, a minute on macOS counts as ten of the plan's minutes and
@@ -45,6 +45,6 @@ jobs:
           cargo build --release --locked
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: xnloom-desktop-${{ matrix.name }}
-          path: desktop/target/release/xnloom-desktop*
+          name: goolux-desktop-${{ matrix.name }}
+          path: desktop/target/release/goolux-desktop*
           retention-days: 7

@@ -1,11 +1,11 @@
-//! Copying text out of xnloom, also over SSH.
+//! Copying text out of goolux, also over SSH.
 //!
 //! 1. OSC 52: the terminal puts the text on the clipboard of the machine the
 //!    terminal runs on, so it works through SSH (kitty, foot, WezTerm,
 //!    Alacritty, Windows Terminal, iTerm2 …; in tmux with `set -g
 //!    set-clipboard on`). Some terminals (GNOME Terminal/VTE) ignore it.
 //! 2. In a local graphical session (no SSH): `wl-copy`, `xclip` or `xsel`.
-//! 3. Always: `~/.local/state/xnloom/clipboard.txt` (0600), so the text is
+//! 3. A private fallback file in the XDG state folder (0600), so the text is
 //!    never lost when the terminal refuses both.
 //!
 //! The terminal's own selection still works: hold Shift while dragging (mouse
@@ -47,9 +47,17 @@ pub fn osc52(text: &str, tmux: bool) -> String {
 }
 
 fn fallback_path() -> Option<PathBuf> {
-    let state = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from);
+    let state = std::env::var_os("XDG_STATE_HOME").filter(|s| !s.is_empty()).map(PathBuf::from);
     let home = || Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/state"));
-    Some(state.or_else(home)?.join("xnloom/clipboard.txt"))
+    Some(clipboard_path(state.or_else(home)?))
+}
+
+fn clipboard_path(state: PathBuf) -> PathBuf {
+    let legacy = state.join("xnloom/clipboard.txt");
+    if legacy.is_file() {
+        return legacy;
+    }
+    state.join("goolux/xnett/clipboard.txt")
 }
 
 fn local_tool(text: &str) -> Option<&'static str> {
@@ -107,6 +115,21 @@ pub fn copy(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fresh_clipboards_use_the_new_name_and_existing_files_remain_in_place() {
+        let state = std::env::temp_dir().join(format!("goolux-clipboard-{}", std::process::id()));
+        std::fs::create_dir(&state).unwrap();
+        assert_eq!(clipboard_path(state.clone()), state.join("goolux/xnett/clipboard.txt"));
+        let legacy = state.join("xnloom/clipboard.txt");
+        std::fs::create_dir(legacy.parent().unwrap()).unwrap();
+        std::fs::write(&legacy, "previous").unwrap();
+        assert_eq!(clipboard_path(state.clone()), legacy);
+        assert_eq!(std::fs::read_to_string(&legacy).unwrap(), "previous");
+        std::fs::remove_file(&legacy).unwrap();
+        std::fs::remove_dir(legacy.parent().unwrap()).unwrap();
+        std::fs::remove_dir(state).unwrap();
+    }
 
     #[test]
     fn base64_matches_the_standard() {

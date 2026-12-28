@@ -2,9 +2,9 @@
 name: monitoring
 description: "Use Prometheus metrics, Alertmanager alerts and Loki logs to find out what happened, when it began and whether it is still going on. For a firing alert, a graph that changed or a gap in the data."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Monitoring
   permissions: "read, run, network"

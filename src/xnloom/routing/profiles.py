@@ -1,5 +1,5 @@
-"""Model profiles: what is known to work best with a family of models, kept apart from xnloom's code so that it can be
-improved without a new release of the program (the xnloom model profiles repository). A profile is one YAML file:
+"""Model profiles: what is known to work best with a family of models, kept apart from goolux's code so that it can be
+improved without a new release of the program (the goolux model profiles repository). A profile is one YAML file:
 
     name: qwen3                         # a-z, 0-9, . and -; one profile per name
     title: Qwen3
@@ -12,8 +12,8 @@ improved without a new release of the program (the xnloom model profiles reposit
     compact_at: 0.6                     # share of the window older tool results may fill before they are shortened
     source: https://...                 # where the values come from
 
-The profiles xnloom comes with are in the folder `profiles` beside this file, copied from that repository when the package is
-built. Installed ones (`xnloom profiles install <source>`) are kept in the data folder and come before them. Of the profiles
+The profiles goolux comes with are in the folder `profiles` beside this file, copied from that repository when the package is
+built. Installed ones (`goolux profiles install <source>`) are kept in the data folder and come before them. Of the profiles
 whose pattern fits a model, the one whose pattern says most (the most characters that are not * or ?) is used.
 
 Sampling is sent only to models on your own hardware: services tune their own defaults and refuse some of these values.
@@ -59,7 +59,7 @@ class Profile:
     prompt: str = ""
     compact_at: float | None = None
     source: str = ""            # where its values come from
-    origin: str = "built-in"    # where xnloom got it: built-in, or the address it was installed from
+    origin: str = "built-in"    # where goolux got it: built-in, or the address it was installed from
     warnings: tuple[str, ...] = ()
 
     @property
@@ -82,7 +82,7 @@ class Profile:
 
 
 def parse(text: str, origin: str = "built-in") -> Profile:
-    """One profile from its YAML, checked. Unknown fields are kept out with a warning, so that an older xnloom can read a
+    """One profile from its YAML, checked. Unknown fields are kept out with a warning, so that an older goolux can read a
     newer collection."""
     try:
         data = yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))

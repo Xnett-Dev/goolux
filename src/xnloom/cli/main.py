@@ -1,4 +1,4 @@
-"""The `xnloom` command."""
+"""The `goolux` command."""
 from __future__ import annotations
 
 import argparse
@@ -16,13 +16,15 @@ import uuid
 from pathlib import Path
 
 from xnloom import __version__, brand, config
+from xnloom.environment import setting
+from xnloom.cli.activity import interactive, with_activity
 from xnloom.cli.client import Client, HarnessError
 
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
 
 
 def _paint(code: str, text: str) -> str:
-    return f"\033[{code}m{text}\033[0m" if sys.stdout.isatty() and not os.environ.get("NO_COLOR") else text
+    return f"\033[{code}m{text}\033[0m" if interactive() and not os.environ.get("NO_COLOR") else text
 
 
 def dim(text):
@@ -56,7 +58,7 @@ def _confirm(question: str, yes: bool) -> bool:
 def _follow(client: Client, task: str, as_json: bool = False) -> int:
     """Show a task while it runs. Returns the exit code."""
     wrote = False
-    for event in client.events(task):
+    for event in with_activity(client.events(task), as_json):
         kind, data = event["type"], event["data"]
         if as_json:
             print(json.dumps(event, ensure_ascii=False), flush=True)
@@ -77,7 +79,7 @@ def _follow(client: Client, task: str, as_json: bool = False) -> int:
         elif kind == "tool_finished" and data["status"] != "executed":
             print(dim(f"  {data['status']}: {_clean(str(data['output']))[:300]}"))
         elif kind == "approval":
-            _ask(client, data["approval"])
+            _ask(client, data["approval"], as_json)
         elif kind == "retry":
             print(dim(f"\n{data['reason']}"))
         elif kind == "queued":
@@ -94,15 +96,21 @@ def _follow(client: Client, task: str, as_json: bool = False) -> int:
     return 1
 
 
-def _ask(client: Client, row: dict) -> None:
-    print(_paint("33;1", f"\n{row['tool']} {row['reason']}."), dim(f"Runs on: {row['where']}"), file=sys.stderr)
-    print(_clean((row.get("preview") or {}).get("diff") or json.dumps(row["arguments"], ensure_ascii=False, indent=1))[:4000], file=sys.stderr)
+def _ask(client: Client, row: dict, as_json: bool = False) -> None:
+    # The approval is already a JSON event. Keep any interactive conversation off stdout.
+    if not as_json or sys.stdin.isatty():
+        tool = _clean(f"\n{row['tool']} {row['reason']}.")
+        where = _clean(f"Runs on: {row['where']}")
+        stream = sys.stderr
+        print(tool if as_json else _paint("33;1", tool), where if as_json else dim(where), file=stream)
+        print(_clean((row.get("preview") or {}).get("diff") or json.dumps(row["arguments"], ensure_ascii=False, indent=1))[:4000], file=stream)
     if not sys.stdin.isatty():
         client.call("POST", f"/approvals/{row['id']}", {"decision": "deny", "note": "nobody is there to answer"})
         return
     always = f", [a]lways ({row['rule']})" if row.get("rule") else ""
     while True:
-        print(f"[y]es{always}, [n]o: ", end="", file=sys.stderr, flush=True)
+        prompt = _clean(f"[y]es{always}, [n]o: ")
+        print(prompt, end="", file=sys.stderr, flush=True)
         given = input().strip().lower()
         if given in ("y", "n") or (given == "a" and always):
             break
@@ -128,7 +136,7 @@ def _session(client: Client, args) -> str:
         data["settings"] = {"mode": mode}
     folder = args.folder
     if folder is None and not getattr(args, "no_folder", False) and Path.cwd() not in (Path("/"), Path.home()):
-        folder = "."                           # as `xnloom` alone: the folder it is started in, never home or the root
+        folder = "."                           # as `goolux` alone: the folder it is started in, never home or the root
     if folder and not client.remote:    # a remote harness never gets a folder of this computer
         data["workspace_id"] = client.call("POST", "/workspaces", {"path": str(Path(folder).resolve())})["id"]
     session = client.call("POST", "/sessions", {k: v for k, v in data.items() if v})
@@ -163,19 +171,22 @@ def chat(args) -> int:
             return _follow(client, task, args.json)
         except KeyboardInterrupt:
             client.call("POST", f"/tasks/{task}/cancel", {})
-            print(dim("\nstopped"))
+            if not args.json:
+                print(dim("\nstopped"))
             return 130
     if text or images:
         return send(text, images)
     if not sys.stdin.isatty():
         raise HarnessError("write a message")
-    print(_paint("1", brand.NAME), dim(f"{client.profile}. Session {_short(session)}. Ctrl+C stops an answer, Ctrl+D ends."))
+    if not args.json:
+        print(_paint("1", brand.NAME), dim(f"{client.profile}. Session {_short(session)}. Ctrl+C stops an answer, Ctrl+D ends."))
     with _attached(client, session):
         while True:
             try:
-                text = input(_paint("36;1", "\n› ")).strip()
+                text = input("" if args.json else _paint("36;1", "\n› ")).strip()
             except (EOFError, KeyboardInterrupt):
-                print(dim(f"\nContinue later with: xnloom resume {_short(session)}"))
+                if not args.json:
+                    print(dim(f"\nContinue later with: goolux resume {_short(session)}"))
                 return 0
             if text:
                 send(text)
@@ -257,7 +268,7 @@ def session_command(args) -> int:
     if action == "list":
         rows = client.call("GET", "/sessions")["sessions"]
         _table([(_short(r["id"]), r["title"], _doing(r), r.get("model") or "auto", f"{len(r.get('clients') or [])} attached" if r.get("clients") else "",
-                 _ago(r.get("updated_at"))) for r in rows], "No sessions yet. Start one with: xnloom session new")
+                 _ago(r.get("updated_at"))) for r in rows], "No sessions yet. Start one with: goolux session new")
         return 0
     if action == "new":
         data = {"title": " ".join(args.values) or "New session", "model": args.model, "agent": args.agent}
@@ -383,7 +394,7 @@ def models(args) -> int:
         return word if m[key] else ""
     _table([("*" if m["name"] == data["default"] else "", m["name"], "local" if m["local"] else "remote", f"{m['context']:,} tokens" if m["context"] else "",
              has(m, "tools", "tools"), has(m, "vision", "images"), f"{m['tokens_per_second']} tokens/s" if m["tokens_per_second"] else "")
-            for m in data["models"]], "No models. Add a provider: xnloom provider add ollama")
+            for m in data["models"]], "No models. Add a provider: goolux provider add ollama")
     for name, problem in data["problems"].items():
         print(_paint("33", f"{name}: {problem}"), file=sys.stderr)
     return 0
@@ -409,7 +420,7 @@ def provider(args) -> int:
     settings = client.call("GET", "/settings")
     if args.action == "list":
         _table([(p["name"], p["kind"], p["base_url"] or "default address", "local" if p["is_local"] else "remote", "key stored" if p["has_key"] else "")
-                for p in settings["providers"]], "No providers. Add one: xnloom provider add ollama")
+                for p in settings["providers"]], "No providers. Add one: goolux provider add ollama")
         return 0
     if not args.name:
         raise HarnessError("name the provider")
@@ -526,7 +537,7 @@ def memory(args) -> int:
         print(f"{result['saved']} saved, {len(result['refused'])} refused")
     elif args.action == "add":
         if len(args.values) < 2:
-            raise HarnessError("use: xnloom memory add <key> <fact>")
+            raise HarnessError("use: goolux memory add <key> <fact>")
         client.call("POST", "/memory", {"key": args.values[0], "content": " ".join(args.values[1:])})
     else:
         found = [m for m in rows if args.values and m["id"].startswith(args.values[0])]
@@ -542,12 +553,12 @@ def search_command(args) -> int:
     if args.action == "use":
         name = args.values[0] if args.values else None
         if name not in services:
-            raise HarnessError(f"use: xnloom search use <service>, one of: {', '.join(services)}")
+            raise HarnessError(f"use: goolux search use <service>, one of: {', '.join(services)}")
         client.call("PATCH", "/settings", _search_choice(services[name], args.url, args.key))
     elif args.action == "off":
         client.call("PATCH", "/settings", {"search": ""})
     elif args.action == "test":
-        found = client.call("POST", "/search", {"query": " ".join(args.values) or "xnloom AI harness"})
+        found = client.call("POST", "/search", {"query": " ".join(args.values) or "goolux AI harness"})
         print(f"{found['service']} gave {len(found['results'])} result{'' if len(found['results']) == 1 else 's'}.")
         _table([(r["title"], r["url"]) for r in found["results"]], "")
         return 0 if found["results"] else 1
@@ -556,7 +567,7 @@ def search_command(args) -> int:
     print(f"Web search: {services[chosen]['label']}." if chosen else f"Web search: {settings['search_problem']}.")
     _table([("*" if s["name"] == settings["search"] else "", s["name"], s["label"], s["note"],
              "your own address" if s["needs_address"] else "key stored" if s["has_key"] else "needs a key") for s in services.values()], "")
-    print(dim("Choose with: xnloom search use <service>; try it with: xnloom search test <words>"))
+    print(dim("Choose with: goolux search use <service>; try it with: goolux search test <words>"))
     return 0
 
 
@@ -600,14 +611,14 @@ def performance(args) -> int:
         if not found["calls"]:
             print(f"No measured calls of {args.model}.")
         return 0
-    _table([("Model", "Calls", "Tokens/s", "First token", "Prompt tok/s", "xnloom", "Cost")] + [
+    _table([("Model", "Calls", "Tokens/s", "First token", "Prompt tok/s", "goolux", "Cost")] + [
         (m["model"], f"{m['calls']}" + (f" ({m['failed']} failed)" if m["failed"] else ""), number(m["gen_tps"]), number(m["ttft_ms"], " ms"),
          number(m["prompt_tps"]), number(m["harness_ms"], " ms"), "local" if m["local"] else ("" if m["cost"] is None else f"${m['cost']:.4f}"))
         for m in found["models"]], "")
     if not found["models"]:
         print("No model calls measured yet.")
     else:
-        print("\nMedians of the latest calls. xnloom: the harness's own time before a call. --model <provider/model> lists its calls.")
+        print("\nMedians of the latest calls. goolux: the harness's own time before a call. --model <provider/model> lists its calls.")
     return 0
 
 
@@ -615,7 +626,7 @@ def mcp(args) -> int:
     client = Client(args.profile)
     if args.action == "add":
         if not args.name or not args.command:
-            raise HarnessError("use: xnloom mcp add <name> <https://address | command ...>")
+            raise HarnessError("use: goolux mcp add <name> <https://address | command ...>")
         first = args.command[0]
         row = {"url": first} if first.startswith(("https://", "http://")) else {"command": args.command}
         if args.token:
@@ -642,7 +653,7 @@ def devices(args) -> int:
     rows = client.call("GET", "/devices")
     if args.action == "list":
         if not rows["enabled"]:
-            print("Other devices are not set up: xnloom device tailscale on, or see “On your phone” in the guide.")
+            print("Other devices are not set up: goolux device tailscale on, or see “On your phone” in the guide.")
         for way in rows.get("addresses") or []:
             print(f"Through {'Tailscale' if way['via'] == 'tailscale' else 'your proxy'}: {way['url']}")
         when = lambda at: time.strftime("%Y-%m-%d %H:%M", time.localtime(at)) if at else "never"      # noqa: E731
@@ -654,13 +665,13 @@ def devices(args) -> int:
               "The code works once, for ten minutes.")
         return 0
     if not args.name:
-        raise HarnessError(f"use: xnloom device {args.action} <name or id>")
+        raise HarnessError(f"use: goolux device {args.action} <name or id>")
     found = [d for d in rows["devices"] if args.name in (d["name"], d["id"]) or d["id"].startswith(args.name)]
     if len(found) != 1:
-        raise HarnessError(f"{'no' if not found else 'more than one'} device named {args.name!r}; see xnloom device list")
+        raise HarnessError(f"{'no' if not found else 'more than one'} device named {args.name!r}; see goolux device list")
     if args.action == "rename":
         if not args.new_name:
-            raise HarnessError("use: xnloom device rename <name or id> <new name>")
+            raise HarnessError("use: goolux device rename <name or id> <new name>")
         client.call("PATCH", f"/devices/{found[0]['id']}", {"name": args.new_name})
     else:
         client.call("DELETE", f"/devices/{found[0]['id']}")
@@ -669,10 +680,10 @@ def devices(args) -> int:
 
 
 def _tailscale(client, args) -> int:
-    """xnloom device tailscale [status|on|off]: your phone through your own tailnet (docs/guide.md, "On your phone")."""
+    """goolux device tailscale [status|on|off]: your phone through your own tailnet (docs/guide.md, "On your phone")."""
     what = args.name or "status"
     if what not in ("status", "on", "off"):
-        raise HarnessError("use: xnloom device tailscale [status|on|off] [--https-port 8443]")
+        raise HarnessError("use: goolux device tailscale [status|on|off] [--https-port 8443]")
     if what == "status":
         state = client.call("GET", "/devices/tailscale")
     else:
@@ -680,9 +691,9 @@ def _tailscale(client, args) -> int:
     if state["on"]:
         print(f"Tailscale: on. Your devices open {state['url']} (inside your tailnet only; never Funnel).")
         if what == "on":
-            print("Then pair one: xnloom device add <name>")
+            print("Then pair one: goolux device add <name>")
     else:
-        print("Tailscale: off." + (f" This computer is {state['name']} in your tailnet; turn it on with: xnloom device tailscale on"
+        print("Tailscale: off." + (f" This computer is {state['name']} in your tailnet; turn it on with: goolux device tailscale on"
                                    if state["name"] else ""))
     if state.get("note"):
         print(state["note"])
@@ -713,7 +724,7 @@ def connect(args) -> int:
         token = getpass.getpass("Access token (not shown): ") if sys.stdin.isatty() else sys.stdin.readline().strip()
         client.call("PUT", f"/settings/profiles/{args.name}", {"url": args.url, "secret": token})
     elif not known:
-        raise HarnessError("give the address too: xnloom connect <name> <https://address>, or ssh://you@computer")
+        raise HarnessError("give the address too: goolux connect <name> <https://address>, or ssh://you@computer")
     if args.channel:
         row = next(p for p in client.call("GET", "/settings")["profiles"] if p["name"] == args.name)
         if row["url"] == "local":
@@ -724,9 +735,9 @@ def connect(args) -> int:
     if channel != "stable" and channel not in info.get("channels", []):
         print(_paint("33", f"{args.name} has no {channel} channel; its own harness answers."), file=sys.stderr)
     client.call("PATCH", "/settings", {"profile": args.name})
-    # The connection's own name first: a harness names itself, and another xnloom calls itself "Local Harness" too.
+    # The connection's own name first: a harness names itself, and another goolux calls itself "Local Harness" too.
     own = _clean(str(info["name"]))
-    print(f"Connected to {args.name}" + (f", which calls itself {own}," if own != args.name else "") + f" ({info['server']} {info['version']})"
+    print(f"Connected to {args.name}" + (f", which calls itself {own}," if own != args.name else "") + f" ({brand.server_name(info)} {info['version']})"
           + (f" as {_clean(str(info['user']))}" if info.get("user") else "")
           + (f", channel {channel}" if channel != "stable" else "") + ".")
     return 0
@@ -743,7 +754,7 @@ def settings(args) -> int:
         return 0
     if args.action == "import":
         if not args.key:
-            raise HarnessError("use: xnloom config import <file>, or - to read them from the input")
+            raise HarnessError("use: goolux config import <file>, or - to read them from the input")
         _stopped("taking in settings")
         kept = care.import_settings(sys.stdin.read() if args.key == "-" else Path(args.key).read_text(encoding="utf-8"))
         print("The settings are in use." + (f" The earlier ones are kept in {kept}." if kept else ""))
@@ -751,7 +762,7 @@ def settings(args) -> int:
     client = Client("Local Harness")
     if args.action == "set":
         if not args.key or args.value is None:
-            raise HarnessError("use: xnloom config set <setting> <value>")
+            raise HarnessError("use: goolux config set <setting> <value>")
         value = {"true": True, "false": False}.get(args.value, args.value)
         client.call("PATCH", "/settings", {args.key: value})
     print(json.dumps(client.call("GET", "/settings"), ensure_ascii=False, indent=1))
@@ -761,7 +772,7 @@ def settings(args) -> int:
 def _stopped(what: str) -> None:
     from xnloom.server import local
     if local.running():
-        raise HarnessError(f"stop xnloom before {what}: close the desktop app and the terminal interface, then run xnloom stop")
+        raise HarnessError(f"stop goolux before {what}: close the desktop app and the terminal interface, then run goolux stop")
 
 
 def setup(args) -> int:
@@ -774,7 +785,7 @@ def setup(args) -> int:
     if not found:
         print("No model server answers on this computer at the usual addresses.")
         print("Start one (for example Ollama, LM Studio or llama.cpp), or add one elsewhere or a service:")
-        print("  xnloom provider add ollama --url http://<address>:11434\n  xnloom provider add openai")
+        print("  goolux provider add ollama --url http://<address>:11434\n  goolux provider add openai")
         _setup_search(client, args.yes)
         return 0
     added = 0
@@ -792,7 +803,7 @@ def setup(args) -> int:
         print(f"Added {name}: {len(result['models'])} models." if result["ok"] else f"Added {name}, but it does not answer now: {result['problem']}")
         added += 1
     if added:
-        print("Choose the standard model with: xnloom models --use <provider>/<model>, or leave it to the automatic choice.")
+        print("Choose the standard model with: goolux models --use <provider>/<model>, or leave it to the automatic choice.")
     _setup_search(client, args.yes)
     return 0
 
@@ -809,13 +820,13 @@ def _setup_search(client: Client, yes: bool) -> None:
         print(f"Web search: SearXNG at {address}.")
         return
     if yes or not sys.stdin.isatty():
-        print("Web search is off. Choose a service later with: xnloom search")
+        print("Web search is off. Choose a service later with: goolux search")
         return
     print("Web search lets the assistant look things up. Where should it search?")
     _table([(s["name"], s["label"], s["note"]) for s in services.values()], "")
     name = input(f"Service ({', '.join(services)}), or Enter for none: ").strip().lower()
     if name not in services:
-        print("Web search is off. Choose a service later with: xnloom search")
+        print("Web search is off. Choose a service later with: goolux search")
         return
     client.call("PATCH", "/settings", _search_choice(services[name]))
     problem = client.call("GET", "/settings")["search_problem"]
@@ -824,7 +835,7 @@ def _setup_search(client: Client, yes: bool) -> None:
 
 def backup_command(args) -> int:
     from xnloom import care
-    target = Path(args.file or f"xnloom-backup-{time.strftime('%Y%m%d-%H%M%S')}.tar.gz").resolve()
+    target = Path(args.file or f"goolux-backup-{time.strftime('%Y%m%d-%H%M%S')}.tar.gz").resolve()
     manifest = care.backup(target)
     print(f"Saved in {target}: the database (sessions, memory, workspaces), {'the settings, ' if manifest['settings'] else ''}"
           f"{len(manifest['skills'])} installed skills.")
@@ -837,7 +848,7 @@ def restore_command(args) -> int:
     manifest = care.read(Path(args.file))
     made = time.strftime("%d %B %Y %H:%M", time.localtime(manifest["made_at"]))
     _stopped("restoring a backup")
-    if not _confirm(f"Replace everything xnloom has now with the backup from {made} (xnloom {manifest['xnloom']})?", args.yes):
+    if not _confirm(f"Replace everything goolux has now with the backup from {made} (goolux {manifest['xnloom']})?", args.yes):
         return 1
     before = care.restore(Path(args.file))
     print(f"Restored. What was there before is saved in {before}.")
@@ -879,14 +890,14 @@ def doctor(args) -> int:
         line(False, "server", str(exc))
         return 1
     line(True, "server", local.running()["url"])
-    line(bool(data["models"]), "models", f"{len(data['models'])} available" if data["models"] else "none; add a provider: xnloom provider add ollama")
+    line(bool(data["models"]), "models", f"{len(data['models'])} available" if data["models"] else "none; add a provider: goolux provider add ollama")
     for name, problem in data["problems"].items():
         line(False, f"provider {name}", problem)
     from xnloom.tools import search
     settings = config.load()
     for row in _network_lines(settings.network, Client("Local Harness")):
         line(*row)
-    line(None if search.problem(settings) else True, "web search", search.describe(settings) + ("; choose one with: xnloom search" if search.problem(settings) else ""))
+    line(None if search.problem(settings) else True, "web search", search.describe(settings) + ("; choose one with: goolux search" if search.problem(settings) else ""))
     return 0 if good else 1
 
 
@@ -914,7 +925,7 @@ def _network_lines(network: dict, client) -> list[tuple]:
             rows.append((False, "tailscale", state["problem"]))
         elif not state["listening"]:
             rows.append((False, "tailscale", f"{network['tailscale_url']} is set up, but the server does not listen for it yet; "
-                                             "run xnloom stop, then start xnloom again"))
+                                             "run goolux stop, then start goolux again"))
         else:
             rows.append((True, "tailscale", f"other devices in your tailnet open {network['tailscale_url']}"
                                             f"{' (' + devices + ')' if devices and not network.get('public_url') else ''}"))
@@ -925,7 +936,7 @@ def serve(args) -> int:
     from xnloom.server import local
     if args.background:     # for the desktop app, which reads this through a pipe
         row = local.ensure()
-        print(json.dumps({"url": row["url"], "token": row["token"]}) if not sys.stdout.isatty() else f"xnloom runs at {row['url']}/#token={row['token']}")
+        print(json.dumps({"url": row["url"], "token": row["token"]}) if not sys.stdout.isatty() else f"goolux runs at {row['url']}/#token={row['token']}")
         return 0
     try:
         local.serve(args.host, args.port, public_url=args.public_url, trusted_proxies=args.trusted_proxy)
@@ -946,22 +957,39 @@ def stop(args) -> int:
     return 0
 
 
+def _terminal() -> str | None:
+    for name in ("goolux-tui", "xnloom-tui"):
+        if program := shutil.which(name):
+            return program
+        beside = Path(sys.executable).with_name(name)
+        if beside.is_file():
+            return str(beside)
+    return None
+
+
 def tui(args) -> int:
-    program = shutil.which("xnloom-tui") or next((str(p) for p in [Path(sys.executable).with_name("xnloom-tui")] if p.exists()), None)
+    program = _terminal()
     if not program:
         if getattr(args, "session", None):
-            raise HarnessError(f"the terminal interface (xnloom-tui) is not installed; use: xnloom resume {_short(args.session)}")
-        raise HarnessError("the terminal interface (xnloom-tui) is not installed; use: xnloom chat")
+            raise HarnessError(f"the terminal interface (goolux-tui) is not installed; use: goolux resume {_short(args.session)}")
+        raise HarnessError("the terminal interface (goolux-tui) is not installed; use: goolux chat")
     client = Client(args.profile)
-    os.environ.update(XNLOOM_URL=str(client.http.base_url).rstrip("/"), XNLOOM_PREFIX=client.prefix, XNLOOM_PROFILE=client.profile,
-                      XNLOOM_TOKEN=client.http.headers["Authorization"].removeprefix("Bearer "),
-                      XNLOOM_FOLDER=str(Path(args.folder).resolve()) if getattr(args, "folder", None) else "",
-                      XNLOOM_SESSION=getattr(args, "session", None) or "", XNLOOM_LAYOUT=getattr(args, "layout", None) or "")
-    if getattr(args, "prefix", None):
-        os.environ["XNLOOM_TUI_PREFIX"] = args.prefix
-    loomi = client.loomi    # Loomi's settings from config.yaml; XNLOOM_LOOMI given by hand wins
-    if loomi and "XNLOOM_LOOMI" not in os.environ:
-        os.environ["XNLOOM_LOOMI"] = json.dumps(loomi)
+    values = {
+        "URL": str(client.http.base_url).rstrip("/"), "PREFIX": client.prefix, "PROFILE": client.profile,
+        "TOKEN": client.http.headers["Authorization"].removeprefix("Bearer "),
+        "FOLDER": str(Path(args.folder).resolve()) if getattr(args, "folder", None) else "",
+        "SESSION": getattr(args, "session", None) or "", "LAYOUT": getattr(args, "layout", None) or "",
+    }
+    if prefix := getattr(args, "prefix", None) or setting("TUI_PREFIX"):
+        values["TUI_PREFIX"] = prefix
+    look = setting("LOOMI")
+    if look is None and (preferences := client.loomi):
+        look = json.dumps(preferences)
+    if look is not None:
+        values["LOOMI"] = look
+    # Older terminal binaries launched during a package upgrade read the old names.
+    for prefix in ("GOOLUX_", "XNLOOM_"):
+        os.environ.update({prefix + key: value for key, value in values.items()})
     os.execv(program, [program])
 
 
@@ -980,7 +1008,8 @@ def version(args) -> int:
         print(f"harness: {name}: {exc}")
         return 0
     remote = row is not None and row.url != "local"
-    print(f"harness: {name} ({row.url if remote else 'this computer'}): {info.get('server')} {info.get('version')}"
+    server = brand.server_name(info)
+    print(f"harness: {name} ({row.url if remote else 'this computer'}): {server} {info.get('version')}"
           + (f", channel {row.channel}" if remote else ""))
     return 0
 
@@ -1017,7 +1046,7 @@ def parser(*, chat_only: bool = False) -> argparse.ArgumentParser:
     p = add("tui", tui, "Open the full-screen terminal interface.")
     p.add_argument("--folder")
     p.add_argument("--session", metavar="ID", help="open this session")
-    p.add_argument("--prefix", metavar="KEY", help="the key before the keys for panes and tabs, such as C-a (default C-b, or XNLOOM_TUI_PREFIX)")
+    p.add_argument("--prefix", metavar="KEY", help="the key before the keys for panes and tabs, such as C-a (default C-b, or GOOLUX_TUI_PREFIX)")
     p = add("session", session_command, "Sessions that live in the harness: list, start, attach to, detach from, rename, stop, show.", talk=True)
     p.add_argument("action", nargs="?", default="list", choices=["list", "new", "attach", "detach", "rename", "stop", "info"])
     p.add_argument("values", nargs="*", help="the session (the start of its id, or its title); for new the title, for rename the new title")
@@ -1114,12 +1143,13 @@ def main(argv: list[str] | None = None) -> int:
         args = found.parse_args(argv)
     if not args.name_of_command:
         profile = ["--profile", args.profile] if args.profile else []
-        start = "tui" if shutil.which("xnloom-tui") and sys.stdin.isatty() else "chat"
+        start = "tui" if _terminal() and sys.stdin.isatty() else "chat"
         args = found.parse_args([*profile, start, "--folder", "."] if Path.cwd() not in (Path("/"), Path.home()) else [*profile, start])
     try:
         return args.work(args)
     except (HarnessError, config.ConfigError, RuntimeError, OSError) as exc:
-        print(_paint("31", f"xnloom: {exc}"), file=sys.stderr)
+        message = _clean(f"{brand.NAME}: {exc}")
+        print(message if getattr(args, "json", False) else _paint("31", message), file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

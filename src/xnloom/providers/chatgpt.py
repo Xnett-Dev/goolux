@@ -170,7 +170,7 @@ def sign_out(saved: dict) -> None:
         httpx.post(found["revocation_endpoint"], timeout=10, data={"token": saved["refresh_token"], "token_type_hint": "refresh_token",
                                                                    "client_id": saved["client_id"]}).raise_for_status()
     except (httpx.HTTPError, ValueError, KeyError) as exc:
-        raise ProviderError("ChatGPT did not confirm the sign-out; remove xnloom under Settings in ChatGPT") from exc
+        raise ProviderError("ChatGPT did not confirm the sign-out; remove goolux (formerly xnloom) under Settings in ChatGPT") from exc
 
 
 def to_input(messages: list[dict]) -> list[dict]:

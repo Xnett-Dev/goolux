@@ -1,12 +1,24 @@
-// The xnloom mark, its wordmark and the Xnett mountain, sharp at every size. Their size is set where they are used.
-import { type Brand, NAME, partWord } from './brand'
+// Product artwork is composed from the approved outlines. The publisher keeps its own mark.
+import { NAME, partWord } from './brand'
+import { Banner, Mascot, SPEC, fromSession, useMascot } from './loomi'
+import { useShared } from './state'
+import { useLive } from './task'
 
-export const Logo = () => <img src="logo.svg" alt="" draggable={false} />      // relative: the pages may be served under a path
-
-/** The name as the brand sets it: lower case, Space Grotesk, tight. A part ("desktop") follows in the accent colour. */
-export const Wordmark = ({ part }: { part?: keyof Brand['parts'] }) => (
-  <span className="wordmark">{NAME}{part && <span className="wordmark-part"> {partWord(part)}</span>}</span>
-)
+export function HeaderBrand({ desktop = false, collapsed = false }: { desktop?: boolean; collapsed?: boolean }) {
+  const s = useShared()
+  const look = useMascot()
+  const activity = useLive((live, visual) => live?.disconnected ? 'disconnected' : visual)
+  const status = s.sessions.find(x => x.id === s.session)?.status
+  const paused = !!s.problem || activity === 'disconnected' || status === 'disconnected'
+  const sessionVisual = fromSession(SPEC, status)?.visual
+  const visual = paused || !look.thinking ? 'idle'
+    : activity && (activity !== 'idle' || status !== 'learning') ? activity : sessionVisual ?? 'idle'
+  if (collapsed) return look.figure ? <Mascot visual={visual} place="bar" label={NAME} paused={paused} /> : <img src="goolux-micro.svg" alt={NAME} />
+  return <span className="wordmark">
+    <Banner visual={visual} paused={paused} />
+    {desktop && <span className="wordmark-part">{partWord('desktop')}</span>}
+  </span>
+}
 
 export const Mountain = () => (
   <svg viewBox="0 0 64 34" className="mountain" aria-hidden>

@@ -2,9 +2,9 @@
 name: linux-administration
 description: "Find out why a Linux service, login, disk or network does not work, and change it safely. For systemd, journald, storage and LVM capacity, users and networking on Fedora, RHEL and Debian families."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: Xnett
   category: Linux Administration
   permissions: "read, run"

@@ -1,6 +1,6 @@
-"""Run AI coding harnesses on xnloom's evaluation cases, with the same model, and judge them the same way.
+"""Run AI coding harnesses on goolux's evaluation cases, with the same model, and judge them the same way.
 
-    python -m bench.run --out DIR [--harness xnloom,aider,opencode,codex] [--cases name,...] [--repeat N] [--timeout SECONDS]
+    python -m bench.run --out DIR [--harness goolux,aider,opencode,codex] [--cases name,...] [--repeat N] [--timeout SECONDS]
 
 The model comes from the environment, never from a file in the repository:
     BENCH_URL           an OpenAI-compatible server, ending in /v1                                   (required)
@@ -8,7 +8,7 @@ The model comes from the environment, never from a file in the repository:
     BENCH_KEY           its API key, when it needs one; only the proxy sees it
     BENCH_MODEL_LABEL   how the model is named in the tables, e.g. "Qwen 4 35B-A3B, IQ4_XS, llama.cpp"
     BENCH_HARDWARE      how the model's hardware is described in the tables, e.g. "Apple Silicon Mac"
-    BENCH_TOOLS         where bench/setup.sh installed the harnesses; default ~/.local/share/xnloom-bench/tools
+    BENCH_TOOLS         where bench/setup.sh installed the harnesses; default ~/.local/share/goolux-bench/tools
 
 The cases, their files, prompts and judges are those of evals/run.py: a case is judged by what is on the disk and in the
 answer, never by what the model says it did. Every harness gets the same prompt, a copy of the same folder (a Git repository
@@ -49,9 +49,9 @@ WARM_UP = "Answer with the one word: ready"
 
 def load_evals():
     """evals/run.py as a module: its cases and judges, unchanged."""
-    spec = importlib.util.spec_from_file_location("xnloom_evals", ROOT / "evals" / "run.py")
+    spec = importlib.util.spec_from_file_location("goolux_evals", ROOT / "evals" / "run.py")
     module = importlib.util.module_from_spec(spec)
-    sys.modules["xnloom_evals"] = module
+    sys.modules["goolux_evals"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -235,8 +235,9 @@ def main(argv: list[str] | None = None) -> None:
         _problem("set BENCH_URL and BENCH_MODEL to the model under test")
     if not sandbox.available():
         _problem("the harnesses run in bubblewrap (bwrap), which is missing")
-    tools = Path(os.environ.get("BENCH_TOOLS") or Path.home() / ".local/share/xnloom-bench/tools").expanduser()
-    names = [n.strip() for n in args.harness.split(",") if n.strip()]
+    tools = Path(os.environ.get("BENCH_TOOLS") or Path.home() / ".local/share/goolux-bench/tools").expanduser()
+    aliases = {"xnloom" + suffix: "goolux" + suffix for suffix in ("", "-b", "-session", "-session-b")}
+    names = [aliases.get(n.strip(), n.strip()) for n in args.harness.split(",") if n.strip()]
     if unknown := [n for n in names if n not in ADAPTERS and n not in EXTRA]:
         _problem(f"unknown harness {', '.join(unknown)}; known: {', '.join([*ADAPTERS, *EXTRA])}")
     evals = load_evals()

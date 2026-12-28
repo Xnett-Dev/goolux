@@ -1,5 +1,5 @@
-"""xnloom on another computer of your own over SSH (server/tunnel.py), with a stand-in for ssh (fake_ssh.py) whose "other
-computer" is this one with a home of its own: a real xnloom server starts there and a real port is forwarded."""
+"""goolux on another computer of your own over SSH (server/tunnel.py), with a stand-in for ssh (fake_ssh.py) whose "other
+computer" is this one with a home of its own: a real goolux server starts there and a real port is forwarded."""
 import json
 import os
 import signal
@@ -54,7 +54,7 @@ def its_server(home):
     return json.loads((home / "server.json").read_text())
 
 
-def test_xnloom_on_another_computer_over_ssh(server, other, tmp_path, home):
+def test_goolux_on_another_computer_over_ssh(server, other, tmp_path, home):
     there, log = other
     project = tmp_path / "work" / "app"
     (project / "src").mkdir(parents=True)

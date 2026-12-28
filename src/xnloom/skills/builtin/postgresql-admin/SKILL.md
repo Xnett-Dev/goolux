@@ -2,9 +2,9 @@
 name: postgresql-admin
 description: "Run a single PostgreSQL server well: install, roles and pg_hba.conf, backups with pg_dump and restore tests, basic tuning, slow queries, upgrades, and when SQLite is enough."
 license: Apache-2.0
-compatibility: "Any agent that reads the Agent Skills format. Written for xnloom 0.1 and later."
+compatibility: "Any agent that reads the Agent Skills format. Written for goolux 0.1 and later."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Xnett
   category: Databases
   permissions: "read, edit, run"

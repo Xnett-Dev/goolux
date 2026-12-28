@@ -34,11 +34,11 @@ CUT_CALL_RETRIES = 2
 NOTES = {
     "empty": "Your last reply was empty. Give the answer now, in plain text, with what you have.",
     "continue": "Continue exactly where you stopped. Do not repeat what you already wrote.",
-    "truncated": ("[xnloom: your previous reply was cut off at the output limit while you were writing a tool call, so nothing "
+    "truncated": ("[goolux: your previous reply was cut off at the output limit while you were writing a tool call, so nothing "
                   "ran. Do the same work in smaller calls and keep each call's arguments short.]"),
     "claims": claims.NOTE,
-    "few_calls": "[xnloom: only {left} tool calls remain in this run. Finish with what you have.]",
-    "closing": ("[xnloom: the tool calls of this run are used up, so this call was not run. Only {tool} is available now: call it "
+    "few_calls": "[goolux: only {left} tool calls remain in this run. Finish with what you have.]",
+    "closing": ("[goolux: the tool calls of this run are used up, so this call was not run. Only {tool} is available now: call it "
                 "with your best result.]"),
 }
 

@@ -1,4 +1,4 @@
-"""The agents of the harness at work (capability agents_live): xnloom's own assistants, and Ops Center's agents read from its
+"""The agents of the harness at work (capability agents_live): goolux's own assistants, and Ops Center's agents read from its
 own API with the connection's token, as recorded in tests/recorded/ops_center_agents.json."""
 import copy
 import json
@@ -201,7 +201,7 @@ def test_a_device_may_read_the_agents():
     assert not _device_may("POST", BASE + "/agents/live")
 
 
-# -- xnloom's own assistants
+# -- goolux's own assistants
 
 def test_the_assistants_of_this_harness_at_work(server, model, harness, project, monkeypatch):
     assert "agents_live" in server.ok("GET", "/info")["capabilities"]
