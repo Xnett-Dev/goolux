@@ -107,9 +107,64 @@ def chart(stats, heading, caption, columns):
     return "\n".join(svg) + "\n"
 
 
+def completion_curve(rows):
+    """Number of independently passing attempts within each wall-time budget."""
+    validate(rows)
+    curves = {}
+    for h in LABELS:
+        times = sorted(number(r["wall_s"]) for r in rows
+                       if r["harness"] == h and r["status"] == "pass" and r["wall_s"] <= 90)
+        curves[h] = [(0, 0), *((t, n) for n, t in enumerate(times, 1)), (90, len(times))]
+    return curves
+
+
+def completion_svg(rows):
+    curves = completion_curve(rows)
+    colors = ["#4cdaff", "#ad94ff", "#f5b957", "#66d49a", "#ff859b", "#d9e2eb"]
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 530" role="img" aria-labelledby="title desc">',
+           '<title id="title">Verified completions by time budget</title>',
+           '<desc id="desc">Each line counts passing attempts that finished within the time on the horizontal axis. '
+           'All 18 attempts per client remain in the denominator.</desc>',
+           '<rect width="1040" height="530" rx="20" fill="#0b1220"/>',
+           '<g font-family="DejaVu Sans, sans-serif" fill="#f4f8ff" font-size="16">']
+
+    def text(x, y, value, attrs=""):
+        svg.append(f'<text x="{x}" y="{y}" {attrs}>{value}</text>')
+
+    text(30, 44, "Verified completions by time budget", 'font-size="26" font-weight="bold"')
+    text(30, 76, "6 tasks × 3 attempts per client  /  Same local model  /  90 seconds per attempt", 'fill="#b4c7db"')
+    for n in range(0, 19, 3):
+        y = 440 - 18*n
+        text(55, y + 5, n, 'text-anchor="end"')
+        svg.append(f'<path d="M70 {y}H745" stroke="#30435c"/>')
+    for t in (0, 5, 10, 20, 30, 45, 60, 75, 90):
+        x = 70 + 7.5*t
+        svg.append(f'<path d="M{x} 116V440" stroke="#28374c"/>')
+        text(x, 467, f"{t}s", 'text-anchor="middle"')
+    text(782, 121, "Within 90 seconds", 'fill="#b4c7db"')
+    for i, (h, color) in enumerate(zip(LABELS, colors, strict=True)):
+        y = 163 + 48*i
+        svg.append(f'<circle cx="789" cy="{y-5}" r="6" fill="{color}"/>')
+        text(806, y, LABELS[h])
+        text(1010, y, f"{curves[h][-1][1]}/18", f'text-anchor="end" fill="{color}" font-weight="bold"')
+    # Mark each completion, including those where two series share a plateau.
+    for i in reversed(range(len(LABELS))):
+        h, color = list(LABELS)[i], colors[i]
+        path = "M70 440" + "".join(f"H{70 + 7.5*t:.2f}V{440 - 18*n}" for t, n in curves[h][1:])
+        dash = ['', '7 4', '3 5', '9 5 2 5', '2 3', '8 7'][i]
+        style = f' stroke-dasharray="{dash}"' if dash else ""
+        svg.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2.5"{style}/>')
+        for t, n in curves[h][1:-1]:
+            svg.append(f'<circle cx="{70 + 7.5*t:.2f}" cy="{440 - 18*n}" r="3.3" fill="{color}"/>')
+    text(30, 506, "A step means a passing check. Failures and timeouts stay in the denominator.", 'fill="#b4c7db"')
+    svg.append("</g></svg>")
+    return "\n".join(svg) + "\n"
+
+
 def render(rows):
     stats = summary(rows)
     return {
+        "completions.svg": completion_svg(rows),
         "outcomes.svg": chart(stats, "Six tasks on one local model", "Three attempts per task. Wall time includes failed attempts and timeouts.",
                               [("passed", "Checks passed", "{}/18"), ("median_s", "Median wall time", "{:.2f} s")]),
         "tokens.svg": chart(stats, "Token use across all 18 attempts", "Each column has its own scale. Missing usage is marked n/a. A short attempt can fail.",

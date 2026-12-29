@@ -48,3 +48,16 @@ def test_export_restricts_fields_and_types(tmp_path):
     path.write_text(json.dumps(dict(call, tokens_in="discard this")))
     with pytest.raises(ValueError):
         alpha8.export(tmp_path)
+
+
+def test_curve_keeps_failures_and_deadline_in_denominator():
+    rows = observations()
+    rows[0].update(status="timeout", wall_s=90.5)
+    rows[1].update(status="fail", wall_s=0.01)
+    rows[2].update(status="pass", wall_s=90.0)
+    points = alpha8.completion_curve(rows)["goolux"]
+    assert points[0] == (0, 0)
+    assert points[1] == (1, 1)
+    assert points[-2:] == [(90.0, 16), (90, 16)]
+    assert "16/18" in alpha8.completion_svg(rows)
+    assert alpha8.completion_curve(rows)["codex"][-1] == (90, 18)
