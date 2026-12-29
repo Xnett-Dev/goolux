@@ -68,7 +68,7 @@ test results. A model can answer without verifying a change.
 
 ## How it looks
 
-These captures come from the signed Fedora 45 packages for **0.1.0a7**. They illustrate the workflows available in a8.
+These captures come from the signed Fedora 45 candidate for **0.1.0a8**.
 Both use a fresh profile and a scripted local model.
 The [benchmark](#benchmarks) uses a real model in a separate run.
 
