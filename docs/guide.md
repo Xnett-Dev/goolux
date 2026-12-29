@@ -317,6 +317,10 @@ manager, the queue, files or changes. Drag a pane's title onto another to swap t
 line between panes to resize. Double-click a tab to rename it; tabs can be pinned, duplicated, dragged into another order and
 closed (Ctrl+Alt+R opens the last one closed again). **Layouts** saves what is open under a name and restores it.
 
+Each chat pane keeps its own unsent text for each conversation while you switch tabs. You can type in one
+pane without copying your draft into its neighbour. Drafts stay in memory and are excluded from saved
+layouts. Send or save important text before closing the window or changing connections.
+
 | Keys | |
 |---|---|
 | Ctrl+Alt+T | A new tab |

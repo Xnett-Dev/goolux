@@ -220,7 +220,9 @@ test('a step opened during the answer stays visible after the session refresh', 
   await ask(page, 'Please follow along')
   const row = page.locator('.steps .step').filter({ hasText: 'read file' })
   await expect(page.getByText(/Paragraph 0 /)).toBeVisible()
-  await row.getByRole('button').click()
+  // The answer scrolls under the pointer. Activate the exact row with the keyboard.
+  await row.getByRole('button').press('Enter')
+  await expect(row.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
   // Mark the saved turn so the assertions cannot pass against the live one.
   await page.route('**/harness/v1/sessions/*', async route => {
     if (route.request().method() !== 'GET') return route.continue()

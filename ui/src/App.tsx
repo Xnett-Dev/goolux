@@ -80,7 +80,20 @@ function Window({ settings }: { settings: Settings }) {
   const of = `?agent=${encodeURIComponent(inUse)}`
   const models = useData<{ models: Model[]; problems: Record<string, string>; default?: string }>(online && (!remote || inUse) ? `/models${of}` : null, undefined, 60_000)
   const tools = useData<{ tools: ToolRow[] }>(online && (!remote || inUse) ? `/tools${of}` : null)
-  const [draft, setDraft] = useState('')
+  // Drafts survive tab switches but never enter saved layouts or another harness.
+  const [drafts, setDrafts] = useState(() => new Map<string, string>())
+  const draftFor = useCallback<State['draftFor']>((pane, session) => {
+    const key = JSON.stringify([pane, session ?? null])
+    return {
+      draft: drafts.get(key) ?? '',
+      setDraft: text => setDrafts(current => {
+        const next = new Map(current)
+        if (text) next.set(key, text)
+        else next.delete(key)
+        return next
+      }),
+    }
+  }, [drafts])
   const [toast, setToast] = useState('')
   const [side, setSide] = useState(false)
   // The context is kept shown or hidden between starts; a small window starts without it, since there it covers the conversation.
@@ -99,8 +112,8 @@ function Window({ settings }: { settings: Settings }) {
   const openBench = useCallback((tab: Tab | null, file?: string) => setBench(b => tab ? { tab, file: file ?? b?.file } : null), [])
 
   const state = useMemo<State>(() => ({
-    folder, bench, openBench,
-    settings, profile, remote, ssh, shell: !!info?.capabilities.includes('terminal') && (!remote || ssh), info, problem, page, session, model, agent: agent || agents.data?.agents[0]?.name || '', remoteAgents: agents.data?.agents ?? [], draft, setDraft, pickModel, pickAgent: a => { pickAgent(a); if (remote) pickModel('auto') }, fail,
+    folder, bench, openBench, draftFor, ...draftFor(inFront?.id ?? '', session),
+    settings, profile, remote, ssh, shell: !!info?.capabilities.includes('terminal') && (!remote || ssh), info, problem, page, session, model, agent: agent || agents.data?.agents[0]?.name || '', remoteAgents: agents.data?.agents ?? [], pickModel, pickAgent: a => { pickAgent(a); if (remote) pickModel('auto') }, fail,
     models: (models.data?.models ?? []).filter(m => !m.embeddings), standard: models.data?.default ?? 'auto', modelProblems: models.data?.problems ?? {},
     skills: skills.data?.skills ?? [], tools: tools.data?.tools ?? [], workspaces: workspaces.data?.workspaces ?? [], sessions: sessions.data?.sessions ?? [],
     memoryCount: memory.data?.memory.length ?? null, workspace: workspaces.data?.workspaces.find(w => w.id === workspaceId) ?? null,
@@ -110,7 +123,7 @@ function Window({ settings }: { settings: Settings }) {
     pickWorkspace: w => { setWorkspace(w?.id ?? null); changed('/workspaces') },
     connect: name => { local.patch('/settings', { profile: name }).then(() => changed('/settings'), fail) },
     can: c => info?.capabilities.includes(c) ?? false,
-  }), [settings, profile, remote, ssh, info, problem, page, session, model, agent, draft, fail, models.data, skills.data, tools.data, workspaces.data, sessions.data, memory.data, agents.data, workspaceId, folder, bench, openBench, change])
+  }), [settings, profile, remote, ssh, info, problem, page, session, model, agent, draftFor, inFront?.id, fail, models.data, skills.data, tools.data, workspaces.data, sessions.data, memory.data, agents.data, workspaceId, folder, bench, openBench, change])
   // A harness that was started again has ended what ran and closed its terminals; a lost connection has not. started_at tells them apart.
   const began = useRef<number | undefined>(undefined)
   useEffect(() => {
