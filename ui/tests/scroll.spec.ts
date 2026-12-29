@@ -66,8 +66,11 @@ for (const viewport of [{ width: 1672, height: 941 }, { width: 1280, height: 800
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0)
     expect(Math.max(...seen.filter(s => s.what !== 'acts').map(s => s.gap))).toBeLessThan(64)
     // and once the end has slid into place, the newest content sits right above the composer
-    await expect.poll(() => page.evaluate(() => document.querySelector('.dock.sticky')!.getBoundingClientRect().top
-      - [...document.querySelectorAll('.chat > .turn > .acts')].at(-1)!.getBoundingClientRect().bottom)).toBeLessThan(64)
+    await expect.poll(() => page.evaluate(() => {
+      const gap = document.querySelector('.dock.sticky')!.getBoundingClientRect().top
+        - [...document.querySelectorAll('.chat > .turn > .acts')].at(-1)!.getBoundingClientRect().bottom
+      return gap >= 0 && gap < 64
+    })).toBe(true)
     expect(back).toEqual([])
     if (slid > 8) expect(slide.length, 'the end slides down').toBeGreaterThan(1)
   })

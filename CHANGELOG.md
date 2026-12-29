@@ -2,6 +2,7 @@
 
 ## 0.1.0a8 · 29 December 2026
 
+- Keep the end of the answer visible as the status card closes in WebKit. Scrolling up still pauses following.
 - Keep unsent chat text separate in each split pane and conversation when switching tabs.
 - Show pending approvals promptly in WebKit when a live update also arrives in the saved event history.
 - See the [local comparison](docs/benchmarks/a8/README.md) for 108 measured attempts, startup times,

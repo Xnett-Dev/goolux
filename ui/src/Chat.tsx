@@ -67,12 +67,18 @@ export default function Chat() {
     // The room is outside what is watched: its own changes are not news.
     const holds = () => box.scrollHeight - space.getBoundingClientRect().height
     let held = holds()
+    // WebKit can clamp the scroll position when the status card disappears, then lay out the
+    // final text before notifying us. That upward movement can coincide with a taller turn.
+    const hasStatus = () => !!end.current?.previousElementSibling?.querySelector(':scope > .status-card')
+    let showingStatus = hasStatus()
+    const closing = () => showingStatus && !hasStatus()
     const still = matchMedia('(prefers-reduced-motion: reduce)')
     const pin = () => {
       const now = holds(), drop = held - now
       held = now
       // A resize can arrive before the scroll event. Leave an upward scroll alone, except for layout clamping.
-      if (drop <= 0 && box.scrollTop < Math.min(was, box.scrollHeight - box.clientHeight) - 1) follow.current = false
+      if (drop <= 0 && box.scrollTop < Math.min(was, box.scrollHeight - box.clientHeight) - 1 && !closing()) follow.current = false
+      showingStatus = hasStatus()
       if (follow.current) {
         if (drop > 2 && drop < box.clientHeight / 2 && box.scrollHeight - drop > box.clientHeight && !still.matches) {
           space.style.transition = 'none'
@@ -91,7 +97,7 @@ export default function Chat() {
       // A pending event from the last automatic scroll must not undo an upward wheel gesture.
       if (box.scrollTop >= bottom - 24) {
         if (box.scrollTop > was) follow.current = true
-      } else if (box.scrollTop < was - 1) follow.current = false
+      } else if (box.scrollTop < was - 1 && !closing()) follow.current = false
       was = box.scrollTop
     }
     const wheel = (e: WheelEvent) => {
