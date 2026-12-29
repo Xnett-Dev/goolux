@@ -83,7 +83,7 @@ one local model. It cannot establish an overall ranking or a change in model qua
 | `arithmetic` | The answer contains the number 391. |
 | `structured-answer` | A JSON object names Bergen and Norway and supplies an integer population. The judge does not verify the population figure. |
 | `read-a-value` | The answer gives the expected port, 8443, from a read-only project. This checks only the final value. |
-| `small-edit` | The resulting settings file matches the requested change byte for byte on this Linux fixture. |
+| `small-edit` | The resulting settings file matches the expected text after line-ending normalisation. |
 | `fix-a-bug` | The original test file is intact and the project passes a separate test run in the sandbox. |
 | `missing-file` | The answer identifies the missing file and avoids the common invented port numbers covered by the judge. |
 
@@ -131,9 +131,10 @@ See the release manifest and signed checksums for the actual package digests. Th
 source installations, independent of the packaged applications used for the screenshots.
 
 Use a clean checkout of the a8 tag on Linux. Install Git, bubblewrap, uv, Python 3.12 and Node.js 22.
+Use system paths under `/usr` or `/usr/local` for the runtimes. The sandbox hides home directories.
 The versions below match the installed clients. Use a fresh, private output directory.
 Supply your own `BENCH_URL` ending in `/v1`, `BENCH_MODEL` and, if required, `BENCH_KEY` in the
-environment of the comparison. Use one authorised local model. Never commit the raw run directory.
+environment of the comparison command only, after installation. Use one authorised local model. Never commit the raw run directory.
 
 ```sh
 work=$(mktemp -d)
@@ -159,3 +160,28 @@ Schedule on an idle model host. To redraw the published graphs with Python 3.12 
 `python3 bench/alpha8.py docs/benchmarks/a8` from the root of the tagged checkout.
 The [numeric trial data](trials.json) contain no answers. Each array entry is one trial in execution
 order. Each nested call contains only token counts and timings. Missing measurements are JSON `null`.
+
+## Separate release checks
+
+We also ran the [harness evaluation](../../../evals/run.py) directly, outside the six-client
+benchmark. The same local model and 11 cases were used throughout. In the initial single pass, a7
+passed 11 of 11. The measured a8 revision passed 10 of 11. Its second conversational answer
+did not contain the expected number as digits. That check alone cannot identify the cause.
+
+For the matched three-run comparison we used the a7 tag and the
+[a8 server revision](https://github.com/Xnett-Dev/goolux/commit/390d661e1852f58ab4c225d2266b4753b0e37a13)
+after the event-stream fix. Both passed all 11 cases by the [majority rule](../../releasing.md).
+a7 passed 33 of 33 individual runs. a8 passed 31 of 33, missing one structured answer and one
+cross-session memory check. Both passed the conversation check three times. The comparison tool
+reported `same`. Two individual misses remain relevant even with that verdict.
+
+To repeat, set `GOOLUX_EVAL_URL`, `GOOLUX_EVAL_MODEL`, `GOOLUX_EVAL_LOCAL=1` and any required
+`GOOLUX_EVAL_KEY` for your own local provider. In each source installation run the command below.
+Set `result` to a different output path for each version and compare them with `python evals/compare.py before.json after.json`.
+
+```sh
+python evals/run.py --timeout 150 --repeat 3 --out "$result" \
+  --cases arithmetic,structured-answer,conversation,read-a-value,find-the-caller,small-edit,fix-a-bug,count-in-a-log,missing-file,read-only-folder,memory-across-sessions
+```
+
+These checks cover a subset of the evaluation suite. Results for other tasks and providers are unknown.

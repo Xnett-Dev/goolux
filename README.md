@@ -4,95 +4,223 @@
 
 # goolux
 
-**Your models. Your memory. Your intelligence.**
+**Run an AI assistant on your own Linux machine.** Open a project, ask a question, review a proposed
+patch and check the test results before accepting the answer. goolux is an Apache-2.0 project from
+[Xnett-Dev](https://github.com/Xnett-Dev). Bring a model server or choose a supported provider.
 
-goolux, by Xnett, is an AI assistant that runs on your own computer. It chats, reads and changes the files of a project, runs
-commands in a sandbox, remembers what you ask it to, and works with the models you choose: on your own machine, or from a
-provider. The same local server handles requests from all four interfaces.
+**[Download 0.1.0a8 for Linux](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a8)** ·
+[Quick start](#quick-start) · [Screenshots](#how-it-looks) · [Benchmarks](#benchmarks) ·
+[Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-- **`goolux`** in a terminal: the full-screen interface, or one question with `goolux chat "..."`
-- **goolux desktop**, the window, for Linux
-- **goolux web** in the browser on a [paired device](#on-your-phone)
-- **scripts**: `goolux chat --json` prints every event as a line of JSON
+| Start here | What you can do |
+|---|---|
+| **Desktop** | Choose a model, work in tabs, view a diff and approve individual actions. |
+| **Terminal** | Run `goolux` in a project. Split panes, switch sessions and follow running tasks. |
+| **CLI** | Run `goolux chat` for one answer. Add `--json` for a stream of events your script can read. |
+| **Phone or browser** | [Pair a device](#on-your-phone) with the server on your computer and reopen a conversation. |
 
-**[Download 0.1.0a7 for Linux](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a7)** · [Install and verify](docs/installation.md#install) · [Benchmarks](#benchmarks) · [Apache-2.0](LICENSE)
+## Quick start
 
-## How it looks
+**Linux alpha · x86-64 only.** Use a project you can restore. Already installed?
+Read the [upgrade and rollback guide](docs/installation.md#version-upgrade-and-rollback)
+and [migration steps for xnloom](docs/installation.md#upgrading-from-xnloom) before you change packages.
 
-The [blue mascot](brand/loomi/README.md) follows each session, from choosing a model through approvals, tools and checks.
-These views use a disposable workspace and a scripted model.
+For Fedora 45, Debian 13 or Ubuntu 24.04 and 26.04, download the matching **goolux** and
+**goolux-desktop** packages. For a terminal-only installation use just **goolux**.
+EL10 ships the terminal, CLI and server only. There are no macOS, Windows or ARM packages in this release.
 
-<p align="center"><img src="docs/images/goolux-phone.png" alt="goolux on a phone" width="275"></p>
+Download the files for **one** distribution into an empty folder and
+[verify the signing key, signature and checksums](docs/installation.md#verify-the-download).
+Then run the matching command in that folder.
 
-<p align="center"><img src="docs/images/goolux-terminal.png" alt="goolux terminal interface" width="850"></p>
+| Distribution | Install or upgrade |
+|---|---|
+| Fedora 45 | `sudo dnf install ./goolux-*.fc45.x86_64.rpm` |
+| EL10 | `sudo dnf install ./goolux-*.el10.x86_64.rpm` |
+| Debian 13 | `sudo apt install ./goolux*.debian13_amd64.deb` |
+| Ubuntu 24.04 | `sudo apt install ./goolux*.ubuntu24.04_amd64.deb` |
+| Ubuntu 26.04 | `sudo apt install ./goolux*.ubuntu26.04_amd64.deb` |
 
-## What it does
-
-- **Any model.** Ollama, llama.cpp, LM Studio, MLX, vLLM and every other server with the OpenAI API; OpenAI, a ChatGPT plan,
-  Anthropic, Google Gemini, Mistral and OpenRouter. Use one, or let goolux choose per request and say why.
-- **Local first.** A switch keeps everything on your own machines. An assistant can have that rule for itself.
-- **You decide.** Reading is free; changes and commands are asked about, with the change shown first. You choose how much to allow.
-- **Memory and skills.** Facts you can see, change and delete, kept apart per project. Skills in the open Agent Skills format,
-  from the [bundled library](src/xnloom/skills/builtin) or your own.
-- **Model profiles.** The [bundled profiles](src/xnloom/routing/profiles) describe context windows and sampling settings for different model families.
-- **MCP.** Tools from any MCP server, behind the same questions.
-- **Pictures.** Make and change pictures with any image model that speaks the OpenAI images API; they are saved in your
-  project and shown in the chat. Off until you choose a model.
-- **Web search, your choice.** Your own SearXNG, or Brave Search, Tavily, Exa or Ollama web search with your key. Off until you choose.
-- **Honest results.** An answer that says a file was changed when none was is sent back once, and corrected if it stands.
-- **Made for small models.** An outline of the project, search of the code by meaning, the project's own checkers, and its
-  tests run before an answer that changed files, with one chance to fix what broke.
-
-goolux sends no statistics and contacts nothing but the models, servers, search service and pages you use it with.
-
-## On your phone
-
-Your phone uses the harness on your computer, in its browser or as an app on the home screen, paired once with a code. Two
-ways in; the [guide](docs/guide.md#on-your-phone) has the details.
-
-**Tailscale, the easy way.** No proxy, DNS or firewall, and never on the public internet.
-
-1. Tailscale on the computer and the phone, signed in to the same tailnet.
-2. In the Tailscale admin console, under DNS: MagicDNS and HTTPS Certificates on. On Linux, once: `sudo tailscale set --operator=$USER`.
-3. Settings > Devices > Use Tailscale, or `goolux device tailscale on`. The phone opens `https://<computer>.<tailnet>.ts.net/`.
-4. Settings > Devices > Add a device > Make a code, and scan it with the phone.
-
-**Your own proxy and VPN**, for example Nginx Proxy Manager and WireGuard (step by step in
-[installation](docs/installation.md#nginx-proxy-manager-and-wireguard-step-by-step)):
-
-1. A name for goolux that points at the proxy, in your local DNS (`goolux.home.example`).
-2. In goolux's `network:` settings: `host` (the computer's address, `192.0.2.10`), `port` (`8790`), `public_url`
-   (`https://goolux.home.example/`) and `trusted_proxies` (the proxy, `198.51.100.5/32`). The firewall opens that port to the
-   proxy only.
-3. A proxy host to `http://192.0.2.10:8790` with a Let's Encrypt certificate (a DNS challenge works for a name only on your
-   network), Force SSL, and `X-Forwarded-For` set from the real connection.
-4. The proxy host allows your network and the VPN only. The phone reaches it through WireGuard, then pairs with a code.
-
-## Start
-
-Already installed? Read [Upgrading from xnloom](docs/installation.md#upgrading-from-xnloom) first.
-
-**[0.1.0a7](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a7) is an alpha release.** Start with a local model and a project you can restore.
-Connected operation depends on the remote server's capabilities. Paired devices need a server that
-enforces device file policy to open files over a connection.
-
-The 0.1.0a7 Linux packages target Fedora 45, Debian 13 and Ubuntu 24.04 and 26.04 (command line, terminal and desktop) and AlmaLinux 10
-(command line and terminal), x86-64.
-
-Follow the [installation guide](docs/installation.md#install) for your distribution. With a local model server running,
-set up goolux, check that it can reach the model and open a project.
+With a local model server running, set up goolux, check the connection and open a project.
 
 ```sh
 goolux setup
+goolux models
 goolux doctor
-cd my-project && goolux
 ```
 
-For a single read-only question about a folder, use `goolux chat --folder my-project --session-mode read -- "Where are the tests?"`.
-This leaves the project's saved permission mode unchanged. A model can answer without verifying a change.
-Open **How this was answered** to check the Core version and any test results.
+`setup` looks for servers on this computer and asks which ones to add. Models are installed separately.
+If you already run Ollama, you can also configure it manually with `goolux provider add ollama`.
+Use **Models** in Desktop to select a default or choose a model in a conversation.
+
+Start with a read-only question in an existing project.
+
+```sh
+cd my-project
+goolux chat --folder . --session-mode read -- "Where are the tests and how do I run them?"
+goolux
+```
+
+The first command after `cd` applies read-only access to that conversation. The interactive terminal
+uses the project's saved permissions. In Desktop, open the same folder and ask for a small change.
+Review the proposed diff, decide whether to allow it, then check **How this was answered** for any
+test results. A model can answer without verifying a change.
+
+## How it looks
+
+These captures come from the signed Fedora 45 packages for **0.1.0a7**. They illustrate the workflows available in a8.
+Both use a fresh profile and a scripted local model.
+The [benchmark](#benchmarks) uses a real model in a separate run.
+
+### Desktop
+
+![The native goolux desktop window in standalone mode with a local model, project actions and a context sidebar](docs/images/goolux-desktop.png)
+
+### Terminal
+
+![The goolux terminal shows the proposed diff to forecast.py and asks for approval before writing](docs/images/goolux-terminal.png)
+
+<details>
+<summary>On a paired phone</summary>
+
+<p align="center"><img src="docs/images/goolux-phone.png" alt="Chat on a paired phone using a disposable profile" width="275"></p>
+
+</details>
 
 ## Benchmarks
+
+**goolux a8 passed 18 of 18 checks** on a warm local Qwen4 35B-A3B UD-IQ4_XS model.
+Codex CLI and Pi-Bolt also passed all 18. Pi-Bolt had the lowest median time of those three.
+The small sample uses one model and six tasks, each run three times in a fresh client process.
+It measures this workload only.
+
+![Cumulative verified completions within 90 seconds. At the deadline goolux a8, Codex CLI and Pi-Bolt reached 18 of 18, goolux a7 reached 17, OpenCode 13 and Aider 12](docs/benchmarks/a8/completions.svg)
+
+Read vertically at a time budget to see how many attempts finished by then **and passed**.
+The denominator stays at 18 per client. The timings below include failed attempts and timeouts.
+
+| Client | Passed | Failed | Timed out | Median wall time | Total wall time |
+|---|---:|---:|---:|---:|---:|
+| goolux 0.1.0a8 · [ea59995](https://github.com/Xnett-Dev/goolux/commit/ea59995f0a5f89b8e6635c8a0ab0e620dcbffb6c) | 18 | 0 | 0 | 6.652 s | 108.863 s |
+| goolux 0.1.0a7 | 17 | 1 | 0 | 5.945 s | 108.683 s |
+| Codex CLI 0.179.0 | 18 | 0 | 0 | 8.854 s | 171.169 s |
+| OpenCode 1.19.6 | 13 | 0 | 5 | 19.694 s | 678.645 s |
+| Pi-Bolt 1.6.0 | 18 | 0 | 0 | 3.895 s | 75.507 s |
+| Aider 0.86.2 | 12 | 6 | 0 | 13.572 s | 309.849 s |
+
+All clients used the same model digest, llama.cpp build, fixtures and judges. Client prompts, tools
+and API adapters differ. The tests cover arithmetic, JSON, reading a value, editing a file, fixing
+a bug and recognising a missing file. A single extra pass does not establish an improvement over a7.
+
+[Method, hardware, startup, TTFT and token use](docs/benchmarks/a8/README.md) ·
+[108 trials](docs/benchmarks/a8/trials.json) · [Chart generator](bench/alpha8.py)
+
+## Models and connections
+
+A **provider** runs a model. The **harness** manages conversations, tools and permissions.
+A session can use a specific model or let the router choose among eligible models.
+
+| Provider | How to connect |
+|---|---|
+| Ollama, llama.cpp, LM Studio, MLX or vLLM | Add the running server in **Models** or use `goolux provider add llamacpp` for the local llama.cpp preset. |
+| OpenAI-compatible endpoint | Use `goolux provider add lab --kind openai-compatible --url https://models.example.org/v1 --key` with your server's URL. |
+| OpenAI API, Anthropic, Gemini, Mistral or OpenRouter | Use `goolux provider add openai` or the matching provider name and enter your own API key when prompted. |
+| ChatGPT sign-in | `goolux provider add chatgpt` starts a separate browser sign-in flow. Availability depends on account access. |
+
+Check a connection with `goolux provider test NAME`. Pass `--model provider/model` to `goolux chat`
+to pin a model. The [provider guide](docs/guide.md#providers) covers authentication, context limits and pricing.
+Web search and image generation each require separate configuration.
+
+**Standalone** is the default. The server, sessions, memory and tool checks run on this computer.
+A local model can run without a cloud account. **Connected** is optional. Under **Settings → Connections**,
+add a trusted HTTPS server that implements the [Harness Protocol](docs/protocol.md).
+The server supplies its own models, tools, rules and history. Your local sessions stay on your machine.
+The [connection guide](docs/guide.md#standalone-and-connected) explains the differences.
+
+## What the assistant remembers
+
+- **Memory** stores short facts for a user, assistant, project or session. Inspect them with `goolux memory`.
+  You can delete or export facts and turn memory off for a session. A conversation history is separate.
+- **Skills** are instructions from [bundled procedures](src/xnloom/skills/builtin/) or sources you install.
+  Matching skills can guide an answer. A skill cannot grant file, command or network permissions.
+- **Tools** perform actions such as searching a folder, editing files and running tests. Optional
+  [MCP servers](docs/extending.md#mcp-servers) add tools over standard input/output or HTTP.
+  Check the server before enabling it and review its requests.
+- **Self-learning** in the monitor displays the capabilities reported by the active harness. The standalone
+  package has no background learning worker and does not train a model on conversations.
+  Saved facts, skill instructions and local model performance statistics serve different purposes.
+
+**Release scope.** Codex CLI is an independent benchmark participant. A Codex coordinator and
+Telegram integration are outside this release.
+
+## Permissions and privacy
+
+Choose a mode for the project or limit a single session. The table covers ordinary project files.
+It assumes no saved command approvals. Sensitive files and external tools have additional checks.
+
+| Mode | Read files | Change files | Run commands |
+|---|---|---|---|
+| `read` | Yes | Blocked | Blocked |
+| `ask` | Yes | Ask | Ask |
+| `edit` | Yes | Yes | Ask |
+| `auto` | Yes | Yes | In the sandbox |
+
+File tools stay inside the open folder. Linux commands use bubblewrap with network access off by default.
+If sandboxing is unavailable, review each command carefully before approving it. It runs with your user's rights.
+The interactive shell is your own. Undo covers file-tool edits and cannot reverse arbitrary commands.
+
+A remote model can see the conversation, context and tool results sent to it. Enable **Only local models**
+and check which providers count as local. This includes private network addresses and servers marked local. Review web search, MCP servers
+and any connected harness separately. Provider keys use the system keyring where available, with a user-only
+file as fallback. Keep profiles, backups and logs private. See [Security](SECURITY.md) and
+[the permissions guide](docs/guide.md#permissions).
+
+## On your phone
+
+The phone connects to the server on your computer. For a home-screen app on iOS, add the shortcut
+**before** pairing and open it from the home screen. Safari and the installed app use separate storage.
+The same shortcut works across server upgrades as long as you keep the address and pairing.
+
+1. Make the computer reachable over [Tailscale](docs/installation.md#with-tailscale)
+   or [your own proxy and VPN](docs/installation.md#nginx-proxy-manager-and-wireguard-step-by-step).
+2. On the computer, open **Settings → Devices → Add a device** and create a code.
+3. Scan the QR code or enter the code in the app. You can revoke a lost device under **Devices**.
+
+See the [phone guide](docs/guide.md#on-your-phone) for network and pairing details.
+
+## Build from source
+
+Use the [tagged source](https://github.com/Xnett-Dev/goolux/tree/v0.1.0a8) and Python 3.12 or later.
+The following builds the CLI and server in a virtual environment, then builds the browser UI with Node.js 22.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e ".[server,mcp,keyring,dev]"
+(cd ui && npm ci && npm run build)
+goolux doctor
+```
+
+The terminal interface and native window use Rust. The [development guide](docs/development.md)
+covers their dependencies, tests and container builds. With Podman, use `packaging/build-rpm.sh 1 fedora`
+or `packaging/build-deb.sh 1 debian13` to build a matching pair of packages.
+See [Architecture](docs/architecture.md) for the request lifecycle and approval checks.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| No models appear | Start the provider, run `goolux models` and use `goolux provider test NAME`. |
+| A command asks for approval in auto mode | Run `goolux doctor` and check that bubblewrap can start on your system. |
+| Desktop opens a blank window | Check the [server log location](docs/guide.md#where-things-are) and run `goolux serve` in a terminal for diagnostics. |
+| A paired phone cannot connect | Confirm that the computer is awake and reachable over your private network. Check **Settings → Devices** on the computer. |
+| A connected server returns 401 | Sign in again under **Settings → Connections**. |
+
+See [more troubleshooting steps](docs/guide.md#when-something-is-wrong).
+The project uses the [Apache License 2.0](LICENSE). Contributions are currently closed.
+Read [Contributing](CONTRIBUTING.md) and [how to report a security issue](SECURITY.md#report-a-problem).
+
+## Earlier benchmarks
 
 <details>
 <summary>Historical results from December 2026, before the rename</summary>
