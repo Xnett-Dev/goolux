@@ -81,7 +81,7 @@ packaging/in-container.sh	Package migration, CLI aliases, source paths and build
 packaging/sync-profiles.sh	Fallback for existing local library checkouts	b3c7b169346af912bb52b47e59caa5bae29d0823694e5cc4e25e3729dd056e16
 packaging/sync-skills.sh	Fallback for existing local library checkouts	8022e2130cc15ef1aa4373c15d3ad04f35fe2e4d441e1d07469cd27c6368886b
 packaging/test-deb.sh	Package migration, CLI aliases, source paths and build cache	077ace71d06a30d9b4e2c50d941246ef8330feff48c4fc8944ac837842d91a47
-packaging/test-upgrade.sh	Package migration, CLI aliases, source paths and build cache	9b4c102ebbf749a74339991d6ac8ca209a21f5c8470d686bf9596a274271ba49
+packaging/test-upgrade.sh	Package migration, CLI aliases, source paths and build cache	fd8e889be6394ab0556dd608737c4e82746606682df7e41aa5f2604e8c937e21
 pyproject.toml	Stable Python package namespace and command alias	b599f116fb92f8f80ff5e5b8835265bf3a8f7a7ec47868499b08ca407cf70f34
 src/xnloom/brand.py	Stable v1 wire identity	96b4670019496e02827f66c9c1c196d282969efb03ec7094cd75ba1f81b61ce5
 src/xnloom/care.py	Existing data, backup and keyring contracts	bf88174e93851842cd401ad92cb4c17815f26e07517d6b6d7e325b01b6da0ef2

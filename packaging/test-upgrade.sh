@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install real packages and exercise the rename using only a throwaway container.
+# Exercise both upgrades and the original rename in a throwaway container.
 # packaging/test-upgrade.sh OLD_PACKAGE_DIR [NEW_PACKAGE_DIR] [fedora|el10|debian13|ubuntu24.04|ubuntu26.04...]
 # Both directories must contain one matching set per target. The old directory is never modified.
 set -euo pipefail
@@ -36,13 +36,13 @@ transaction() {
 case "$target" in
   fedora|el10)
     tag=fc45; if [[ $target == el10 ]]; then tag=el10; fi
-    old=(/previous/xnloom-*."$tag".*.rpm)
+    old=(/previous/{xnloom,goolux}-*."$tag".*.rpm)
     new=(/current/goolux-*."$tag".*.rpm)
     manage() { transaction dnf -y --setopt=install_weak_deps=False "$@"; }
     manage install shadow-utils util-linux
     ;;
   *)
-    old=(/previous/xnloom*_*[~.]"$target"_*.deb)
+    old=(/previous/{xnloom,goolux}*_*[~.]"$target"_*.deb)
     new=(/current/goolux*_*[~.]"$target"_*.deb)
     export DEBIAN_FRONTEND=noninteractive
     transaction apt-get update
@@ -52,11 +52,17 @@ esac
 [[ ${#old[@]} == "${#packages[@]}" && ${#new[@]} == "${#packages[@]}" ]] || {
   echo "Expected one old and one new set of packages for $target" >&2; exit 2;
 }
+previous_name=${old[0]##*/}
+previous_name=${previous_name%%[-_]*}
+for file in "${old[@]}"; do
+  [[ ${file##*/} == "$previous_name"[-_]* ]] || { echo "Mixed previous releases" >&2; exit 2; }
+done
 useradd -m tester
 as() { runuser -u tester -- env HOME=/home/tester "$@"; }
 echo "Fresh installation"
 manage install "${new[@]}"
-as goolux --version
+current_version=$(as goolux --version)
+echo "$current_version"
 [[ $(as goolux config path) == /home/tester/.config/goolux/xnett/config.yaml ]]
 [[ $(as goolux config path) == "$(as xnloom config path)" ]]
 as goolux sessions
@@ -64,12 +70,28 @@ as xnloom stop
 [[ -s /home/tester/.local/share/goolux/xnett/xnloom.db ]]
 manage remove "${packages[@]}"
 [[ -s /home/tester/.local/share/goolux/xnett/xnloom.db ]]
-# The earlier profile takes precedence. Neither installation may change the other profile.
-fresh=$(sha256sum /home/tester/.local/share/goolux/xnett/xnloom.db)
+# A legacy profile must take precedence over the fresh one. A previous goolux
+# release uses the same paths, so set the new profile aside before starting it.
+fresh_dir=/home/tester/.local/share/goolux/xnett
+if [[ $previous_name == goolux ]]; then
+  as mv "$fresh_dir" /home/tester/fresh
+  fresh_dir=/home/tester/fresh
+  if [[ -d /home/tester/.config/goolux/xnett ]]; then
+    as mv /home/tester/.config/goolux/xnett /home/tester/fresh-config
+  fi
+  profile_dir=goolux/xnett
+else
+  profile_dir=xnloom
+fi
+data=/home/tester/.local/share/$profile_dir
+fresh=$(sha256sum "$fresh_dir/xnloom.db")
 echo "Previous installation"
 manage install "${old[@]}"
-as xnloom --version
+previous_version=$(as xnloom --version)
+echo "$previous_version"
+[[ $previous_version != "$current_version" ]]
 profile=$(as xnloom config path)
+[[ $profile == "/home/tester/.config/$profile_dir/config.yaml" ]]
 as mkdir -p "$(dirname "$profile")"
 as sh -c 'umask 077; echo "{}" > "$1"' sh "$profile"
 # Create a session through v1 even when the old package predates the session CLI.
@@ -82,19 +104,19 @@ request = urllib.request.Request(server["url"] + "/harness/v1/sessions",
 with urllib.request.urlopen(request, timeout=10) as response:
     assert json.load(response)["id"]
 '
-as xnloom sessions | grep -F 'Upgrade sample'
+sample=$(as xnloom sessions | grep -F 'Upgrade sample')
 as xnloom stop
 # A version from before the backup command must be able to read its own data after a rollback.
-as cp -a /home/tester/.local/share/xnloom /home/tester/saved
+as cp -a "$data" /home/tester/saved
 echo "Upgrade"
 manage install "${new[@]}"
 check() {
-  [[ $(as goolux --version) == "$(as xnloom --version)" ]]
+  [[ $(as goolux --version) == "$current_version" && $(as xnloom --version) == "$current_version" ]]
   [[ $(as goolux config path) == "$profile" && $(stat -c %a "$profile") == 600 ]]
   [[ $(as goolux serve --background | cat) == "$(as xnloom serve --background | cat)" ]]
-  as goolux sessions | grep -F 'Upgrade sample'
+  as goolux sessions | grep -Fx -- "$sample"
   as xnloom stop
-  [[ "$fresh" == "$(sha256sum /home/tester/.local/share/goolux/xnett/xnloom.db)" ]]
+  [[ "$fresh" == "$(sha256sum "$fresh_dir/xnloom.db")" ]]
   [[ /usr/bin/xnloom-tui -ef /usr/bin/goolux-tui ]]
   if [[ $target != el10 ]]; then
     [[ /usr/bin/xnloom-desktop -ef /usr/bin/goolux-desktop ]]
@@ -115,11 +137,12 @@ echo "Uninstall"
 manage remove "${packages[@]}"
 left=(/usr/bin/{xnloom,goolux}* /usr/share/applications/{xnloom,goolux}*.desktop /usr/share/icons/hicolor/*/apps/{xnloom,goolux}.*)
 (( ${#left[@]} == 0 )) || { echo "Left over: ${left[*]}"; exit 1; }
-[[ -f "$profile" && -s /home/tester/.local/share/xnloom/xnloom.db && -s /home/tester/snapshot.tar.gz ]]
+[[ -f "$profile" && -s "$data/xnloom.db" && -s /home/tester/snapshot.tar.gz ]]
 echo "Rollback with the previous version's data"
-as mv /home/tester/.local/share/xnloom /home/tester/after
-as cp -a /home/tester/saved /home/tester/.local/share/xnloom
+as mv "$data" /home/tester/after
+as cp -a /home/tester/saved "$data"
 manage install "${old[@]}"
-as xnloom sessions | grep -F 'Upgrade sample'
+[[ $(as xnloom --version) == "$previous_version" ]]
+as xnloom sessions | grep -Fx -- "$sample"
 as xnloom stop
 echo "Passed $target"
