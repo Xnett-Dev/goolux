@@ -1,7 +1,8 @@
 # Changes
 
-## 0.1.0a8 · 29 December 2026
+## 0.1.0a8 · 30 December 2026
 
+- Update the desktop dependencies to zbus 5.19.2 and zvariant 5.15.2 for RUSTSEC-2026-0740 and RUSTSEC-2026-0741.
 - Keep the end of the answer visible as the status card closes in WebKit. Scrolling up still pauses following.
 - Keep unsent chat text separate in each split pane and conversation when switching tabs.
 - Show pending approvals promptly in WebKit when a live update also arrives in the saved event history.
