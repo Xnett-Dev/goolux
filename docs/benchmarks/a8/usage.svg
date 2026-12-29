@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 450" role="img" aria-labelledby="title desc">
+<title id="title">Token use across all 18 attempts</title><desc id="desc">Each column has its own scale. Missing usage is marked n/a. A short attempt can fail.</desc>
+<rect width="1040" height="450" rx="20" fill="#0b1220"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f4f8ff">
+<text x="30" y="43" fill="#f4f8ff" font-size="26" font-weight="700" text-anchor="start">Token use across all 18 attempts</text>
+<text x="30" y="75" fill="#b4c7db" font-size="16" font-weight="400" text-anchor="start">Each column has its own scale. Missing usage is marked n/a. A short attempt can fail.</text>
+<text x="30" y="164" fill="#f4f8ff" font-size="18" font-weight="700" text-anchor="start">goolux a8</text>
+<text x="30" y="210" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">goolux a7</text>
+<text x="30" y="256" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">Codex CLI</text>
+<text x="30" y="302" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">OpenCode</text>
+<text x="30" y="348" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">Pi-Bolt</text>
+<text x="30" y="394" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">Aider</text>
+<text x="186" y="120" fill="#c4d9ed" font-size="16" font-weight="700" text-anchor="start">Input tokens</text>
+<rect x="186" y="150" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="150" width="112.79" height="15" rx="4" fill="#43ceff"/>
+<text x="566" y="164" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">183,720</text>
+<rect x="186" y="196" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="196" width="107.19" height="15" rx="4" fill="#43ceff"/>
+<text x="566" y="210" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">174,587</text>
+<rect x="186" y="242" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="242" width="222.32" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="256" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">362,111</text>
+<rect x="186" y="288" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="288" width="270.00" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="302" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">439,778</text>
+<rect x="186" y="334" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="334" width="69.76" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="348" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">113,620</text>
+<rect x="186" y="380" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="380" width="9.68" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="394" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">15,765</text>
+<text x="605" y="120" fill="#c4d9ed" font-size="16" font-weight="700" text-anchor="start">Output tokens</text>
+<rect x="605" y="150" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="150" width="123.19" height="15" rx="4" fill="#66a6ff"/>
+<text x="985" y="164" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">2,493</text>
+<rect x="605" y="196" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="196" width="136.53" height="15" rx="4" fill="#66a6ff"/>
+<text x="985" y="210" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">2,763</text>
+<rect x="605" y="242" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="242" width="270.00" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="256" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">5,464</text>
+<rect x="605" y="288" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="288" width="162.47" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="302" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">3,288</text>
+<rect x="605" y="334" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="334" width="146.27" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="348" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">2,960</text>
+<rect x="605" y="380" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="380" width="58.26" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="394" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">1,179</text>
+</g></svg>

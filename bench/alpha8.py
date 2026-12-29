@@ -167,7 +167,7 @@ def render(rows):
         "completions.svg": completion_svg(rows),
         "outcomes.svg": chart(stats, "Six tasks on one local model", "Three attempts per task. Wall time includes failed attempts and timeouts.",
                               [("passed", "Checks passed", "{}/18"), ("median_s", "Median wall time", "{:.2f} s")]),
-        "tokens.svg": chart(stats, "Token use across all 18 attempts", "Each column has its own scale. Missing usage is marked n/a. A short attempt can fail.",
+        "usage.svg": chart(stats, "Token use across all 18 attempts", "Each column has its own scale. Missing usage is marked n/a. A short attempt can fail.",
                             [("tokens_in", "Input tokens", "{:,}"), ("tokens_out", "Output tokens", "{:,}")]),
     }
 

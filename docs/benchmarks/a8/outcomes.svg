@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 450" role="img" aria-labelledby="title desc">
+<title id="title">Six tasks on one local model</title><desc id="desc">Three attempts per task. Wall time includes failed attempts and timeouts.</desc>
+<rect width="1040" height="450" rx="20" fill="#0b1220"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f4f8ff">
+<text x="30" y="43" fill="#f4f8ff" font-size="26" font-weight="700" text-anchor="start">Six tasks on one local model</text>
+<text x="30" y="75" fill="#b4c7db" font-size="16" font-weight="400" text-anchor="start">Three attempts per task. Wall time includes failed attempts and timeouts.</text>
+<text x="30" y="164" fill="#f4f8ff" font-size="18" font-weight="700" text-anchor="start">goolux a8</text>
+<text x="30" y="210" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">goolux a7</text>
+<text x="30" y="256" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">Codex CLI</text>
+<text x="30" y="302" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">OpenCode</text>
+<text x="30" y="348" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">Pi-Bolt</text>
+<text x="30" y="394" fill="#f4f8ff" font-size="18" font-weight="400" text-anchor="start">Aider</text>
+<text x="186" y="120" fill="#c4d9ed" font-size="16" font-weight="700" text-anchor="start">Checks passed</text>
+<rect x="186" y="150" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="150" width="270.00" height="15" rx="4" fill="#43ceff"/>
+<text x="566" y="164" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">18/18</text>
+<rect x="186" y="196" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="196" width="255.00" height="15" rx="4" fill="#43ceff"/>
+<text x="566" y="210" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">17/18</text>
+<rect x="186" y="242" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="242" width="270.00" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="256" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">18/18</text>
+<rect x="186" y="288" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="288" width="195.00" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="302" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">13/18</text>
+<rect x="186" y="334" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="334" width="270.00" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="348" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">18/18</text>
+<rect x="186" y="380" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="186" y="380" width="180.00" height="15" rx="4" fill="#7e94af"/>
+<text x="566" y="394" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">12/18</text>
+<text x="605" y="120" fill="#c4d9ed" font-size="16" font-weight="700" text-anchor="start">Median wall time</text>
+<rect x="605" y="150" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="150" width="91.20" height="15" rx="4" fill="#66a6ff"/>
+<text x="985" y="164" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">6.65 s</text>
+<rect x="605" y="196" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="196" width="81.50" height="15" rx="4" fill="#66a6ff"/>
+<text x="985" y="210" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">5.95 s</text>
+<rect x="605" y="242" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="242" width="121.39" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="256" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">8.85 s</text>
+<rect x="605" y="288" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="288" width="270.00" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="302" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">19.69 s</text>
+<rect x="605" y="334" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="334" width="53.40" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="348" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">3.90 s</text>
+<rect x="605" y="380" width="270" height="15" rx="4" fill="#1e3047"/>
+<rect x="605" y="380" width="186.07" height="15" rx="4" fill="#7e94af"/>
+<text x="985" y="394" fill="#f4f8ff" font-size="17" font-weight="400" text-anchor="end">13.57 s</text>
+</g></svg>

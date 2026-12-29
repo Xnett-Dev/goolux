@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 530" role="img" aria-labelledby="title desc">
+<title id="title">Verified completions by time budget</title>
+<desc id="desc">Each line counts passing attempts that finished within the time on the horizontal axis. All 18 attempts per client remain in the denominator.</desc>
+<rect width="1040" height="530" rx="20" fill="#0b1220"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f4f8ff" font-size="16">
+<text x="30" y="44" font-size="26" font-weight="bold">Verified completions by time budget</text>
+<text x="30" y="76" fill="#b4c7db">6 tasks × 3 attempts per client  /  Same local model  /  90 seconds per attempt</text>
+<text x="55" y="445" text-anchor="end">0</text>
+<path d="M70 440H745" stroke="#30435c"/>
+<text x="55" y="391" text-anchor="end">3</text>
+<path d="M70 386H745" stroke="#30435c"/>
+<text x="55" y="337" text-anchor="end">6</text>
+<path d="M70 332H745" stroke="#30435c"/>
+<text x="55" y="283" text-anchor="end">9</text>
+<path d="M70 278H745" stroke="#30435c"/>
+<text x="55" y="229" text-anchor="end">12</text>
+<path d="M70 224H745" stroke="#30435c"/>
+<text x="55" y="175" text-anchor="end">15</text>
+<path d="M70 170H745" stroke="#30435c"/>
+<text x="55" y="121" text-anchor="end">18</text>
+<path d="M70 116H745" stroke="#30435c"/>
+<path d="M70.0 116V440" stroke="#28374c"/>
+<text x="70.0" y="467" text-anchor="middle">0s</text>
+<path d="M107.5 116V440" stroke="#28374c"/>
+<text x="107.5" y="467" text-anchor="middle">5s</text>
+<path d="M145.0 116V440" stroke="#28374c"/>
+<text x="145.0" y="467" text-anchor="middle">10s</text>
+<path d="M220.0 116V440" stroke="#28374c"/>
+<text x="220.0" y="467" text-anchor="middle">20s</text>
+<path d="M295.0 116V440" stroke="#28374c"/>
+<text x="295.0" y="467" text-anchor="middle">30s</text>
+<path d="M407.5 116V440" stroke="#28374c"/>
+<text x="407.5" y="467" text-anchor="middle">45s</text>
+<path d="M520.0 116V440" stroke="#28374c"/>
+<text x="520.0" y="467" text-anchor="middle">60s</text>
+<path d="M632.5 116V440" stroke="#28374c"/>
+<text x="632.5" y="467" text-anchor="middle">75s</text>
+<path d="M745.0 116V440" stroke="#28374c"/>
+<text x="745.0" y="467" text-anchor="middle">90s</text>
+<text x="782" y="121" fill="#b4c7db">Within 90 seconds</text>
+<circle cx="789" cy="158" r="6" fill="#4cdaff"/>
+<text x="806" y="163" >goolux a8</text>
+<text x="1010" y="163" text-anchor="end" fill="#4cdaff" font-weight="bold">18/18</text>
+<circle cx="789" cy="206" r="6" fill="#ad94ff"/>
+<text x="806" y="211" >goolux a7</text>
+<text x="1010" y="211" text-anchor="end" fill="#ad94ff" font-weight="bold">17/18</text>
+<circle cx="789" cy="254" r="6" fill="#f5b957"/>
+<text x="806" y="259" >Codex CLI</text>
+<text x="1010" y="259" text-anchor="end" fill="#f5b957" font-weight="bold">18/18</text>
+<circle cx="789" cy="302" r="6" fill="#66d49a"/>
+<text x="806" y="307" >OpenCode</text>
+<text x="1010" y="307" text-anchor="end" fill="#66d49a" font-weight="bold">13/18</text>
+<circle cx="789" cy="350" r="6" fill="#ff859b"/>
+<text x="806" y="355" >Pi-Bolt</text>
+<text x="1010" y="355" text-anchor="end" fill="#ff859b" font-weight="bold">18/18</text>
+<circle cx="789" cy="398" r="6" fill="#d9e2eb"/>
+<text x="806" y="403" >Aider</text>
+<text x="1010" y="403" text-anchor="end" fill="#d9e2eb" font-weight="bold">12/18</text>
+<path d="M70 440H125.05V422H131.92V404H167.97V386H169.68V368H171.47V350H172.11V332H177.99V314H231.01V296H286.20V278H303.14V260H310.61V242H326.81V224H745.00V224" fill="none" stroke="#d9e2eb" stroke-width="2.5" stroke-dasharray="8 7"/>
+<circle cx="125.05" cy="422" r="3.3" fill="#d9e2eb"/>
+<circle cx="131.92" cy="404" r="3.3" fill="#d9e2eb"/>
+<circle cx="167.97" cy="386" r="3.3" fill="#d9e2eb"/>
+<circle cx="169.68" cy="368" r="3.3" fill="#d9e2eb"/>
+<circle cx="171.47" cy="350" r="3.3" fill="#d9e2eb"/>
+<circle cx="172.11" cy="332" r="3.3" fill="#d9e2eb"/>
+<circle cx="177.99" cy="314" r="3.3" fill="#d9e2eb"/>
+<circle cx="231.01" cy="296" r="3.3" fill="#d9e2eb"/>
+<circle cx="286.20" cy="278" r="3.3" fill="#d9e2eb"/>
+<circle cx="303.14" cy="260" r="3.3" fill="#d9e2eb"/>
+<circle cx="310.61" cy="242" r="3.3" fill="#d9e2eb"/>
+<circle cx="326.81" cy="224" r="3.3" fill="#d9e2eb"/>
+<path d="M70 440H80.59V422H80.84V404H82.51V386H87.69V368H94.72V350H96.26V332H97.64V314H98.51V296H98.69V278H99.74V260H101.25V242H101.72V224H101.84V206H102.30V188H109.08V170H113.87V152H133.19V134H145.88V116H745.00V116" fill="none" stroke="#ff859b" stroke-width="2.5" stroke-dasharray="2 3"/>
+<circle cx="80.59" cy="422" r="3.3" fill="#ff859b"/>
+<circle cx="80.84" cy="404" r="3.3" fill="#ff859b"/>
+<circle cx="82.51" cy="386" r="3.3" fill="#ff859b"/>
+<circle cx="87.69" cy="368" r="3.3" fill="#ff859b"/>
+<circle cx="94.72" cy="350" r="3.3" fill="#ff859b"/>
+<circle cx="96.26" cy="332" r="3.3" fill="#ff859b"/>
+<circle cx="97.64" cy="314" r="3.3" fill="#ff859b"/>
+<circle cx="98.51" cy="296" r="3.3" fill="#ff859b"/>
+<circle cx="98.69" cy="278" r="3.3" fill="#ff859b"/>
+<circle cx="99.74" cy="260" r="3.3" fill="#ff859b"/>
+<circle cx="101.25" cy="242" r="3.3" fill="#ff859b"/>
+<circle cx="101.72" cy="224" r="3.3" fill="#ff859b"/>
+<circle cx="101.84" cy="206" r="3.3" fill="#ff859b"/>
+<circle cx="102.30" cy="188" r="3.3" fill="#ff859b"/>
+<circle cx="109.08" cy="170" r="3.3" fill="#ff859b"/>
+<circle cx="113.87" cy="152" r="3.3" fill="#ff859b"/>
+<circle cx="133.19" cy="134" r="3.3" fill="#ff859b"/>
+<circle cx="145.88" cy="116" r="3.3" fill="#ff859b"/>
+<path d="M70 440H131.68V422H136.17V404H137.56V386H157.07V368H160.09V350H164.57V332H168.28V314H187.74V296H207.10V278H228.31V260H278.55V242H300.83V224H354.68V206H745.00V206" fill="none" stroke="#66d49a" stroke-width="2.5" stroke-dasharray="9 5 2 5"/>
+<circle cx="131.68" cy="422" r="3.3" fill="#66d49a"/>
+<circle cx="136.17" cy="404" r="3.3" fill="#66d49a"/>
+<circle cx="137.56" cy="386" r="3.3" fill="#66d49a"/>
+<circle cx="157.07" cy="368" r="3.3" fill="#66d49a"/>
+<circle cx="160.09" cy="350" r="3.3" fill="#66d49a"/>
+<circle cx="164.57" cy="332" r="3.3" fill="#66d49a"/>
+<circle cx="168.28" cy="314" r="3.3" fill="#66d49a"/>
+<circle cx="187.74" cy="296" r="3.3" fill="#66d49a"/>
+<circle cx="207.10" cy="278" r="3.3" fill="#66d49a"/>
+<circle cx="228.31" cy="260" r="3.3" fill="#66d49a"/>
+<circle cx="278.55" cy="242" r="3.3" fill="#66d49a"/>
+<circle cx="300.83" cy="224" r="3.3" fill="#66d49a"/>
+<circle cx="354.68" cy="206" r="3.3" fill="#66d49a"/>
+<path d="M70 440H91.08V422H96.30V404H98.22V386H103.80V368H114.50V350H122.03V332H128.43V314H130.48V296H131.28V278H141.53V260H148.47V242H150.32V224H157.74V206H163.19V188H165.41V170H187.05V152H190.31V134H223.61V116H745.00V116" fill="none" stroke="#f5b957" stroke-width="2.5" stroke-dasharray="3 5"/>
+<circle cx="91.08" cy="422" r="3.3" fill="#f5b957"/>
+<circle cx="96.30" cy="404" r="3.3" fill="#f5b957"/>
+<circle cx="98.22" cy="386" r="3.3" fill="#f5b957"/>
+<circle cx="103.80" cy="368" r="3.3" fill="#f5b957"/>
+<circle cx="114.50" cy="350" r="3.3" fill="#f5b957"/>
+<circle cx="122.03" cy="332" r="3.3" fill="#f5b957"/>
+<circle cx="128.43" cy="314" r="3.3" fill="#f5b957"/>
+<circle cx="130.48" cy="296" r="3.3" fill="#f5b957"/>
+<circle cx="131.28" cy="278" r="3.3" fill="#f5b957"/>
+<circle cx="141.53" cy="260" r="3.3" fill="#f5b957"/>
+<circle cx="148.47" cy="242" r="3.3" fill="#f5b957"/>
+<circle cx="150.32" cy="224" r="3.3" fill="#f5b957"/>
+<circle cx="157.74" cy="206" r="3.3" fill="#f5b957"/>
+<circle cx="163.19" cy="188" r="3.3" fill="#f5b957"/>
+<circle cx="165.41" cy="170" r="3.3" fill="#f5b957"/>
+<circle cx="187.05" cy="152" r="3.3" fill="#f5b957"/>
+<circle cx="190.31" cy="134" r="3.3" fill="#f5b957"/>
+<circle cx="223.61" cy="116" r="3.3" fill="#f5b957"/>
+<path d="M70 440H82.44V422H82.82V404H94.50V386H108.68V368H110.46V350H110.82V332H114.05V314H114.21V296H114.96V278H115.57V260H121.37V242H122.54V224H124.20V206H131.60V188H135.43V170H148.07V152H164.63V134H745.00V134" fill="none" stroke="#ad94ff" stroke-width="2.5" stroke-dasharray="7 4"/>
+<circle cx="82.44" cy="422" r="3.3" fill="#ad94ff"/>
+<circle cx="82.82" cy="404" r="3.3" fill="#ad94ff"/>
+<circle cx="94.50" cy="386" r="3.3" fill="#ad94ff"/>
+<circle cx="108.68" cy="368" r="3.3" fill="#ad94ff"/>
+<circle cx="110.46" cy="350" r="3.3" fill="#ad94ff"/>
+<circle cx="110.82" cy="332" r="3.3" fill="#ad94ff"/>
+<circle cx="114.05" cy="314" r="3.3" fill="#ad94ff"/>
+<circle cx="114.21" cy="296" r="3.3" fill="#ad94ff"/>
+<circle cx="114.96" cy="278" r="3.3" fill="#ad94ff"/>
+<circle cx="115.57" cy="260" r="3.3" fill="#ad94ff"/>
+<circle cx="121.37" cy="242" r="3.3" fill="#ad94ff"/>
+<circle cx="122.54" cy="224" r="3.3" fill="#ad94ff"/>
+<circle cx="124.20" cy="206" r="3.3" fill="#ad94ff"/>
+<circle cx="131.60" cy="188" r="3.3" fill="#ad94ff"/>
+<circle cx="135.43" cy="170" r="3.3" fill="#ad94ff"/>
+<circle cx="148.07" cy="152" r="3.3" fill="#ad94ff"/>
+<circle cx="164.63" cy="134" r="3.3" fill="#ad94ff"/>
+<path d="M70 440H78.67V422H81.59V404H84.24V386H95.26V368H96.62V350H104.38V332H114.02V314H114.50V296H117.86V278H121.91V260H123.84V242H124.23V224H124.44V206H125.38V188H131.05V170H135.58V152H147.59V134H155.28V116H745.00V116" fill="none" stroke="#4cdaff" stroke-width="2.5"/>
+<circle cx="78.67" cy="422" r="3.3" fill="#4cdaff"/>
+<circle cx="81.59" cy="404" r="3.3" fill="#4cdaff"/>
+<circle cx="84.24" cy="386" r="3.3" fill="#4cdaff"/>
+<circle cx="95.26" cy="368" r="3.3" fill="#4cdaff"/>
+<circle cx="96.62" cy="350" r="3.3" fill="#4cdaff"/>
+<circle cx="104.38" cy="332" r="3.3" fill="#4cdaff"/>
+<circle cx="114.02" cy="314" r="3.3" fill="#4cdaff"/>
+<circle cx="114.50" cy="296" r="3.3" fill="#4cdaff"/>
+<circle cx="117.86" cy="278" r="3.3" fill="#4cdaff"/>
+<circle cx="121.91" cy="260" r="3.3" fill="#4cdaff"/>
+<circle cx="123.84" cy="242" r="3.3" fill="#4cdaff"/>
+<circle cx="124.23" cy="224" r="3.3" fill="#4cdaff"/>
+<circle cx="124.44" cy="206" r="3.3" fill="#4cdaff"/>
+<circle cx="125.38" cy="188" r="3.3" fill="#4cdaff"/>
+<circle cx="131.05" cy="170" r="3.3" fill="#4cdaff"/>
+<circle cx="135.58" cy="152" r="3.3" fill="#4cdaff"/>
+<circle cx="147.59" cy="134" r="3.3" fill="#4cdaff"/>
+<circle cx="155.28" cy="116" r="3.3" fill="#4cdaff"/>
+<text x="30" y="506" fill="#b4c7db">A step means a passing check. Failures and timeouts stay in the denominator.</text>
+</g></svg>
