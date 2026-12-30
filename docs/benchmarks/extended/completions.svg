@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" width="1040" height="620" role="img" aria-labelledby="title description">
+<title id="title">How many tasks passed by each deadline?</title><desc id="description">Higher is better. Each step adds one verified pass. All 24 attempts per client stay in the count.</desc>
+<rect width="100%" height="100%" rx="18" fill="#0b1423"/>
+<g font-family="DejaVu Sans, sans-serif" font-variant-numeric="tabular-nums">
+<text x="34" y="46" text-anchor="start" font-size="28" font-weight="700" fill="#f2f6fd">How many tasks passed by each deadline?</text>
+<text x="35" y="80" text-anchor="start" font-size="17" font-weight="400" fill="#afc2db">Higher is better. Each step adds one verified pass. All 24 attempts per client stay in the count.</text>
+<rect x="206.00" y="132.00" width="1.00" height="420.00" rx="0" fill="#31445b"/>
+<text x="206.0" y="119" text-anchor="middle" font-size="16" font-weight="400" fill="#afc2db">0 s</text>
+<rect x="306.67" y="132.00" width="1.00" height="420.00" rx="0" fill="#31445b"/>
+<text x="306.6666666666667" y="119" text-anchor="middle" font-size="16" font-weight="400" fill="#afc2db">15 s</text>
+<rect x="407.33" y="132.00" width="1.00" height="420.00" rx="0" fill="#31445b"/>
+<text x="407.33333333333337" y="119" text-anchor="middle" font-size="16" font-weight="400" fill="#afc2db">30 s</text>
+<rect x="508.00" y="132.00" width="1.00" height="420.00" rx="0" fill="#31445b"/>
+<text x="508.0" y="119" text-anchor="middle" font-size="16" font-weight="400" fill="#afc2db">45 s</text>
+<rect x="608.67" y="132.00" width="1.00" height="420.00" rx="0" fill="#31445b"/>
+<text x="608.6666666666667" y="119" text-anchor="middle" font-size="16" font-weight="400" fill="#afc2db">60 s</text>
+<rect x="709.33" y="132.00" width="1.00" height="420.00" rx="0" fill="#31445b"/>
+<text x="709.3333333333333" y="119" text-anchor="middle" font-size="16" font-weight="400" fill="#afc2db">75 s</text>
+<rect x="810.00" y="132.00" width="1.00" height="420.00" rx="0" fill="#31445b"/>
+<text x="810.0" y="119" text-anchor="middle" font-size="16" font-weight="400" fill="#afc2db">90 s</text>
+<text x="1004" y="119" text-anchor="end" font-size="16" font-weight="400" fill="#afc2db">By 90 s</text>
+<text x="35" y="177" text-anchor="start" font-size="20" font-weight="700" fill="#f2f6fd">goolux a8</text>
+<text x="1004" y="178" text-anchor="end" font-size="22" font-weight="700" fill="#50dbbd">22 / 24</text>
+<rect x="206.00" y="199.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<rect x="206.00" y="135.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<path d="M 206 199 H 227.27 V 196.33 H 230.47 V 193.67 H 230.54 V 191.00 H 231.46 V 188.33 H 232.46 V 185.67 H 233.25 V 183.00 H 235.03 V 180.33 H 235.61 V 177.67 H 236.51 V 175.00 H 237.80 V 172.33 H 239.39 V 169.67 H 239.44 V 167.00 H 240.09 V 164.33 H 250.58 V 161.67 H 255.30 V 159.00 H 262.97 V 156.33 H 266.88 V 153.67 H 319.05 V 151.00 H 346.75 V 148.33 H 352.69 V 145.67 H 380.14 V 143.00 H 421.06 V 140.33 H 810 V 199 H 206 Z" fill="#50b9ff" opacity="0.16"/>
+<path d="M 206 199 H 227.27 V 196.33 H 230.47 V 193.67 H 230.54 V 191.00 H 231.46 V 188.33 H 232.46 V 185.67 H 233.25 V 183.00 H 235.03 V 180.33 H 235.61 V 177.67 H 236.51 V 175.00 H 237.80 V 172.33 H 239.39 V 169.67 H 239.44 V 167.00 H 240.09 V 164.33 H 250.58 V 161.67 H 255.30 V 159.00 H 262.97 V 156.33 H 266.88 V 153.67 H 319.05 V 151.00 H 346.75 V 148.33 H 352.69 V 145.67 H 380.14 V 143.00 H 421.06 V 140.33 H 810" fill="none" stroke="#50b9ff" stroke-width="3" stroke-linejoin="round"/>
+<text x="35" y="265" text-anchor="start" font-size="20" font-weight="700" fill="#f2f6fd">Pi-Bolt</text>
+<text x="1004" y="266" text-anchor="end" font-size="22" font-weight="700" fill="#50dbbd">23 / 24</text>
+<rect x="206.00" y="287.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<rect x="206.00" y="223.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<path d="M 206 287 H 216.25 V 284.33 H 217.66 V 281.67 H 221.42 V 279.00 H 222.47 V 276.33 H 223.46 V 273.67 H 223.66 V 271.00 H 224.37 V 268.33 H 224.74 V 265.67 H 224.81 V 263.00 H 226.12 V 260.33 H 227.99 V 257.67 H 234.60 V 255.00 H 234.97 V 252.33 H 237.33 V 249.67 H 239.22 V 247.00 H 245.86 V 244.33 H 251.88 V 241.67 H 253.12 V 239.00 H 283.93 V 236.33 H 292.68 V 233.67 H 311.49 V 231.00 H 359.43 V 228.33 H 389.16 V 225.67 H 810 V 287 H 206 Z" fill="#50b9ff" opacity="0.16"/>
+<path d="M 206 287 H 216.25 V 284.33 H 217.66 V 281.67 H 221.42 V 279.00 H 222.47 V 276.33 H 223.46 V 273.67 H 223.66 V 271.00 H 224.37 V 268.33 H 224.74 V 265.67 H 224.81 V 263.00 H 226.12 V 260.33 H 227.99 V 257.67 H 234.60 V 255.00 H 234.97 V 252.33 H 237.33 V 249.67 H 239.22 V 247.00 H 245.86 V 244.33 H 251.88 V 241.67 H 253.12 V 239.00 H 283.93 V 236.33 H 292.68 V 233.67 H 311.49 V 231.00 H 359.43 V 228.33 H 389.16 V 225.67 H 810" fill="none" stroke="#50b9ff" stroke-width="3" stroke-linejoin="round"/>
+<text x="35" y="353" text-anchor="start" font-size="20" font-weight="700" fill="#f2f6fd">Codex CLI</text>
+<text x="1004" y="354" text-anchor="end" font-size="22" font-weight="700" fill="#50dbbd">24 / 24</text>
+<rect x="206.00" y="375.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<rect x="206.00" y="311.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<path d="M 206 375 H 224.58 V 372.33 H 228.80 V 369.67 H 231.13 V 367.00 H 233.72 V 364.33 H 239.54 V 361.67 H 241.74 V 359.00 H 243.39 V 356.33 H 243.54 V 353.67 H 243.58 V 351.00 H 244.66 V 348.33 H 245.92 V 345.67 H 248.66 V 343.00 H 248.70 V 340.33 H 248.78 V 337.67 H 248.89 V 335.00 H 257.05 V 332.33 H 259.11 V 329.67 H 262.39 V 327.00 H 275.72 V 324.33 H 280.03 V 321.67 H 354.85 V 319.00 H 367.80 V 316.33 H 435.83 V 313.67 H 436.99 V 311.00 H 810 V 375 H 206 Z" fill="#50b9ff" opacity="0.16"/>
+<path d="M 206 375 H 224.58 V 372.33 H 228.80 V 369.67 H 231.13 V 367.00 H 233.72 V 364.33 H 239.54 V 361.67 H 241.74 V 359.00 H 243.39 V 356.33 H 243.54 V 353.67 H 243.58 V 351.00 H 244.66 V 348.33 H 245.92 V 345.67 H 248.66 V 343.00 H 248.70 V 340.33 H 248.78 V 337.67 H 248.89 V 335.00 H 257.05 V 332.33 H 259.11 V 329.67 H 262.39 V 327.00 H 275.72 V 324.33 H 280.03 V 321.67 H 354.85 V 319.00 H 367.80 V 316.33 H 435.83 V 313.67 H 436.99 V 311.00 H 810" fill="none" stroke="#50b9ff" stroke-width="3" stroke-linejoin="round"/>
+<text x="35" y="441" text-anchor="start" font-size="20" font-weight="700" fill="#f2f6fd">OpenCode</text>
+<text x="1004" y="442" text-anchor="end" font-size="22" font-weight="700" fill="#50dbbd">6 / 24</text>
+<rect x="206.00" y="463.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<rect x="206.00" y="399.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<path d="M 206 463 H 281.03 V 460.33 H 281.40 V 457.67 H 292.68 V 455.00 H 294.16 V 452.33 H 317.65 V 449.67 H 318.71 V 447.00 H 810 V 463 H 206 Z" fill="#50b9ff" opacity="0.16"/>
+<path d="M 206 463 H 281.03 V 460.33 H 281.40 V 457.67 H 292.68 V 455.00 H 294.16 V 452.33 H 317.65 V 449.67 H 318.71 V 447.00 H 810" fill="none" stroke="#50b9ff" stroke-width="3" stroke-linejoin="round"/>
+<text x="35" y="529" text-anchor="start" font-size="20" font-weight="700" fill="#f2f6fd">Aider</text>
+<text x="1004" y="530" text-anchor="end" font-size="22" font-weight="700" fill="#50dbbd">17 / 24</text>
+<rect x="206.00" y="551.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<rect x="206.00" y="487.00" width="604.00" height="1.00" rx="0" fill="#31445b"/>
+<path d="M 206 551 H 255.39 V 548.33 H 256.25 V 545.67 H 268.08 V 543.00 H 268.27 V 540.33 H 272.65 V 537.67 H 274.09 V 535.00 H 275.07 V 532.33 H 276.74 V 529.67 H 281.60 V 527.00 H 289.76 V 524.33 H 291.47 V 521.67 H 296.10 V 519.00 H 298.61 V 516.33 H 299.75 V 513.67 H 303.38 V 511.00 H 351.32 V 508.33 H 359.70 V 505.67 H 810 V 551 H 206 Z" fill="#50b9ff" opacity="0.16"/>
+<path d="M 206 551 H 255.39 V 548.33 H 256.25 V 545.67 H 268.08 V 543.00 H 268.27 V 540.33 H 272.65 V 537.67 H 274.09 V 535.00 H 275.07 V 532.33 H 276.74 V 529.67 H 281.60 V 527.00 H 289.76 V 524.33 H 291.47 V 521.67 H 296.10 V 519.00 H 298.61 V 516.33 H 299.75 V 513.67 H 303.38 V 511.00 H 351.32 V 508.33 H 359.70 V 505.67 H 810" fill="none" stroke="#50b9ff" stroke-width="3" stroke-linejoin="round"/>
+<text x="35" y="594" text-anchor="start" font-size="17" font-weight="400" fill="#afc2db">Each strip goes from 0 to 24 passes. A flat line means no additional passes in that interval.</text>
+</g></svg>

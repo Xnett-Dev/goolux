@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 532" width="1040" height="532" role="img" aria-labelledby="title description">
+<title id="title">Verified outcomes and elapsed time</title><desc id="description">More passes are better. Lower times are faster. Times include failed attempts and timeouts.</desc>
+<rect width="100%" height="100%" rx="18" fill="#0b1423"/>
+<g font-family="DejaVu Sans, sans-serif" font-variant-numeric="tabular-nums">
+<text x="34" y="46" text-anchor="start" font-size="28" font-weight="700" fill="#f2f6fd">Verified outcomes and elapsed time</text>
+<text x="35" y="80" text-anchor="start" font-size="17" font-weight="400" fill="#afc2db">More passes are better. Lower times are faster. Times include failed attempts and timeouts.</text>
+<text x="190" y="132" text-anchor="start" font-size="17" font-weight="700" fill="#50dbbd">Pass</text>
+<text x="310" y="132" text-anchor="start" font-size="17" font-weight="700" fill="#ff95a1">Fail</text>
+<text x="406" y="132" text-anchor="start" font-size="17" font-weight="700" fill="#ffc574">Timeout</text>
+<text x="574" y="132" text-anchor="start" font-size="17" font-weight="700" fill="#50b9ff">Median</text>
+<text x="1005" y="132" text-anchor="end" font-size="17" font-weight="700" fill="#f2f6fd">p95</text>
+<text x="35" y="180" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">goolux a8</text>
+<text x="190" y="180" text-anchor="start" font-size="21" font-weight="700" fill="#50dbbd">22/24</text>
+<text x="310" y="180" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">2</text>
+<text x="406" y="180" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">0</text>
+<text x="574" y="180" text-anchor="start" font-size="19" font-weight="400" fill="#50b9ff">4.86 s</text>
+<rect x="679.00" y="168.00" width="200.00" height="9.00" rx="4" fill="#31445b"/>
+<rect x="679.00" y="168.00" width="10.79" height="9.00" rx="3" fill="#50b9ff"/>
+<rect x="734.66" y="163.00" width="4.00" height="19.00" rx="1" fill="#f2f6fd"/>
+<text x="1005" y="180" text-anchor="end" font-size="19" font-weight="400" fill="#f2f6fd">25.95 s</text>
+<text x="35" y="243" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">Pi-Bolt</text>
+<text x="190" y="243" text-anchor="start" font-size="21" font-weight="700" fill="#50dbbd">23/24</text>
+<text x="310" y="243" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">1</text>
+<text x="406" y="243" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">0</text>
+<text x="574" y="243" text-anchor="start" font-size="19" font-weight="400" fill="#50b9ff">3.77 s</text>
+<rect x="679.00" y="231.00" width="200.00" height="9.00" rx="4" fill="#31445b"/>
+<rect x="679.00" y="231.00" width="8.38" height="9.00" rx="3" fill="#50b9ff"/>
+<rect x="727.80" y="226.00" width="4.00" height="19.00" rx="1" fill="#f2f6fd"/>
+<text x="1005" y="243" text-anchor="end" font-size="19" font-weight="400" fill="#f2f6fd">22.86 s</text>
+<text x="35" y="306" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">Codex CLI</text>
+<text x="190" y="306" text-anchor="start" font-size="21" font-weight="700" fill="#50dbbd">24/24</text>
+<text x="310" y="306" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">0</text>
+<text x="406" y="306" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">0</text>
+<text x="574" y="306" text-anchor="start" font-size="19" font-weight="400" fill="#50b9ff">6.36 s</text>
+<rect x="679.00" y="294.00" width="200.00" height="9.00" rx="4" fill="#31445b"/>
+<rect x="679.00" y="294.00" width="14.13" height="9.00" rx="3" fill="#50b9ff"/>
+<rect x="753.10" y="289.00" width="4.00" height="19.00" rx="1" fill="#f2f6fd"/>
+<text x="1005" y="306" text-anchor="end" font-size="19" font-weight="400" fill="#f2f6fd">34.25 s</text>
+<text x="35" y="369" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">OpenCode</text>
+<text x="190" y="369" text-anchor="start" font-size="21" font-weight="700" fill="#50dbbd">6/24</text>
+<text x="310" y="369" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">0</text>
+<text x="406" y="369" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">18</text>
+<text x="574" y="369" text-anchor="start" font-size="19" font-weight="400" fill="#50b9ff">90.16 s</text>
+<rect x="679.00" y="357.00" width="200.00" height="9.00" rx="4" fill="#31445b"/>
+<rect x="679.00" y="357.00" width="200.00" height="9.00" rx="3" fill="#50b9ff"/>
+<rect x="877.00" y="352.00" width="4.00" height="19.00" rx="1" fill="#f2f6fd"/>
+<text x="1005" y="369" text-anchor="end" font-size="19" font-weight="400" fill="#f2f6fd">90.27 s</text>
+<text x="35" y="432" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">Aider</text>
+<text x="190" y="432" text-anchor="start" font-size="21" font-weight="700" fill="#50dbbd">17/24</text>
+<text x="310" y="432" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">7</text>
+<text x="406" y="432" text-anchor="start" font-size="20" font-weight="400" fill="#f2f6fd">0</text>
+<text x="574" y="432" text-anchor="start" font-size="19" font-weight="400" fill="#50b9ff">10.90 s</text>
+<rect x="679.00" y="420.00" width="200.00" height="9.00" rx="4" fill="#31445b"/>
+<rect x="679.00" y="420.00" width="24.23" height="9.00" rx="3" fill="#50b9ff"/>
+<rect x="727.89" y="415.00" width="4.00" height="19.00" rx="1" fill="#f2f6fd"/>
+<text x="1005" y="432" text-anchor="end" font-size="19" font-weight="400" fill="#f2f6fd">22.90 s</text>
+<text x="35" y="492" text-anchor="start" font-size="17" font-weight="400" fill="#afc2db">Bars show medians on a 0–90 s scale. The white mark shows p95, the second slowest of 24 trials.</text>
+</g></svg>
