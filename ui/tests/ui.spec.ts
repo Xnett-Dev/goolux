@@ -408,7 +408,7 @@ test('every page opens, and two models can be compared', async ({ page }) => {
   await page.getByLabel('The fact').fill('Blue')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.locator('.item')).toContainText('favourite colour')
-  await page.getByRole('navigation').getByRole('button', { name: /New session/ }).click()
+  await page.getByRole('navigation').getByTitle('New session (Ctrl+N)', { exact: true }).click()
   await page.getByRole('button', { name: 'Compare models' }).click()
   await page.getByLabel('Question').fill('Hi both')
   await page.getByLabel('qwen3-coder:30b').check()

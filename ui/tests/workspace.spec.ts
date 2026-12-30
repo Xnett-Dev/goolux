@@ -147,7 +147,7 @@ test('the session manager shows each session and opens it in a tab or beside', a
   await expect(settings.getByRole('checkbox')).not.toBeChecked()
   await page.screenshot({ path: 'test-results/session-manager.png' })
   await settings.getByRole('button', { name: 'Cancel' }).click()
-  const tabsBefore = await (async () => { await page.getByRole('navigation').getByRole('button', { name: 'New session' }).click(); return tabs(page).count() })()
+  const tabsBefore = await (async () => { await page.getByRole('navigation').getByTitle('New session (Ctrl+N)', { exact: true }).click(); return tabs(page).count() })()
   await page.getByRole('navigation').getByRole('button', { name: 'Sessions', exact: true }).click()
   await table.getByRole('row').filter({ hasText: 'Tab two' }).getByRole('button', { name: 'Open in a new tab' }).click()
   await expect(tabs(page)).toHaveCount(tabsBefore + 1)
