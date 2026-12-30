@@ -8,6 +8,7 @@
 patch and check the test results before accepting the answer. goolux is an Apache-2.0 project from
 [Xnett-Dev](https://github.com/Xnett-Dev). Bring a model server or choose a supported provider.
 
+**[Official website — goolux.ai](https://goolux.ai/)** ·
 **[Download 0.1.0a8 for Linux](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a8)** ·
 [Quick start](#quick-start) · [Screenshots](#how-it-looks) · [Benchmarks](#benchmarks) ·
 [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
