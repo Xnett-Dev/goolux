@@ -2,7 +2,7 @@
 .github/workflows/release.yml	Source and shared state paths	07202c1bd96592c4830856edd8eb8b0724ae25863aadee1f379bbae2909f5368
 .gitignore	Stable Python package namespace and command alias	f6270e33095bcad8b944cb966c0138b2dc7b3471babab12e63630328758e5fb3
 CHANGELOG.md	Historical evidence	05a8633bf2fd681596c32eace94ab5881c8dc00364564c4cb93904f0b58a1964
-README.md	Existing upstreams, upgrade instructions and benchmark history	937d895b0ecbedc184823af2ec1ac2b38ca32389cd5eac2592aab9354611106a
+README.md	Existing upstreams, upgrade instructions and benchmark history	a29db3cb532252d98870be40728a687e3dd1407c89a37eea6d8fd37c15126f5f
 bench/README.md	Previous build comparison and parser fixtures	dadf8747ee43aeefba7f1a184e5d526269900ec518ed4e9b59e435c86318626a
 bench/adapters/goolux.py	Previous build comparison and parser fixtures	b6b7f31789aaa2ec357d84d580421230131467a0880a1562ef0dbbfd78fbc17e
 bench/run.py	Previous build comparison and parser fixtures	9ee29f4e86c281e0612979d0f45f11ae0f58fd74c3b5e2e2ce4691a158328489
@@ -81,7 +81,7 @@ packaging/in-container.sh	Package migration, CLI aliases, source paths and build
 packaging/sync-profiles.sh	Fallback for existing local library checkouts	b3c7b169346af912bb52b47e59caa5bae29d0823694e5cc4e25e3729dd056e16
 packaging/sync-skills.sh	Fallback for existing local library checkouts	8022e2130cc15ef1aa4373c15d3ad04f35fe2e4d441e1d07469cd27c6368886b
 packaging/test-deb.sh	Package migration, CLI aliases, source paths and build cache	077ace71d06a30d9b4e2c50d941246ef8330feff48c4fc8944ac837842d91a47
-packaging/test-upgrade.sh	Package migration, CLI aliases, source paths and build cache	9b4c102ebbf749a74339991d6ac8ca209a21f5c8470d686bf9596a274271ba49
+packaging/test-upgrade.sh	Package migration, CLI aliases, source paths and build cache	fd8e889be6394ab0556dd608737c4e82746606682df7e41aa5f2604e8c937e21
 pyproject.toml	Stable Python package namespace and command alias	b599f116fb92f8f80ff5e5b8835265bf3a8f7a7ec47868499b08ca407cf70f34
 src/xnloom/brand.py	Stable v1 wire identity	96b4670019496e02827f66c9c1c196d282969efb03ec7094cd75ba1f81b61ce5
 src/xnloom/care.py	Existing data, backup and keyring contracts	bf88174e93851842cd401ad92cb4c17815f26e07517d6b6d7e325b01b6da0ef2

@@ -90,10 +90,10 @@ function Tile({ pane, tab, change, many }: { pane: Pane; tab: Tab; change: Chang
   const row = pane.session ? s.sessions.find(x => x.id === pane.session) : undefined
   const folder = s.workspaces.find(w => w.id === (pane.kind === 'chat' ? (pane.session ? row?.workspace_id : s.workspace?.id) : pane.workspace ?? s.folder?.id)) ?? null
   const scope = useMemo<State>(() => pane.kind !== 'chat' ? { ...s, folder } : {
-    ...s, folder, session: pane.session ?? null,
+    ...s, folder, session: pane.session ?? null, ...s.draftFor(pane.id, pane.session),
     // A session shown in another pane is brought forward there; any other opens here.
     open: id => { const at = id ? sessionTab(desk, id) : null; if (at && at.pane !== pane.id) s.open(id); else { set({ session: id }); s.go('home') } },
-  }, [s, folder, pane.kind, pane.session, desk]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s, folder, pane.id, pane.kind, pane.session, desk]) // eslint-disable-line react-hooks/exhaustive-deps
   useAttached(pane.kind === 'chat' ? pane.session ?? null : null)
   const [over, setOver] = useState(false)
   const [Icon] = [KINDS[pane.kind][1]]

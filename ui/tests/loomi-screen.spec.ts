@@ -12,6 +12,12 @@ const open = async (page: Page) => {
   return problems
 }
 const ask = async (page: Page, text: string) => { await page.getByLabel('Message', { exact: true }).fill(text); await page.keyboard.press('Enter') }
+// All tabs use the same single-slot test model. Wait for cancellation before closing the page.
+const stopAnswer = async (page: Page) => {
+  await page.getByLabel('Stop', { exact: true }).click()
+  await expect(page.getByText('Stopped', { exact: true })).toBeVisible()
+  await expect(page.locator('.status-card')).toHaveCount(0)
+}
 const settings = async (page: Page) => {
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click()
   await page.locator('#settings-mascot').scrollIntoViewIfNeeded()
@@ -63,8 +69,7 @@ test('a running answer has one small Mascot, the brief line over the technical o
   expect(new Set(samples.map(s => s[0])).size).toBe(1)
   expect(new Set(samples.map(s => s[1])).size).toBe(1)
   await page.screenshot({ path: 'test-results/mascot-chat.png' })
-  await page.getByLabel('Stop', { exact: true }).click()
-  await expect(card).toHaveCount(0)
+  await stopAnswer(page)
   await expect(banner).toHaveAttribute('data-visual', 'idle')
   await expect(banner.locator('.gx-cursor')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/cancelled.png' })
@@ -91,7 +96,7 @@ test('a session that works behind another tab shows Mascot in its tab', async ({
   await expect(tab).toHaveAttribute('title', /Thinking\.\.\.|Composing the reply|Running a tool|Waiting in/)
   await page.screenshot({ path: 'test-results/mascot-tabs.png' })
   await tab.click()
-  await page.getByLabel('Stop', { exact: true }).click()
+  await stopAnswer(page)
   expect(problems).toEqual([])
 })
 
@@ -133,7 +138,7 @@ test('the settings change Mascot, are kept, and follow reduced motion', async ({
   await expect(page.locator('.status-card .pulse')).toBeVisible()
   await expect(page.locator('.status-card svg.mascot')).toHaveCount(0)
   await expect(page.locator('.status-card .status-text')).toHaveText('Writing the answer')
-  await page.getByLabel('Stop', { exact: true }).click()
+  await stopAnswer(page)
   await page.evaluate(() => localStorage.removeItem('loomi'))
   expect(problems).toEqual([])
 })
@@ -151,7 +156,7 @@ test('on a phone, Mascot fits the welcome screen and the settings without sidewa
   await expect(page.locator('.status-card svg.mascot')).toBeVisible()
   expect(await wide()).toBeLessThanOrEqual(0)
   await page.screenshot({ path: 'test-results/mascot-phone-chat.png' })
-  await page.getByLabel('Stop', { exact: true }).click()
+  await stopAnswer(page)
   await page.getByLabel('Open the menu').click()
   await page.locator('nav.side').getByRole('button', { name: 'Settings', exact: true }).click()
   await page.locator('#settings-mascot').scrollIntoViewIfNeeded()

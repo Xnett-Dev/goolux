@@ -36,8 +36,25 @@ test('tabs and split panes each hold their own session, and are kept', async ({ 
 
   // Split beside: a new session in its own pane, with the first still there.
   await split(page, 'Beside it', 'Chat')
-  await say(pane(page, 'New session'), 'Right side')
+  // Typing into one split must neither copy the draft nor move focus to the other.
+  const right = pane(page, 'New session').getByLabel('Message', { exact: true })
+  const left = pane(page, 'Tab one').getByLabel('Message', { exact: true })
+  await right.fill('Right side')
+  await expect(right).toHaveValue('Right side')
+  await expect(left).toHaveValue('')
+  await expect(right).toBeFocused()
+  await left.fill('Left draft')
+  await expect(left).toBeFocused()
+  await tabs(page).filter({ hasText: 'Tab two' }).click()
+  await expect(page.getByLabel('Message', { exact: true })).toHaveValue('')
+  await tabs(page).filter({ hasText: 'Tab one' }).click()
+  await expect(left).toHaveValue('Left draft')
+  await expect(right).toHaveValue('Right side')
+  await right.click()
+  await page.keyboard.press('Enter')
   await expect(pane(page, 'Right side').getByText('You said: Right side')).toBeVisible()
+  await expect(pane(page, 'Right side').getByLabel('Message', { exact: true })).toHaveValue('')
+  await expect(left).toHaveValue('Left draft')
   await expect(pane(page, 'Tab one').getByText('You said: Tab one')).toBeVisible()
   await page.screenshot({ path: 'test-results/split.png' })
 

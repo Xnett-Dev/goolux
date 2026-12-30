@@ -4,7 +4,9 @@ import type { Agent, Info, Model, Profile, SessionRow, Settings, Skill, ToolRow,
 
 export type Page = 'home' | 'sessions' | 'projects' | 'skills' | 'models' | 'memory' | 'settings' | 'compare' | 'agents' | 'approvals'
 export type Tab = 'files' | 'changes' | 'terminal'
-export interface State {
+export type Draft = { draft: string; setDraft: (text: string) => void }
+export interface State extends Draft {
+  draftFor: (pane: string, session?: string | null) => Draft
   settings: Settings; profile: Profile; remote: boolean
   /** Connected over SSH to goolux on another computer of the person's own: its folders and its shell are theirs too. */
   ssh: boolean
@@ -17,7 +19,7 @@ export interface State {
   go: (page: Page) => void; open: (session: string | null) => void
   /** A session in a tab of its own, or beside the pane in front; where it is shown already, it is brought forward there. */
   openTab?: (session: string, beside?: boolean) => void; pickWorkspace: (w: Workspace | null) => void; pickModel: (m: string) => void; pickAgent: (a: string) => void
-  connect: (name: string) => void; fail: (e: unknown) => void; draft: string; setDraft: (text: string) => void
+  connect: (name: string) => void; fail: (e: unknown) => void
   can: (capability: string) => boolean
   /** The folder in use here: the open session's, or the one chosen for the next. */
   folder: Workspace | null

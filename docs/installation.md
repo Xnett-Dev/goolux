@@ -22,7 +22,7 @@ the release they were built for: a package for Ubuntu 24.04 does not install on 
 
 Upgrading an existing installation? Follow [the migration steps](#upgrading-from-xnloom) before installing.
 
-For the [0.1.0a7 alpha](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a7), use a fresh download folder. Choose the two files for your distribution from the same
+For the [0.1.0a8 alpha](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a8), use a fresh download folder. Choose the two files for your distribution from the same
 release, or only the core package on EL10. For a terminal-only installation, omit the desktop package.
 Check the files against SHA256SUMS before installation. The download names use dots where the package
 manager displays a tilde. A historical development package may sort above an alpha. Check the proposed

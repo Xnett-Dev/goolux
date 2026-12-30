@@ -83,6 +83,34 @@ def test_a_stream_lets_go_of_what_came_last_soon_after_it(server, model, project
     assert server.events(task)[-1]["type"] == "finished"
 
 
+def test_replayed_approval_also_in_live_queue_gets_one_event_and_a_webkit_nudge(server, harness, model, project, monkeypatch):
+    monkeypatch.setenv("HOME", str(project.parent))
+    model.answer = lambda r: "done" if r["messages"][-1]["role"] == "tool" else {"tool": "open_folder", "arguments": {"path": project.name}}
+    _, task = server.say("open it")
+    approval = server.events(task, until="approval")[-1]
+    listen = harness.listen
+
+    def overlap(task_id, tell):
+        # The same approval reaches the new listener before the stream reads its stored copy.
+        leave = listen(task_id, tell)
+        tell(approval)
+        return leave
+
+    monkeypatch.setattr(harness, "listen", overlap)
+    with server.stream("GET", f"{BASE}/tasks/{task}/events", params={"after": approval["seq"] - 1}, timeout=20) as response:
+        lines = response.iter_lines()
+        try:
+            assert next(lines) == f"id: {approval['seq']}"
+            assert next(lines) == "event: approval"
+            assert json.loads(next(lines).removeprefix("data: ")) == approval
+            assert next(lines) == ""
+            assert next(lines) == ":"  # The immediate flush comment, before the idle heartbeat.
+        finally:
+            server.ok("POST", f"/approvals/{approval['data']['approval']['id']}", json={"decision": "deny"})
+        events = [line for line in lines if line.startswith("event: ")]
+    assert "event: approval" not in events and events[-1] == "event: finished"
+
+
 def test_the_text_before_a_pause_of_the_model_is_sent_without_waiting_for_more(server, model, harness):
     go_on = threading.Event()
 

@@ -1,0 +1,146 @@
+[
+  {
+    "harness": "goolux",
+    "run": 1,
+    "cold_ms": 3511.989,
+    "warm_ms": 708.509
+  },
+  {
+    "harness": "goolux-b",
+    "run": 1,
+    "cold_ms": 2212.591,
+    "warm_ms": 595.772
+  },
+  {
+    "harness": "goolux-b",
+    "run": 2,
+    "cold_ms": 4009.176,
+    "warm_ms": 805.396
+  },
+  {
+    "harness": "goolux",
+    "run": 2,
+    "cold_ms": 4265.315,
+    "warm_ms": 706.67
+  },
+  {
+    "harness": "goolux",
+    "run": 3,
+    "cold_ms": 3568.544,
+    "warm_ms": 509.338
+  },
+  {
+    "harness": "goolux-b",
+    "run": 3,
+    "cold_ms": 5157.251,
+    "warm_ms": 665.177
+  },
+  {
+    "harness": "goolux-b",
+    "run": 4,
+    "cold_ms": 3047.322,
+    "warm_ms": 1410.794
+  },
+  {
+    "harness": "goolux",
+    "run": 4,
+    "cold_ms": 4611.384,
+    "warm_ms": 267.833
+  },
+  {
+    "harness": "goolux",
+    "run": 5,
+    "cold_ms": 2644.527,
+    "warm_ms": 370.43
+  },
+  {
+    "harness": "goolux-b",
+    "run": 5,
+    "cold_ms": 2344.314,
+    "warm_ms": 769.237
+  },
+  {
+    "harness": "goolux-b",
+    "run": 6,
+    "cold_ms": 3503.745,
+    "warm_ms": 637.859
+  },
+  {
+    "harness": "goolux",
+    "run": 6,
+    "cold_ms": 2804.556,
+    "warm_ms": 1209.822
+  },
+  {
+    "harness": "goolux",
+    "run": 7,
+    "cold_ms": 5374.667,
+    "warm_ms": 977.199
+  },
+  {
+    "harness": "goolux-b",
+    "run": 7,
+    "cold_ms": 2806.071,
+    "warm_ms": 411.658
+  },
+  {
+    "harness": "goolux-b",
+    "run": 8,
+    "cold_ms": 2957.066,
+    "warm_ms": 532.503
+  },
+  {
+    "harness": "goolux",
+    "run": 8,
+    "cold_ms": 2010.493,
+    "warm_ms": 360.84
+  },
+  {
+    "harness": "goolux",
+    "run": 9,
+    "cold_ms": 2490.136,
+    "warm_ms": 513.567
+  },
+  {
+    "harness": "goolux-b",
+    "run": 9,
+    "cold_ms": 3225.187,
+    "warm_ms": 769.166
+  },
+  {
+    "harness": "goolux-b",
+    "run": 10,
+    "cold_ms": 4786.311,
+    "warm_ms": 622.231
+  },
+  {
+    "harness": "goolux",
+    "run": 10,
+    "cold_ms": 4076.741,
+    "warm_ms": 568.813
+  },
+  {
+    "harness": "goolux",
+    "run": 11,
+    "cold_ms": 3190.535,
+    "warm_ms": 1100.482
+  },
+  {
+    "harness": "goolux-b",
+    "run": 11,
+    "cold_ms": 4217.759,
+    "warm_ms": 359.849
+  },
+  {
+    "harness": "goolux-b",
+    "run": 12,
+    "cold_ms": 2640.116,
+    "warm_ms": 782.456
+  },
+  {
+    "harness": "goolux",
+    "run": 12,
+    "cold_ms": 1911.567,
+    "warm_ms": 318.021
+  }
+]

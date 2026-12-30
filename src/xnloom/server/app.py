@@ -949,13 +949,13 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         leave = harness.listen(task_id, lambda event: loop.call_soon_threadsafe(queue.put_nowait, event))
 
         async def stream():
-            seq = after
+            seq, sent = after, False
             try:
                 # Listening began first, so an event is in the stored part, in the queue, or in both; seq drops the copy.
                 pending = await run_in_threadpool(harness.store.events, task_id, after)
                 done = (await run_in_threadpool(harness.store.task, task_id))["status"] in FINISHED
                 while True:
-                    sent = False
+                    # A duplicate from the live queue must not cancel the flush owed to WebKit.
                     for event in pending:
                         if event["seq"] > seq:
                             seq, sent = event["seq"], True
@@ -968,6 +968,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
                             continue
                         except TimeoutError:
                             yield NUDGE
+                            sent = False
                     # The status is stored a moment before the last event: a task that looks done may still owe it.
                     try:
                         pending = [await asyncio.wait_for(queue.get(), 2 if done else 15)]

@@ -1,5 +1,16 @@
 # Changes
 
+## 0.1.0a8 · 30 December 2026
+
+- Update the desktop dependencies to zbus 5.19.2 and zvariant 5.15.2 for RUSTSEC-2026-0740 and RUSTSEC-2026-0741.
+- Keep the end of the answer visible as the status card closes in WebKit. Scrolling up still pauses following.
+- Keep unsent chat text separate in each split pane and conversation when switching tabs.
+- Show pending approvals promptly in WebKit when a live update also arrives in the saved event history.
+- See the [local comparison](docs/benchmarks/a8/README.md) for 108 measured attempts, startup times,
+  token counts, pinned versions, raw numeric data and reproducible charts.
+- Follow the new desktop and terminal walkthroughs in the [README](README.md#how-it-looks).
+  Package tests now cover upgrades from the previous alpha as well as the previous product name.
+
 ## 0.1.0a7 · 28 December 2026
 
 - Rename the application to goolux, by Xnett. The desktop, web, terminal and command line share a blue mascot,

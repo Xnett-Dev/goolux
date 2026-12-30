@@ -1,5 +1,5 @@
 import { Brain, Check, ChevronDown, Gauge, Image, Paperclip, SendHorizontal, Server, SlidersHorizontal, Square, Terminal, X } from 'lucide-react'
-import { type ClipboardEvent, useEffect, useRef, useState } from 'react'
+import { type ClipboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Picture, type Session, type Thinking, active, changed, isDevice } from './api'
 import { Light } from './App'
 import { useLook } from './appearance'
@@ -69,7 +69,12 @@ export default function Composer({ session, running }: { session?: Session; runn
     box.style.height = 'auto'
     box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`
   }, [s.draft, look])
-  useEffect(() => { if (s.draft) area.current!.focus() }, [s.draft])
+  // A card or image action can insert text. Restoring panes must not steal keyboard focus.
+  const previousDraft = useRef(s.draft)
+  useLayoutEffect(() => {
+    if (s.draft && s.draft !== previousDraft.current) area.current!.focus()
+    previousDraft.current = s.draft
+  }, [s.draft])
 
   // Register each read immediately. Send may happen before the next render or the preview.
   const select = (files: Attachment[]) => {
