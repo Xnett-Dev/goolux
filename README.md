@@ -10,6 +10,7 @@ patch and check the test results before accepting the answer. goolux is an Apach
 
 **[Official website — goolux.ai](https://goolux.ai/)** ·
 **[Download 0.1.0a8 for Linux](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a8)** ·
+**[Desktop demo (35 s)](https://goolux.ai/captures/desktop-a8.mp4)** ·
 [Quick start](#quick-start) · [Screenshots](#how-it-looks) · [Benchmarks](#benchmarks) ·
 [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -69,13 +70,16 @@ test results. A model can answer without verifying a change.
 
 ## How it looks
 
-These captures come from the signed Fedora 45 candidate for **0.1.0a8**.
+These screenshots come from the signed Fedora 45 candidate for **0.1.0a8**.
 Both use a fresh profile and a scripted local model.
 The [benchmark](#benchmarks) uses a real model in a separate run.
 
 ### Desktop
 
-![The native goolux desktop window in standalone mode with a local model, project actions and a context sidebar](docs/images/goolux-desktop.png)
+**[Watch the desktop demo](https://goolux.ai/captures/desktop-a8.mp4)** (0.1.0a8, 35 seconds).
+A local Qwen4-35B-A3B model reads `price.txt` and calculates the cost of three items.
+
+[![Watch the demo of the native goolux desktop window in standalone mode with a local model, project actions and a context sidebar](docs/images/goolux-desktop.png)](https://goolux.ai/captures/desktop-a8.mp4)
 
 ### Terminal
 
