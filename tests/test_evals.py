@@ -415,7 +415,12 @@ def test_the_ansible_judge(tmp_path):
 
 def test_compiled_licence_text_is_required_and_version_specific(tmp_path):
     notices = _load_packaging("notices")
-    assert len(notices.SUPPLEMENTS) == 26
+    assert len(notices.SUPPLEMENTS) == 28
+    for name in ("objc2-core-services", "objc2-security"):
+        licence = "Zlib OR Apache-2.0 OR MIT"
+        assert notices.SUPPLEMENTS["cargo", name, "0.3.2", licence] == "objc"
+        with pytest.raises(SystemExit, match="missing licence text"):
+            notices.compiled("cargo", name, "0.3.3", licence, tmp_path)
     for key in notices.SUPPLEMENTS:
         text, = notices.compiled(*key, tmp_path)[-1]
         assert len(text) > 1000
