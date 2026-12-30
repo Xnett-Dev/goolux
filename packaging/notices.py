@@ -103,7 +103,7 @@ SUPPLEMENTS = {
     ("cargo", "objc2-exception-helper", "0.1.1", "Zlib OR Apache-2.0 OR MIT"): "objc",
     ("cargo", "dispatch2", "0.3.1", "Zlib OR Apache-2.0 OR MIT"): "objc",
     **{("cargo", "objc2-" + name, "0.3.2", "Zlib OR Apache-2.0 OR MIT"): "objc" for name in (
-        "app-kit", "core-foundation", "core-graphics", "io-surface", "quartz-core", "uniform-type-identifiers", "web-kit"
+        "app-kit", "core-foundation", "core-graphics", "core-services", "io-surface", "quartz-core", "security", "uniform-type-identifiers", "web-kit"
     )},
     ("npm", "qrcode-generator", "2.0.4", "MIT"): "qr",
     ("cargo", "alloc-stdlib", "0.3.0", "BSD-3-Clause"): "alloc",
