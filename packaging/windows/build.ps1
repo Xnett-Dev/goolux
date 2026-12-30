@@ -20,13 +20,14 @@ try {
     $runtime = New-Item -ItemType Directory -Path desktop/build/runtime
     $env:PYTHONUTF8 = '1'
     python packaging/windows/runtime.py $runtime.FullName $Arch
-    python -m pip install --disable-pip-version-check --no-compile --target "$runtime/site" '.[server,mcp]'
+    python -m pip wheel -w desktop/build/wheels '.[server,mcp]'
+    python -m pip install --disable-pip-version-check --no-index --no-compile --target "$runtime/site" --find-links desktop/build/wheels "goolux[server,mcp]==$Version"
     python packaging/notices.py . "$runtime/THIRD-PARTY.txt" desktop
     Copy-Item LICENSE "$runtime/GOOLUX-LICENSE.txt"
     Copy-Item NOTICE "$runtime/NOTICE"
-    $reported = & "$runtime/python.exe" -I -X utf8 -m xnloom --version
+    $reported = & "$runtime/python.exe" -I -B -X utf8 -m xnloom --version
     if ($reported -cne "goolux $Version") { throw 'Packaged Core version mismatch.' }
-    & "$runtime/python.exe" -I -X utf8 -c 'from xnloom.server import app; from xnloom.windows import seal, unseal; assert unseal(seal("probe")) == "probe"'
+    & "$runtime/python.exe" -I -B -X utf8 -c 'from xnloom.server import app; from xnloom.windows import seal, unseal; assert unseal(seal("probe")) == "probe"'
     @{version=$Version; nativeVersion=$NativeVersion; commit=$commit; arch=$Arch} |
         ConvertTo-Json | Set-Content "$runtime/release.json" -Encoding utf8NoBOM
     Set-Location desktop

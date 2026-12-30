@@ -63,7 +63,10 @@ jobs:
         run: |
           python -m venv .venv
           source .venv/bin/activate
-          python -m pip install '.[server,keyring,mcp]' 'pyinstaller>=6.12,<7'
+          python -m pip wheel -w wheels '.[server,keyring,mcp]'
+          python -m pip install --no-index --find-links wheels "goolux[server,keyring,mcp]==$GOOLUX_VERSION"
+          python -m pip install 'pyinstaller>=6.12,<7'
+          export RUSTFLAGS="--remap-path-prefix=$PWD=/src --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$HOME=/build"
           bash packaging/macos/build.sh
           python -m pip install pytest
           python packaging/desktop_check.py "$GOOLUX_VERSION" dist/mac-build.*/"Test Install/goolux.app/Contents/Helpers/runtime/goolux"

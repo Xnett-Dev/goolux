@@ -36,10 +36,36 @@ fn server() -> Result<Server, String> {
     serde_json::from_slice(&done.stdout).map_err(|_| "The harness gave no address.".to_string())
 }
 
+// A new macOS webview can remain blank before the first IPC request.
+// Only retry that initial navigation. Never interrupt a slow Core or a live chat.
+#[cfg(target_os = "macos")]
+static WINDOW_CONNECTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[cfg(target_os = "macos")]
+fn watch_initial_navigation(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        use std::sync::atomic::Ordering;
+        std::thread::sleep(std::time::Duration::from_secs(8));
+        if !WINDOW_CONNECTED.load(Ordering::Acquire) {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || {
+                if !WINDOW_CONNECTED.load(Ordering::Acquire) {
+                    if let Some(window) = handle.get_webview_window("main") {
+                        eprintln!("Retrying initial navigation before the first Core request.");
+                        let _ = window.reload();
+                    }
+                }
+            });
+        }
+    });
+}
+
 #[cfg(not(windows))]
 /// Prefer the CLI packaged alongside the window over the one on PATH.
 #[tauri::command(async)]
 fn server() -> Result<Server, String> {
+    #[cfg(target_os = "macos")]
+    WINDOW_CONNECTED.store(true, std::sync::atomic::Ordering::Release);
     let command = brand::text("command");
     let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(command))).filter(|p| p.is_file());
     let program = if cfg!(target_os = "macos") {
@@ -114,6 +140,8 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![server, pick_folder, open_link])
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            watch_initial_navigation(app.handle().clone());
             if let Err(e) = tray(app) {
                 eprintln!("{}: no tray icon: {e}", brand::part("desktop"));
             }
