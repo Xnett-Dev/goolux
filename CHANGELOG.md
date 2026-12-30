@@ -5,6 +5,7 @@
 - Choose Team in chat to follow workers side by side. Guide one worker or stop it without losing the others.
 - Add native Windows x64 and Apple Silicon build candidates with the same version and source checks as Linux.
 - Retry a stalled macOS launch once before window setup begins.
+- Keep the new chat box compact and its controls within reach on small screens.
 
 ## 0.1.0a8 · 30 December 2026
 

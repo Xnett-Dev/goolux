@@ -41,3 +41,6 @@
   .composer .has-team .team-mode > svg:first-child { display: block; }
   .composer .has-team .pick { padding-inline: var(--s0); }
 }
+@media (max-width: 355px) {
+  .composer .tools.has-team.with-thinking { gap: 0; }
+}

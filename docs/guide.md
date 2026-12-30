@@ -38,6 +38,7 @@ On a supporting server, tap the gauge next to the model in the message box to ch
 **Auto** follows the server or assistant default. **Fast** asks to skip thinking, **Smart** asks to think before answering,
 and **Deep** allows more room to think when available. Support depends on the model. You can set this before the first
 message or change it between answers. The button shows your choice until you return to Auto.
+On narrow phones the controls sit closer together. Scroll inside the menu to see all choices.
 
 `auto` classifies the request (code, reasoning, summary, chat, image), leaves out the models that cannot do it, and says which one
 it took and why. Choose one yourself with `--model provider/model`, per session in the app, or as the standard under Models.

@@ -13,7 +13,7 @@
 .chat-start .intro { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .home.chat-start > .dock { position: static; margin: 0; padding: 0; max-width: var(--compose-width); background: none; }
 .home.chat-start .composer { border-radius: calc(2 * var(--r-xl)); }
-.home.chat-start .composer textarea { min-height: 3.5em; }
+.home.chat-start .composer textarea { min-height: 2em; }
 /* Composer menus open upwards. Leave room for the header above a new message. */
 .chat-start .composer .tools .menu { max-height: min(30vh, calc(320px * var(--zoom))); }
 .home.chat-start .cards {
@@ -47,7 +47,7 @@
 @media (max-width: 760px), (max-height: 640px) {
   .home.chat-start { padding-block: clamp(var(--s3), 5vh, var(--s8)) var(--s3); }
   .home.chat-start .hero-name h1 { max-width: 52%; }
-  .home.chat-start .composer textarea { min-height: 2em; }
+  .chat-start .composer .tools .menu { max-height: min(24vh, calc(320px * var(--zoom))); }
 }
 
 @media (max-height: 610px) {
