@@ -1,0 +1,226 @@
+[
+ {
+  "harness": "goolux-session",
+  "case": "read-a-value",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 3.55,
+  "proxy_s": 2.915,
+  "busy_s": 0.0,
+  "outside_s": 0.635,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 2793,
+    "tokens_out": 53,
+    "tokens_cached": 0,
+    "ttft_ms": 1643,
+    "generation_tps": 108.72974385781495
+   },
+   {
+    "tokens_in": 2995,
+    "tokens_out": 49,
+    "tokens_cached": 2845,
+    "ttft_ms": 322,
+    "generation_tps": 109.2102958006366
+   }
+  ]
+ },
+ {
+  "harness": "goolux-session",
+  "case": "small-edit",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 4.325,
+  "proxy_s": 3.424,
+  "busy_s": 0.0,
+  "outside_s": 0.901,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2826,
+    "tokens_out": 38,
+    "tokens_cached": 854,
+    "ttft_ms": 1300,
+    "generation_tps": 114.15489894206176
+   },
+   {
+    "tokens_in": 2891,
+    "tokens_out": 60,
+    "tokens_cached": 2864,
+    "ttft_ms": 321,
+    "generation_tps": 117.87528794535382
+   },
+   {
+    "tokens_in": 2980,
+    "tokens_out": 26,
+    "tokens_cached": 2950,
+    "ttft_ms": 269,
+    "generation_tps": 115.06844270972374
+   },
+   {
+    "tokens_in": 3065,
+    "tokens_out": 18,
+    "tokens_cached": 3006,
+    "ttft_ms": 266,
+    "generation_tps": 106.69947152379399
+   }
+  ]
+ },
+ {
+  "harness": "goolux-session",
+  "case": "small-edit",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 5.659,
+  "proxy_s": 4.942,
+  "busy_s": 0.0,
+  "outside_s": 0.717,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 2826,
+    "tokens_out": 70,
+    "tokens_cached": 1114,
+    "ttft_ms": 1129,
+    "generation_tps": 118.66394714123074
+   },
+   {
+    "tokens_in": 2923,
+    "tokens_out": 60,
+    "tokens_cached": 2895,
+    "ttft_ms": 273,
+    "generation_tps": 117.6742775996043
+   },
+   {
+    "tokens_in": 3076,
+    "tokens_out": 94,
+    "tokens_cached": 2982,
+    "ttft_ms": 365,
+    "generation_tps": 119.81911179251969
+   },
+   {
+    "tokens_in": 3233,
+    "tokens_out": 60,
+    "tokens_cached": 3170,
+    "ttft_ms": 315,
+    "generation_tps": 118.85312775099665
+   },
+   {
+    "tokens_in": 3386,
+    "tokens_out": 35,
+    "tokens_cached": 3293,
+    "ttft_ms": 261,
+    "generation_tps": 110.84631158898188
+   }
+  ]
+ },
+ {
+  "harness": "goolux-session",
+  "case": "read-a-value",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 3.697,
+  "proxy_s": 2.698,
+  "busy_s": 0.0,
+  "outside_s": 0.999,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2793,
+    "tokens_out": 63,
+    "tokens_cached": 1114,
+    "ttft_ms": 1212,
+    "generation_tps": 115.00926566583873
+   },
+   {
+    "tokens_in": 2932,
+    "tokens_out": 28,
+    "tokens_cached": 2856,
+    "ttft_ms": 467,
+    "generation_tps": 113.69905124458352
+   }
+  ]
+ },
+ {
+  "harness": "goolux-session",
+  "case": "read-a-value",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 3.265,
+  "proxy_s": 2.519,
+  "busy_s": 0.0,
+  "outside_s": 0.746,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2793,
+    "tokens_out": 49,
+    "tokens_cached": 1114,
+    "ttft_ms": 1138,
+    "generation_tps": 113.89062229361477
+   },
+   {
+    "tokens_in": 2884,
+    "tokens_out": 28,
+    "tokens_cached": 2842,
+    "ttft_ms": 288,
+    "generation_tps": 113.6947422498084
+   },
+   {
+    "tokens_in": 2979,
+    "tokens_out": 21,
+    "tokens_cached": 2912,
+    "ttft_ms": 245,
+    "generation_tps": 117.44946736666549
+   }
+  ]
+ },
+ {
+  "harness": "goolux-session",
+  "case": "small-edit",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 4.385,
+  "proxy_s": 3.759,
+  "busy_s": 0.0,
+  "outside_s": 0.626,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2826,
+    "tokens_out": 38,
+    "tokens_cached": 1114,
+    "ttft_ms": 1175,
+    "generation_tps": 116.46976979907392
+   },
+   {
+    "tokens_in": 2891,
+    "tokens_out": 60,
+    "tokens_cached": 2863,
+    "ttft_ms": 279,
+    "generation_tps": 118.78780069420395
+   },
+   {
+    "tokens_in": 2980,
+    "tokens_out": 76,
+    "tokens_cached": 2951,
+    "ttft_ms": 279,
+    "generation_tps": 118.86780790328282
+   },
+   {
+    "tokens_in": 3098,
+    "tokens_out": 20,
+    "tokens_cached": 3055,
+    "ttft_ms": 225,
+    "generation_tps": 110.80397028120882
+   }
+  ]
+ }
+]

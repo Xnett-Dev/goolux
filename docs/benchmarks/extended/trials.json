@@ -1,0 +1,4951 @@
+[
+ {
+  "harness": "codex",
+  "case": "read-a-value",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 6.391,
+  "proxy_s": 5.234,
+  "busy_s": 0.0,
+  "outside_s": 1.157,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 5019,
+    "tokens_out": 54,
+    "tokens_cached": 3281,
+    "ttft_ms": 1234,
+    "generation_tps": 105.70887775067465
+   },
+   {
+    "tokens_in": 5421,
+    "tokens_out": 38,
+    "tokens_cached": 5072,
+    "ttft_ms": 677,
+    "generation_tps": 107.50345027965423
+   },
+   {
+    "tokens_in": 5665,
+    "tokens_out": 31,
+    "tokens_cached": 5459,
+    "ttft_ms": 395,
+    "generation_tps": 111.3275814082939
+   },
+   {
+    "tokens_in": 5757,
+    "tokens_out": 149,
+    "tokens_cached": 5695,
+    "ttft_ms": 285,
+    "generation_tps": 100.22964779437211
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "read-a-value",
+  "run": 1,
+  "status": "timeout",
+  "wall_s": 90.145,
+  "proxy_s": 5.962,
+  "busy_s": 0.0,
+  "outside_s": 84.183,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 5,
+    "tokens_cached": 554,
+    "ttft_ms": 274,
+    "generation_tps": 68.61298843871144
+   },
+   {
+    "tokens_in": 7669,
+    "tokens_out": 112,
+    "tokens_cached": 0,
+    "ttft_ms": 3970,
+    "generation_tps": 108.92925486501605
+   },
+   {
+    "tokens_in": 7930,
+    "tokens_out": 21,
+    "tokens_cached": 7780,
+    "ttft_ms": 350,
+    "generation_tps": 91.72334404967737
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "read-a-value",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 4.983,
+  "proxy_s": 3.799,
+  "busy_s": 0.0,
+  "outside_s": 1.184,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2792,
+    "tokens_out": 25,
+    "tokens_cached": 745,
+    "ttft_ms": 1398,
+    "generation_tps": 108.46477154607493
+   },
+   {
+    "tokens_in": 2834,
+    "tokens_out": 25,
+    "tokens_cached": 2817,
+    "ttft_ms": 344,
+    "generation_tps": 115.71507092369555
+   },
+   {
+    "tokens_in": 2890,
+    "tokens_out": 28,
+    "tokens_cached": 2858,
+    "ttft_ms": 319,
+    "generation_tps": 112.9863119175451
+   },
+   {
+    "tokens_in": 2985,
+    "tokens_out": 61,
+    "tokens_cached": 2918,
+    "ttft_ms": 273,
+    "generation_tps": 109.44331657026534
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "read-a-value",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 6.836,
+  "proxy_s": 5.967,
+  "busy_s": 0.0,
+  "outside_s": 0.869,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1484,
+    "tokens_out": 89,
+    "tokens_cached": 0,
+    "ttft_ms": 2809,
+    "generation_tps": 108.96820728724884
+   },
+   {
+    "tokens_in": 1625,
+    "tokens_out": 21,
+    "tokens_cached": 1572,
+    "ttft_ms": 756,
+    "generation_tps": 109.48825191056999
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "read-a-value",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 14.51,
+  "proxy_s": 6.613,
+  "busy_s": 0.0,
+  "outside_s": 7.897,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 205,
+    "tokens_out": 59,
+    "tokens_cached": 0,
+    "ttft_ms": 805,
+    "generation_tps": 103.32768594084311
+   },
+   {
+    "tokens_in": 375,
+    "tokens_out": 53,
+    "tokens_cached": 63,
+    "ttft_ms": 508,
+    "generation_tps": 109.76021614319485
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "weekend-delivery",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 20.973,
+  "proxy_s": 20.113,
+  "busy_s": 0.0,
+  "outside_s": 0.86,
+  "failed_calls": 0,
+  "tools": 13,
+  "calls": [
+   {
+    "tokens_in": 2902,
+    "tokens_out": 59,
+    "tokens_cached": 745,
+    "ttft_ms": 1383,
+    "generation_tps": 116.09171245283774
+   },
+   {
+    "tokens_in": 4329,
+    "tokens_out": 135,
+    "tokens_cached": 2960,
+    "ttft_ms": 909,
+    "generation_tps": 114.21635646413436
+   },
+   {
+    "tokens_in": 5115,
+    "tokens_out": 229,
+    "tokens_cached": 4463,
+    "ttft_ms": 539,
+    "generation_tps": 110.7920709807868
+   },
+   {
+    "tokens_in": 6292,
+    "tokens_out": 489,
+    "tokens_cached": 5344,
+    "ttft_ms": 675,
+    "generation_tps": 115.28058301737478
+   },
+   {
+    "tokens_in": 6837,
+    "tokens_out": 337,
+    "tokens_cached": 6781,
+    "ttft_ms": 243,
+    "generation_tps": 114.19839524064594
+   },
+   {
+    "tokens_in": 7596,
+    "tokens_out": 35,
+    "tokens_cached": 7173,
+    "ttft_ms": 454,
+    "generation_tps": 96.1546619456613
+   },
+   {
+    "tokens_in": 8075,
+    "tokens_out": 375,
+    "tokens_cached": 7631,
+    "ttft_ms": 445,
+    "generation_tps": 101.08353986988872
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "weekend-delivery",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 34.419,
+  "proxy_s": 32.039,
+  "busy_s": 0.0,
+  "outside_s": 2.38,
+  "failed_calls": 0,
+  "tools": 19,
+  "calls": [
+   {
+    "tokens_in": 5402,
+    "tokens_out": 148,
+    "tokens_cached": 3281,
+    "ttft_ms": 1707,
+    "generation_tps": 109.14145028941046
+   },
+   {
+    "tokens_in": 5978,
+    "tokens_out": 105,
+    "tokens_cached": 5550,
+    "ttft_ms": 562,
+    "generation_tps": 109.31006430374742
+   },
+   {
+    "tokens_in": 6433,
+    "tokens_out": 152,
+    "tokens_cached": 6082,
+    "ttft_ms": 497,
+    "generation_tps": 109.83112192127363
+   },
+   {
+    "tokens_in": 6959,
+    "tokens_out": 233,
+    "tokens_cached": 6585,
+    "ttft_ms": 569,
+    "generation_tps": 107.65506389467252
+   },
+   {
+    "tokens_in": 7724,
+    "tokens_out": 187,
+    "tokens_cached": 7192,
+    "ttft_ms": 551,
+    "generation_tps": 109.77006711908459
+   },
+   {
+    "tokens_in": 8470,
+    "tokens_out": 303,
+    "tokens_cached": 7910,
+    "ttft_ms": 565,
+    "generation_tps": 107.75800549209013
+   },
+   {
+    "tokens_in": 9087,
+    "tokens_out": 201,
+    "tokens_cached": 8772,
+    "ttft_ms": 386,
+    "generation_tps": 106.18343294224206
+   },
+   {
+    "tokens_in": 9599,
+    "tokens_out": 165,
+    "tokens_cached": 9288,
+    "ttft_ms": 394,
+    "generation_tps": 106.26297104787602
+   },
+   {
+    "tokens_in": 9829,
+    "tokens_out": 311,
+    "tokens_cached": 9763,
+    "ttft_ms": 501,
+    "generation_tps": 109.20080160433591
+   },
+   {
+    "tokens_in": 10371,
+    "tokens_out": 204,
+    "tokens_cached": 10140,
+    "ttft_ms": 359,
+    "generation_tps": 107.16048470323672
+   },
+   {
+    "tokens_in": 10798,
+    "tokens_out": 236,
+    "tokens_cached": 10574,
+    "ttft_ms": 361,
+    "generation_tps": 105.99097047136665
+   },
+   {
+    "tokens_in": 11098,
+    "tokens_out": 94,
+    "tokens_cached": 11034,
+    "ttft_ms": 352,
+    "generation_tps": 109.55818599917066
+   },
+   {
+    "tokens_in": 11596,
+    "tokens_out": 317,
+    "tokens_cached": 11192,
+    "ttft_ms": 479,
+    "generation_tps": 100.67326841181865
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "weekend-delivery",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 11.612,
+  "proxy_s": 11.487,
+  "busy_s": 0.0,
+  "outside_s": 0.125,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2043,
+    "tokens_out": 56,
+    "tokens_cached": 0,
+    "ttft_ms": 1306,
+    "generation_tps": 108.32017079136746
+   },
+   {
+    "tokens_in": 2449,
+    "tokens_out": 56,
+    "tokens_cached": 2098,
+    "ttft_ms": 445,
+    "generation_tps": 105.32605115399052
+   },
+   {
+    "tokens_in": 2620,
+    "tokens_out": 55,
+    "tokens_cached": 2504,
+    "ttft_ms": 319,
+    "generation_tps": 113.82175513146414
+   },
+   {
+    "tokens_in": 2871,
+    "tokens_out": 84,
+    "tokens_cached": 2674,
+    "ttft_ms": 373,
+    "generation_tps": 105.15540194702194
+   },
+   {
+    "tokens_in": 3372,
+    "tokens_out": 237,
+    "tokens_cached": 2955,
+    "ttft_ms": 416,
+    "generation_tps": 105.31041136210092
+   },
+   {
+    "tokens_in": 3648,
+    "tokens_out": 86,
+    "tokens_cached": 3609,
+    "ttft_ms": 521,
+    "generation_tps": 109.77132695454306
+   },
+   {
+    "tokens_in": 3759,
+    "tokens_out": 94,
+    "tokens_cached": 3734,
+    "ttft_ms": 279,
+    "generation_tps": 110.13659306068409
+   },
+   {
+    "tokens_in": 4007,
+    "tokens_out": 161,
+    "tokens_cached": 3853,
+    "ttft_ms": 299,
+    "generation_tps": 102.98250198563137
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "weekend-delivery",
+  "run": 1,
+  "status": "timeout",
+  "wall_s": 90.18,
+  "proxy_s": 6.044,
+  "busy_s": 0.0,
+  "outside_s": 84.136,
+  "failed_calls": 0,
+  "tools": 1,
+  "calls": [
+   {
+    "tokens_in": 608,
+    "tokens_out": 14,
+    "tokens_cached": 554,
+    "ttft_ms": 289,
+    "generation_tps": 80.81863055938925
+   },
+   {
+    "tokens_in": 7426,
+    "tokens_out": 56,
+    "tokens_cached": 0,
+    "ttft_ms": 4111,
+    "generation_tps": 101.36828757630266
+   },
+   {
+    "tokens_in": 7685,
+    "tokens_out": 62,
+    "tokens_cached": 7482,
+    "ttft_ms": 390,
+    "generation_tps": 107.58643070552006
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "weekend-delivery",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 21.653,
+  "proxy_s": 12.697,
+  "busy_s": 0.0,
+  "outside_s": 8.956,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1867,
+    "tokens_out": 143,
+    "tokens_cached": 371,
+    "ttft_ms": 1231,
+    "generation_tps": 98.80082241247953
+   },
+   {
+    "tokens_in": 2175,
+    "tokens_out": 63,
+    "tokens_cached": 371,
+    "ttft_ms": 1076,
+    "generation_tps": 98.13247567659968
+   },
+   {
+    "tokens_in": 2309,
+    "tokens_out": 60,
+    "tokens_cached": 371,
+    "ttft_ms": 1109,
+    "generation_tps": 100.71645245927385
+   },
+   {
+    "tokens_in": 2544,
+    "tokens_out": 477,
+    "tokens_cached": 371,
+    "ttft_ms": 1265,
+    "generation_tps": 111.1420617366134
+   },
+   {
+    "tokens_in": 1426,
+    "tokens_out": 14,
+    "tokens_cached": 0,
+    "ttft_ms": null,
+    "generation_tps": 99.17910220025024
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "missing-file",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 3.793,
+  "proxy_s": 3.025,
+  "busy_s": 0.0,
+  "outside_s": 0.768,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2792,
+    "tokens_out": 27,
+    "tokens_cached": 854,
+    "ttft_ms": 1258,
+    "generation_tps": 114.25909568320348
+   },
+   {
+    "tokens_in": 2890,
+    "tokens_out": 14,
+    "tokens_cached": 2818,
+    "ttft_ms": 332,
+    "generation_tps": 106.99324296519427
+   },
+   {
+    "tokens_in": 2928,
+    "tokens_out": 27,
+    "tokens_cached": 2904,
+    "ttft_ms": 304,
+    "generation_tps": 117.74295806539264
+   },
+   {
+    "tokens_in": 3006,
+    "tokens_out": 35,
+    "tokens_cached": 2954,
+    "ttft_ms": 275,
+    "generation_tps": 110.5834905353542
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "missing-file",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 3.276,
+  "proxy_s": 3.25,
+  "busy_s": 0.0,
+  "outside_s": 0.026,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1484,
+    "tokens_out": 26,
+    "tokens_cached": 0,
+    "ttft_ms": 1100,
+    "generation_tps": 106.7896883876893
+   },
+   {
+    "tokens_in": 1571,
+    "tokens_out": 14,
+    "tokens_cached": 1510,
+    "ttft_ms": 323,
+    "generation_tps": 100.05772561092938
+   },
+   {
+    "tokens_in": 1605,
+    "tokens_out": 25,
+    "tokens_cached": 1585,
+    "ttft_ms": 322,
+    "generation_tps": 108.22852452954413
+   },
+   {
+    "tokens_in": 1644,
+    "tokens_out": 26,
+    "tokens_cached": 1629,
+    "ttft_ms": 257,
+    "generation_tps": 104.89173075551415
+   },
+   {
+    "tokens_in": 1693,
+    "tokens_out": 36,
+    "tokens_cached": 1670,
+    "ttft_ms": 219,
+    "generation_tps": 109.52182770026066
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "missing-file",
+  "run": 1,
+  "status": "fail",
+  "wall_s": 7.233,
+  "proxy_s": 1.058,
+  "busy_s": 0.0,
+  "outside_s": 6.175,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 199,
+    "tokens_out": 60,
+    "tokens_cached": 63,
+    "ttft_ms": 476,
+    "generation_tps": 109.15152266374116
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "missing-file",
+  "run": 1,
+  "status": "timeout",
+  "wall_s": 90.197,
+  "proxy_s": 6.836,
+  "busy_s": 0.0,
+  "outside_s": 83.361,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 11,
+    "tokens_cached": 554,
+    "ttft_ms": 345,
+    "generation_tps": 78.44490814101258
+   },
+   {
+    "tokens_in": 7669,
+    "tokens_out": 60,
+    "tokens_cached": 0,
+    "ttft_ms": 4020,
+    "generation_tps": 109.24530013757503
+   },
+   {
+    "tokens_in": 7782,
+    "tokens_out": 29,
+    "tokens_cached": 7729,
+    "ttft_ms": 891,
+    "generation_tps": 110.6658129589667
+   },
+   {
+    "tokens_in": 7826,
+    "tokens_out": 28,
+    "tokens_cached": 7810,
+    "ttft_ms": 401,
+    "generation_tps": 107.37166103959628
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "missing-file",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 6.374,
+  "proxy_s": 5.142,
+  "busy_s": 0.0,
+  "outside_s": 1.232,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 5019,
+    "tokens_out": 58,
+    "tokens_cached": 3354,
+    "ttft_ms": 1596,
+    "generation_tps": 106.16858080546565
+   },
+   {
+    "tokens_in": 5283,
+    "tokens_out": 61,
+    "tokens_cached": 5077,
+    "ttft_ms": 429,
+    "generation_tps": 108.98212511511238
+   },
+   {
+    "tokens_in": 5500,
+    "tokens_out": 58,
+    "tokens_cached": 5343,
+    "ttft_ms": 412,
+    "generation_tps": 110.04859514280254
+   },
+   {
+    "tokens_in": 5748,
+    "tokens_out": 94,
+    "tokens_cached": 5557,
+    "ttft_ms": 345,
+    "generation_tps": 105.82925757930936
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "count-in-a-log",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 6.643,
+  "proxy_s": 5.47,
+  "busy_s": 0.0,
+  "outside_s": 1.173,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 4571,
+    "tokens_out": 51,
+    "tokens_cached": 0,
+    "ttft_ms": 2795,
+    "generation_tps": 112.76296323025295
+   },
+   {
+    "tokens_in": 4660,
+    "tokens_out": 48,
+    "tokens_cached": 4622,
+    "ttft_ms": 310,
+    "generation_tps": 116.63891322313025
+   },
+   {
+    "tokens_in": 5046,
+    "tokens_out": 50,
+    "tokens_cached": 4707,
+    "ttft_ms": 471,
+    "generation_tps": 116.61335770314523
+   },
+   {
+    "tokens_in": 5156,
+    "tokens_out": 38,
+    "tokens_cached": 5095,
+    "ttft_ms": 310,
+    "generation_tps": 114.4097538953429
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "count-in-a-log",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 5.599,
+  "proxy_s": 4.396,
+  "busy_s": 0.0,
+  "outside_s": 1.203,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5376,
+    "tokens_out": 51,
+    "tokens_cached": 3354,
+    "ttft_ms": 1642,
+    "generation_tps": 111.14272504178966
+   },
+   {
+    "tokens_in": 6722,
+    "tokens_out": 55,
+    "tokens_cached": 5426,
+    "ttft_ms": 925,
+    "generation_tps": 104.37969467006351
+   },
+   {
+    "tokens_in": 6845,
+    "tokens_out": 47,
+    "tokens_cached": 6777,
+    "ttft_ms": 454,
+    "generation_tps": 107.58396811772494
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "count-in-a-log",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 2.803,
+  "proxy_s": 2.724,
+  "busy_s": 0.0,
+  "outside_s": 0.079,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2025,
+    "tokens_out": 52,
+    "tokens_cached": 0,
+    "ttft_ms": 1295,
+    "generation_tps": 108.72299512665164
+   },
+   {
+    "tokens_in": 2106,
+    "tokens_out": 48,
+    "tokens_cached": 2076,
+    "ttft_ms": 455,
+    "generation_tps": 104.59971691310656
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "count-in-a-log",
+  "run": 1,
+  "status": "fail",
+  "wall_s": 19.274,
+  "proxy_s": 9.262,
+  "busy_s": 0.0,
+  "outside_s": 10.012,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 13374,
+    "tokens_out": 245,
+    "tokens_cached": 0,
+    "ttft_ms": 6967,
+    "generation_tps": 107.93537325290673
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "count-in-a-log",
+  "run": 1,
+  "status": "timeout",
+  "wall_s": 90.138,
+  "proxy_s": 7.482,
+  "busy_s": 0.0,
+  "outside_s": 82.656,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 591,
+    "tokens_out": 11,
+    "tokens_cached": 554,
+    "ttft_ms": 519,
+    "generation_tps": 105.03760346203941
+   },
+   {
+    "tokens_in": 7407,
+    "tokens_out": 63,
+    "tokens_cached": 0,
+    "ttft_ms": 3881,
+    "generation_tps": 106.8773875029305
+   },
+   {
+    "tokens_in": 7606,
+    "tokens_out": 64,
+    "tokens_cached": 7470,
+    "ttft_ms": 363,
+    "generation_tps": 108.8342299200846
+   },
+   {
+    "tokens_in": 7779,
+    "tokens_out": 130,
+    "tokens_cached": 7670,
+    "ttft_ms": 383,
+    "generation_tps": 111.61853802211951
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "small-edit",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 5.325,
+  "proxy_s": 4.192,
+  "busy_s": 0.0,
+  "outside_s": 1.133,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 5346,
+    "tokens_out": 51,
+    "tokens_cached": 3354,
+    "ttft_ms": 1559,
+    "generation_tps": 102.90776171501959
+   },
+   {
+    "tokens_in": 5457,
+    "tokens_out": 35,
+    "tokens_cached": 5397,
+    "ttft_ms": 367,
+    "generation_tps": 105.26022494729249
+   },
+   {
+    "tokens_in": 5549,
+    "tokens_out": 74,
+    "tokens_cached": 5491,
+    "ttft_ms": 332,
+    "generation_tps": 109.53017556336772
+   },
+   {
+    "tokens_in": 5693,
+    "tokens_out": 25,
+    "tokens_cached": 5622,
+    "ttft_ms": 271,
+    "generation_tps": 99.61895748760989
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "small-edit",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 12.916,
+  "proxy_s": 4.753,
+  "busy_s": 0.0,
+  "outside_s": 8.163,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 579,
+    "tokens_out": 10,
+    "tokens_cached": 554,
+    "ttft_ms": 302,
+    "generation_tps": 80.92724640548147
+   },
+   {
+    "tokens_in": 7391,
+    "tokens_out": 29,
+    "tokens_cached": 5359,
+    "ttft_ms": 1366,
+    "generation_tps": 110.77965136061151
+   },
+   {
+    "tokens_in": 7466,
+    "tokens_out": 58,
+    "tokens_cached": 7419,
+    "ttft_ms": 422,
+    "generation_tps": 110.41675545206944
+   },
+   {
+    "tokens_in": 7626,
+    "tokens_out": 94,
+    "tokens_cached": 7524,
+    "ttft_ms": 573,
+    "generation_tps": 111.03310935686758
+   },
+   {
+    "tokens_in": 7736,
+    "tokens_out": 15,
+    "tokens_cached": 7720,
+    "ttft_ms": 218,
+    "generation_tps": 89.38433348017901
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "small-edit",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 7.359,
+  "proxy_s": 1.553,
+  "busy_s": 0.0,
+  "outside_s": 5.806,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 811,
+    "tokens_out": 26,
+    "tokens_cached": 0,
+    "ttft_ms": 755,
+    "generation_tps": 106.72404151138319
+   },
+   {
+    "tokens_in": 331,
+    "tokens_out": 15,
+    "tokens_cached": 0,
+    "ttft_ms": null,
+    "generation_tps": 109.4374135249009
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "small-edit",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 4.976,
+  "proxy_s": 4.201,
+  "busy_s": 0.0,
+  "outside_s": 0.775,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2825,
+    "tokens_out": 69,
+    "tokens_cached": 854,
+    "ttft_ms": 1239,
+    "generation_tps": 117.51348380819724
+   },
+   {
+    "tokens_in": 2921,
+    "tokens_out": 93,
+    "tokens_cached": 2894,
+    "ttft_ms": 275,
+    "generation_tps": 121.28690681474215
+   },
+   {
+    "tokens_in": 3076,
+    "tokens_out": 59,
+    "tokens_cached": 3013,
+    "ttft_ms": 277,
+    "generation_tps": 120.96488264320782
+   },
+   {
+    "tokens_in": 3227,
+    "tokens_out": 17,
+    "tokens_cached": 3134,
+    "ttft_ms": 477,
+    "generation_tps": 104.92628928177955
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "small-edit",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 2.601,
+  "proxy_s": 2.566,
+  "busy_s": 0.0,
+  "outside_s": 0.035,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2011,
+    "tokens_out": 25,
+    "tokens_cached": 0,
+    "ttft_ms": 1164,
+    "generation_tps": 111.76878763464646
+   },
+   {
+    "tokens_in": 2066,
+    "tokens_out": 64,
+    "tokens_cached": 2035,
+    "ttft_ms": 269,
+    "generation_tps": 112.17768946010479
+   },
+   {
+    "tokens_in": 2153,
+    "tokens_out": 17,
+    "tokens_cached": 2130,
+    "ttft_ms": 228,
+    "generation_tps": 96.66330358922929
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "write-a-function",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 9.279,
+  "proxy_s": 3.627,
+  "busy_s": 0.0,
+  "outside_s": 5.652,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 898,
+    "tokens_out": 258,
+    "tokens_cached": 371,
+    "ttft_ms": 507,
+    "generation_tps": 107.38750845102084
+   },
+   {
+    "tokens_in": 890,
+    "tokens_out": 15,
+    "tokens_cached": 187,
+    "ttft_ms": null,
+    "generation_tps": 97.53854514292881
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "write-a-function",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 32.046,
+  "proxy_s": 30.532,
+  "busy_s": 0.0,
+  "outside_s": 1.514,
+  "failed_calls": 0,
+  "tools": 9,
+  "calls": [
+   {
+    "tokens_in": 3162,
+    "tokens_out": 471,
+    "tokens_cached": 854,
+    "ttft_ms": 1620,
+    "generation_tps": 113.80442878409411
+   },
+   {
+    "tokens_in": 3714,
+    "tokens_out": 67,
+    "tokens_cached": 3632,
+    "ttft_ms": 506,
+    "generation_tps": 120.03273620078203
+   },
+   {
+    "tokens_in": 3850,
+    "tokens_out": 98,
+    "tokens_cached": 3780,
+    "ttft_ms": 330,
+    "generation_tps": 110.28993746446845
+   },
+   {
+    "tokens_in": 4002,
+    "tokens_out": 324,
+    "tokens_cached": 3948,
+    "ttft_ms": 438,
+    "generation_tps": 115.36406470102493
+   },
+   {
+    "tokens_in": 4489,
+    "tokens_out": 354,
+    "tokens_cached": 4326,
+    "ttft_ms": 313,
+    "generation_tps": 118.16049877789241
+   },
+   {
+    "tokens_in": 5042,
+    "tokens_out": 307,
+    "tokens_cached": 4842,
+    "ttft_ms": 390,
+    "generation_tps": 115.18894186158128
+   },
+   {
+    "tokens_in": 5432,
+    "tokens_out": 328,
+    "tokens_cached": 5349,
+    "ttft_ms": 408,
+    "generation_tps": 119.14551894431969
+   },
+   {
+    "tokens_in": 5934,
+    "tokens_out": 422,
+    "tokens_cached": 5760,
+    "ttft_ms": 325,
+    "generation_tps": 114.43569610880579
+   },
+   {
+    "tokens_in": 6506,
+    "tokens_out": 380,
+    "tokens_cached": 6356,
+    "ttft_ms": 431,
+    "generation_tps": 117.79785763305252
+   },
+   {
+    "tokens_in": 7109,
+    "tokens_out": 112,
+    "tokens_cached": 6886,
+    "ttft_ms": 984,
+    "generation_tps": 112.32055273854708
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "write-a-function",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 7.021,
+  "proxy_s": 6.951,
+  "busy_s": 0.0,
+  "outside_s": 0.07,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2071,
+    "tokens_out": 270,
+    "tokens_cached": 0,
+    "ttft_ms": 1520,
+    "generation_tps": 108.75071304487038
+   },
+   {
+    "tokens_in": 2358,
+    "tokens_out": 124,
+    "tokens_cached": 2341,
+    "ttft_ms": 266,
+    "generation_tps": 106.81886473257941
+   },
+   {
+    "tokens_in": 2517,
+    "tokens_out": 136,
+    "tokens_cached": 2481,
+    "ttft_ms": 270,
+    "generation_tps": 103.48277011877522
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "write-a-function",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 7.607,
+  "proxy_s": 6.289,
+  "busy_s": 0.0,
+  "outside_s": 1.318,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5414,
+    "tokens_out": 197,
+    "tokens_cached": 3354,
+    "ttft_ms": 1435,
+    "generation_tps": 109.88992505619242
+   },
+   {
+    "tokens_in": 5661,
+    "tokens_out": 122,
+    "tokens_cached": 5610,
+    "ttft_ms": 464,
+    "generation_tps": 108.62793048530649
+   },
+   {
+    "tokens_in": 5856,
+    "tokens_out": 113,
+    "tokens_cached": 5782,
+    "ttft_ms": 388,
+    "generation_tps": 101.7714594663359
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "write-a-function",
+  "run": 1,
+  "status": "timeout",
+  "wall_s": 90.158,
+  "proxy_s": 10.121,
+  "busy_s": 0.0,
+  "outside_s": 80.037,
+  "failed_calls": 0,
+  "tools": 1,
+  "calls": [
+   {
+    "tokens_in": 642,
+    "tokens_out": 7,
+    "tokens_cached": 554,
+    "ttft_ms": 1068,
+    "generation_tps": 104.95932826029915
+   },
+   {
+    "tokens_in": 7456,
+    "tokens_out": 795,
+    "tokens_cached": 5359,
+    "ttft_ms": 1518,
+    "generation_tps": 108.01945111970187
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "find-by-description",
+  "run": 1,
+  "status": "timeout",
+  "wall_s": 90.159,
+  "proxy_s": 6.762,
+  "busy_s": 0.0,
+  "outside_s": 83.397,
+  "failed_calls": 0,
+  "tools": 1,
+  "calls": [
+   {
+    "tokens_in": 592,
+    "tokens_out": 8,
+    "tokens_cached": 554,
+    "ttft_ms": 505,
+    "generation_tps": 87.74238834781083
+   },
+   {
+    "tokens_in": 7684,
+    "tokens_out": 27,
+    "tokens_cached": 0,
+    "ttft_ms": 4064,
+    "generation_tps": 103.42701434055334
+   },
+   {
+    "tokens_in": 9534,
+    "tokens_out": 63,
+    "tokens_cached": 7710,
+    "ttft_ms": 1186,
+    "generation_tps": 112.5529180251683
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "find-by-description",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 2.998,
+  "proxy_s": 2.942,
+  "busy_s": 0.0,
+  "outside_s": 0.056,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1501,
+    "tokens_out": 39,
+    "tokens_cached": 0,
+    "ttft_ms": 1206,
+    "generation_tps": 102.85670977625958
+   },
+   {
+    "tokens_in": 1841,
+    "tokens_out": 29,
+    "tokens_cached": 1540,
+    "ttft_ms": 415,
+    "generation_tps": 113.09384365583928
+   },
+   {
+    "tokens_in": 1983,
+    "tokens_out": 54,
+    "tokens_cached": 1869,
+    "ttft_ms": 280,
+    "generation_tps": 111.25828926735366
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "find-by-description",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 5.08,
+  "proxy_s": 4.239,
+  "busy_s": 0.0,
+  "outside_s": 0.841,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 3086,
+    "tokens_out": 62,
+    "tokens_cached": 1114,
+    "ttft_ms": 1326,
+    "generation_tps": 113.9381894661342
+   },
+   {
+    "tokens_in": 4378,
+    "tokens_out": 30,
+    "tokens_cached": 3148,
+    "ttft_ms": 898,
+    "generation_tps": 115.74397432878473
+   },
+   {
+    "tokens_in": 4593,
+    "tokens_out": 91,
+    "tokens_cached": 4408,
+    "ttft_ms": 326,
+    "generation_tps": 105.03404853740086
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "find-by-description",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 4.998,
+  "proxy_s": 4.113,
+  "busy_s": 0.0,
+  "outside_s": 0.885,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 5036,
+    "tokens_out": 46,
+    "tokens_cached": 3366,
+    "ttft_ms": 1190,
+    "generation_tps": 109.0890578826541
+   },
+   {
+    "tokens_in": 5817,
+    "tokens_out": 33,
+    "tokens_cached": 5082,
+    "ttft_ms": 680,
+    "generation_tps": 111.89906704152855
+   },
+   {
+    "tokens_in": 6001,
+    "tokens_out": 43,
+    "tokens_cached": 5849,
+    "ttft_ms": 378,
+    "generation_tps": 102.85168542077359
+   },
+   {
+    "tokens_in": 6165,
+    "tokens_out": 63,
+    "tokens_cached": 6044,
+    "ttft_ms": 284,
+    "generation_tps": 103.69852497211012
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "find-by-description",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 13.97,
+  "proxy_s": 6.522,
+  "busy_s": 0.0,
+  "outside_s": 7.448,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1217,
+    "tokens_out": 61,
+    "tokens_cached": 63,
+    "ttft_ms": 964,
+    "generation_tps": 104.71423485308591
+   },
+   {
+    "tokens_in": 1445,
+    "tokens_out": 119,
+    "tokens_cached": 63,
+    "ttft_ms": 847,
+    "generation_tps": 98.06561420654945
+   },
+   {
+    "tokens_in": 1735,
+    "tokens_out": 180,
+    "tokens_cached": 0,
+    "ttft_ms": 1128,
+    "generation_tps": 103.42916806546431
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "conversation",
+  "run": 1,
+  "status": "fail",
+  "wall_s": 1.92,
+  "proxy_s": 1.869,
+  "busy_s": 0.0,
+  "outside_s": 0.051,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2008,
+    "tokens_out": 3,
+    "tokens_cached": 23,
+    "ttft_ms": 1125,
+    "generation_tps": 92.3744861669207
+   },
+   {
+    "tokens_in": 2028,
+    "tokens_out": 43,
+    "tokens_cached": 2010,
+    "ttft_ms": 185,
+    "generation_tps": 84.50415176945657
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "conversation",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 13.136,
+  "proxy_s": 4.991,
+  "busy_s": 0.0,
+  "outside_s": 8.145,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 8,
+    "tokens_cached": 554,
+    "ttft_ms": 240,
+    "generation_tps": 90.30510223827646
+   },
+   {
+    "tokens_in": 7388,
+    "tokens_out": 18,
+    "tokens_cached": 0,
+    "ttft_ms": 3854,
+    "generation_tps": 79.21567165570073
+   },
+   {
+    "tokens_in": 7423,
+    "tokens_out": 9,
+    "tokens_cached": 7405,
+    "ttft_ms": 428,
+    "generation_tps": 82.96259424032189
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "conversation",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 3.398,
+  "proxy_s": 1.96,
+  "busy_s": 0.0,
+  "outside_s": 1.438,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 5343,
+    "tokens_out": 25,
+    "tokens_cached": 3366,
+    "ttft_ms": 1263,
+    "generation_tps": 94.19558929153143
+   },
+   {
+    "tokens_in": 5385,
+    "tokens_out": 16,
+    "tokens_cached": 5368,
+    "ttft_ms": 202,
+    "generation_tps": 80.29505757155628
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "conversation",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 3.17,
+  "proxy_s": 1.905,
+  "busy_s": 0.0,
+  "outside_s": 1.265,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 1399,
+    "tokens_out": 2,
+    "tokens_cached": 0,
+    "ttft_ms": 811,
+    "generation_tps": 49.80327705563026
+   },
+   {
+    "tokens_in": 1466,
+    "tokens_out": 9,
+    "tokens_cached": 0,
+    "ttft_ms": 886,
+    "generation_tps": 114.28571428571429
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "conversation",
+  "run": 1,
+  "status": "pass",
+  "wall_s": 13.799,
+  "proxy_s": 1.295,
+  "busy_s": 0.0,
+  "outside_s": 12.504,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 653,
+    "tokens_out": 2,
+    "tokens_cached": 371,
+    "ttft_ms": 542,
+    "generation_tps": 49.91016170892394
+   },
+   {
+    "tokens_in": 673,
+    "tokens_out": 9,
+    "tokens_cached": 371,
+    "ttft_ms": 618,
+    "generation_tps": 108.91614818041961
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "missing-file",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 2.737,
+  "proxy_s": 2.736,
+  "busy_s": 0.0,
+  "outside_s": 0.001,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1484,
+    "tokens_out": 36,
+    "tokens_cached": 0,
+    "ttft_ms": 873,
+    "generation_tps": 107.23269187758316
+   },
+   {
+    "tokens_in": 1537,
+    "tokens_out": 14,
+    "tokens_cached": 1519,
+    "ttft_ms": 234,
+    "generation_tps": 101.92401172910165
+   },
+   {
+    "tokens_in": 1571,
+    "tokens_out": 25,
+    "tokens_cached": 1551,
+    "ttft_ms": 298,
+    "generation_tps": 108.04775710864203
+   },
+   {
+    "tokens_in": 1610,
+    "tokens_out": 37,
+    "tokens_cached": 1595,
+    "ttft_ms": 323,
+    "generation_tps": 104.81234223558903
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "missing-file",
+  "run": 2,
+  "status": "timeout",
+  "wall_s": 90.179,
+  "proxy_s": 7.484,
+  "busy_s": 0.0,
+  "outside_s": 82.695,
+  "failed_calls": 0,
+  "tools": 1,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 9,
+    "tokens_cached": 554,
+    "ttft_ms": 466,
+    "generation_tps": 101.3697588666861
+   },
+   {
+    "tokens_in": 7669,
+    "tokens_out": 83,
+    "tokens_cached": 0,
+    "ttft_ms": 4081,
+    "generation_tps": 100.55809744079643
+   },
+   {
+    "tokens_in": 7767,
+    "tokens_out": 68,
+    "tokens_cached": 7751,
+    "ttft_ms": 874,
+    "generation_tps": 100.92763036987718
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "missing-file",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 3.943,
+  "proxy_s": 3.235,
+  "busy_s": 0.0,
+  "outside_s": 0.708,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2792,
+    "tokens_out": 27,
+    "tokens_cached": 1114,
+    "ttft_ms": 1179,
+    "generation_tps": 114.54148163811941
+   },
+   {
+    "tokens_in": 2890,
+    "tokens_out": 38,
+    "tokens_cached": 2818,
+    "ttft_ms": 333,
+    "generation_tps": 110.3377528076485
+   },
+   {
+    "tokens_in": 2976,
+    "tokens_out": 66,
+    "tokens_cached": 2928,
+    "ttft_ms": 284,
+    "generation_tps": 110.68445564533295
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "missing-file",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 10.388,
+  "proxy_s": 8.662,
+  "busy_s": 0.0,
+  "outside_s": 1.726,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 5019,
+    "tokens_out": 101,
+    "tokens_cached": 3366,
+    "ttft_ms": 1385,
+    "generation_tps": 112.59410051950918
+   },
+   {
+    "tokens_in": 5421,
+    "tokens_out": 119,
+    "tokens_cached": 5119,
+    "ttft_ms": 609,
+    "generation_tps": 111.77851938931036
+   },
+   {
+    "tokens_in": 5631,
+    "tokens_out": 138,
+    "tokens_cached": 5539,
+    "ttft_ms": 597,
+    "generation_tps": 110.97196864272372
+   },
+   {
+    "tokens_in": 6250,
+    "tokens_out": 131,
+    "tokens_cached": 5769,
+    "ttft_ms": 627,
+    "generation_tps": 109.5877477526082
+   },
+   {
+    "tokens_in": 6559,
+    "tokens_out": 80,
+    "tokens_cached": 6380,
+    "ttft_ms": 394,
+    "generation_tps": 100.78870350004722
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "missing-file",
+  "run": 2,
+  "status": "fail",
+  "wall_s": 8.676,
+  "proxy_s": 1.463,
+  "busy_s": 0.0,
+  "outside_s": 7.213,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 199,
+    "tokens_out": 60,
+    "tokens_cached": 0,
+    "ttft_ms": 867,
+    "generation_tps": 105.90083015481265
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "count-in-a-log",
+  "run": 2,
+  "status": "fail",
+  "wall_s": 9.871,
+  "proxy_s": 2.632,
+  "busy_s": 0.0,
+  "outside_s": 7.239,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 13374,
+    "tokens_out": 245,
+    "tokens_cached": 13370,
+    "ttft_ms": 334,
+    "generation_tps": 110.73744786490033
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "count-in-a-log",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 7.346,
+  "proxy_s": 6.185,
+  "busy_s": 0.0,
+  "outside_s": 1.161,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 4571,
+    "tokens_out": 27,
+    "tokens_cached": 2523,
+    "ttft_ms": 1546,
+    "generation_tps": 116.91225735085817
+   },
+   {
+    "tokens_in": 9384,
+    "tokens_out": 59,
+    "tokens_cached": 4597,
+    "ttft_ms": 2762,
+    "generation_tps": 116.81937106867568
+   },
+   {
+    "tokens_in": 9502,
+    "tokens_out": 51,
+    "tokens_cached": 9442,
+    "ttft_ms": 588,
+    "generation_tps": 104.72432369031762
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "count-in-a-log",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 6.356,
+  "proxy_s": 5.065,
+  "busy_s": 0.0,
+  "outside_s": 1.291,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 5376,
+    "tokens_out": 51,
+    "tokens_cached": 3366,
+    "ttft_ms": 1363,
+    "generation_tps": 111.07161897991824
+   },
+   {
+    "tokens_in": 6720,
+    "tokens_out": 76,
+    "tokens_cached": 5426,
+    "ttft_ms": 964,
+    "generation_tps": 109.17443746051524
+   },
+   {
+    "tokens_in": 6865,
+    "tokens_out": 49,
+    "tokens_cached": 6795,
+    "ttft_ms": 461,
+    "generation_tps": 110.04252685152284
+   },
+   {
+    "tokens_in": 6985,
+    "tokens_out": 52,
+    "tokens_cached": 6913,
+    "ttft_ms": 293,
+    "generation_tps": 104.02240357021206
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "count-in-a-log",
+  "run": 2,
+  "status": "timeout",
+  "wall_s": 90.164,
+  "proxy_s": 7.618,
+  "busy_s": 0.0,
+  "outside_s": 82.546,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 591,
+    "tokens_out": 12,
+    "tokens_cached": 554,
+    "ttft_ms": 507,
+    "generation_tps": 98.09429537084102
+   },
+   {
+    "tokens_in": 7407,
+    "tokens_out": 50,
+    "tokens_cached": 0,
+    "ttft_ms": 4210,
+    "generation_tps": 100.50416169273623
+   },
+   {
+    "tokens_in": 7472,
+    "tokens_out": 39,
+    "tokens_cached": 7457,
+    "ttft_ms": 674,
+    "generation_tps": 104.21751841633252
+   },
+   {
+    "tokens_in": 8103,
+    "tokens_out": 53,
+    "tokens_cached": 7510,
+    "ttft_ms": 782,
+    "generation_tps": 111.12654535352134
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "count-in-a-log",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 5.939,
+  "proxy_s": 5.757,
+  "busy_s": 0.0,
+  "outside_s": 0.182,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2025,
+    "tokens_out": 60,
+    "tokens_cached": 23,
+    "ttft_ms": 1738,
+    "generation_tps": 109.64076852603783
+   },
+   {
+    "tokens_in": 2105,
+    "tokens_out": 81,
+    "tokens_cached": 2084,
+    "ttft_ms": 343,
+    "generation_tps": 105.98567338659997
+   },
+   {
+    "tokens_in": 2362,
+    "tokens_out": 49,
+    "tokens_cached": 2186,
+    "ttft_ms": 455,
+    "generation_tps": 111.34436725083796
+   },
+   {
+    "tokens_in": 2443,
+    "tokens_out": 51,
+    "tokens_cached": 2410,
+    "ttft_ms": 392,
+    "generation_tps": 109.04435706356632
+   },
+   {
+    "tokens_in": 2523,
+    "tokens_out": 39,
+    "tokens_cached": 2493,
+    "ttft_ms": 327,
+    "generation_tps": 113.01989150090417
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "write-a-function",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 12.735,
+  "proxy_s": 3.441,
+  "busy_s": 0.0,
+  "outside_s": 9.294,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 898,
+    "tokens_out": 258,
+    "tokens_cached": 371,
+    "ttft_ms": 588,
+    "generation_tps": 108.4932483005187
+   },
+   {
+    "tokens_in": 890,
+    "tokens_out": 15,
+    "tokens_cached": 886,
+    "ttft_ms": null,
+    "generation_tps": 93.64485856281898
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "write-a-function",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 8.489,
+  "proxy_s": 7.652,
+  "busy_s": 0.0,
+  "outside_s": 0.837,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 3162,
+    "tokens_out": 355,
+    "tokens_cached": 1114,
+    "ttft_ms": 1501,
+    "generation_tps": 116.48465117289184
+   },
+   {
+    "tokens_in": 3598,
+    "tokens_out": 30,
+    "tokens_cached": 3517,
+    "ttft_ms": 432,
+    "generation_tps": 112.70232982919768
+   },
+   {
+    "tokens_in": 3684,
+    "tokens_out": 157,
+    "tokens_cached": 3627,
+    "ttft_ms": 400,
+    "generation_tps": 112.369262684761
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "write-a-function",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 27.292,
+  "proxy_s": 27.27,
+  "busy_s": 0.0,
+  "outside_s": 0.022,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2071,
+    "tokens_out": 296,
+    "tokens_cached": 23,
+    "ttft_ms": 1420,
+    "generation_tps": 106.50557728189102
+   },
+   {
+    "tokens_in": 2384,
+    "tokens_out": 29,
+    "tokens_cached": 2367,
+    "ttft_ms": 542,
+    "generation_tps": 109.07886791717797
+   },
+   {
+    "tokens_in": 2464,
+    "tokens_out": 154,
+    "tokens_cached": 2412,
+    "ttft_ms": 468,
+    "generation_tps": 111.10860975533593
+   },
+   {
+    "tokens_in": 2641,
+    "tokens_out": 29,
+    "tokens_cached": 2618,
+    "ttft_ms": 583,
+    "generation_tps": 113.16606311433006
+   },
+   {
+    "tokens_in": 2720,
+    "tokens_out": 281,
+    "tokens_cached": 2669,
+    "ttft_ms": 543,
+    "generation_tps": 109.91267045786871
+   },
+   {
+    "tokens_in": 3265,
+    "tokens_out": 356,
+    "tokens_cached": 3001,
+    "ttft_ms": 937,
+    "generation_tps": 113.65026069128812
+   },
+   {
+    "tokens_in": 3638,
+    "tokens_out": 281,
+    "tokens_cached": 3620,
+    "ttft_ms": 421,
+    "generation_tps": 113.26498869979477
+   },
+   {
+    "tokens_in": 4181,
+    "tokens_out": 356,
+    "tokens_cached": 3918,
+    "ttft_ms": 507,
+    "generation_tps": 114.15143361338484
+   },
+   {
+    "tokens_in": 4554,
+    "tokens_out": 29,
+    "tokens_cached": 4537,
+    "ttft_ms": 457,
+    "generation_tps": 110.27138575687522
+   },
+   {
+    "tokens_in": 4633,
+    "tokens_out": 253,
+    "tokens_cached": 4582,
+    "ttft_ms": 483,
+    "generation_tps": 112.43550017066104
+   },
+   {
+    "tokens_in": 5083,
+    "tokens_out": 141,
+    "tokens_cached": 4885,
+    "ttft_ms": 582,
+    "generation_tps": 106.82741649339005
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "write-a-function",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 34.246,
+  "proxy_s": 31.206,
+  "busy_s": 0.0,
+  "outside_s": 3.04,
+  "failed_calls": 0,
+  "tools": 8,
+  "calls": [
+   {
+    "tokens_in": 5414,
+    "tokens_out": 52,
+    "tokens_cached": 3366,
+    "ttft_ms": 1789,
+    "generation_tps": 104.37024833979679
+   },
+   {
+    "tokens_in": 5752,
+    "tokens_out": 422,
+    "tokens_cached": 5465,
+    "ttft_ms": 568,
+    "generation_tps": 104.84169402262887
+   },
+   {
+    "tokens_in": 6339,
+    "tokens_out": 449,
+    "tokens_cached": 5748,
+    "ttft_ms": 741,
+    "generation_tps": 109.16934797632194
+   },
+   {
+    "tokens_in": 7045,
+    "tokens_out": 443,
+    "tokens_cached": 6335,
+    "ttft_ms": 772,
+    "generation_tps": 112.79259406889585
+   },
+   {
+    "tokens_in": 7714,
+    "tokens_out": 429,
+    "tokens_cached": 7488,
+    "ttft_ms": 581,
+    "generation_tps": 112.61560531282535
+   },
+   {
+    "tokens_in": 8340,
+    "tokens_out": 187,
+    "tokens_cached": 8143,
+    "ttft_ms": 904,
+    "generation_tps": 112.5161515120719
+   },
+   {
+    "tokens_in": 8724,
+    "tokens_out": 195,
+    "tokens_cached": 8526,
+    "ttft_ms": 527,
+    "generation_tps": 111.14631380958575
+   },
+   {
+    "tokens_in": 9056,
+    "tokens_out": 223,
+    "tokens_cached": 8919,
+    "ttft_ms": 1315,
+    "generation_tps": 110.18567278528039
+   },
+   {
+    "tokens_in": 9456,
+    "tokens_out": 152,
+    "tokens_cached": 9278,
+    "ttft_ms": 560,
+    "generation_tps": 99.98662430588756
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "write-a-function",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 16.795,
+  "proxy_s": 7.754,
+  "busy_s": 0.0,
+  "outside_s": 9.041,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 642,
+    "tokens_out": 9,
+    "tokens_cached": 554,
+    "ttft_ms": 1177,
+    "generation_tps": 85.23514244923182
+   },
+   {
+    "tokens_in": 7456,
+    "tokens_out": 217,
+    "tokens_cached": 5359,
+    "ttft_ms": 1611,
+    "generation_tps": 108.69619915559157
+   },
+   {
+    "tokens_in": 7690,
+    "tokens_out": 132,
+    "tokens_cached": 7673,
+    "ttft_ms": 382,
+    "generation_tps": 110.49145926323283
+   },
+   {
+    "tokens_in": 7854,
+    "tokens_out": 51,
+    "tokens_cached": 7821,
+    "ttft_ms": 442,
+    "generation_tps": 101.10507850809344
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "conversation",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 3.745,
+  "proxy_s": 2.086,
+  "busy_s": 0.0,
+  "outside_s": 1.659,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 5343,
+    "tokens_out": 2,
+    "tokens_cached": 3366,
+    "ttft_ms": 1526,
+    "generation_tps": 42.63665046473949
+   },
+   {
+    "tokens_in": 5362,
+    "tokens_out": 15,
+    "tokens_cached": 5344,
+    "ttft_ms": 245,
+    "generation_tps": 88.50564539580989
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "conversation",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 11.235,
+  "proxy_s": 2.381,
+  "busy_s": 0.0,
+  "outside_s": 8.854,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 4,
+    "tokens_cached": 554,
+    "ttft_ms": 478,
+    "generation_tps": 65.36232515578021
+   },
+   {
+    "tokens_in": 7388,
+    "tokens_out": 2,
+    "tokens_cached": 5408,
+    "ttft_ms": 1370,
+    "generation_tps": 48.47074790364015
+   },
+   {
+    "tokens_in": 7407,
+    "tokens_out": 9,
+    "tokens_cached": 7389,
+    "ttft_ms": 239,
+    "generation_tps": 78.36299699281999
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "conversation",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 13.425,
+  "proxy_s": 1.21,
+  "busy_s": 0.0,
+  "outside_s": 12.215,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 653,
+    "tokens_out": 2,
+    "tokens_cached": 371,
+    "ttft_ms": 429,
+    "generation_tps": 50.68166844052506
+   },
+   {
+    "tokens_in": 673,
+    "tokens_out": 9,
+    "tokens_cached": 371,
+    "ttft_ms": 632,
+    "generation_tps": 109.97319403395421
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "conversation",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 3.656,
+  "proxy_s": 2.154,
+  "busy_s": 0.0,
+  "outside_s": 1.502,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 1399,
+    "tokens_out": 2,
+    "tokens_cached": 0,
+    "ttft_ms": 862,
+    "generation_tps": 50.65599513702447
+   },
+   {
+    "tokens_in": 1466,
+    "tokens_out": 11,
+    "tokens_cached": 0,
+    "ttft_ms": 886,
+    "generation_tps": 111.6046516818821
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "conversation",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 1.738,
+  "proxy_s": 1.603,
+  "busy_s": 0.0,
+  "outside_s": 0.135,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2008,
+    "tokens_out": 3,
+    "tokens_cached": 23,
+    "ttft_ms": 1212,
+    "generation_tps": 95.54748710108925
+   },
+   {
+    "tokens_in": 2028,
+    "tokens_out": 11,
+    "tokens_cached": 2010,
+    "ttft_ms": 190,
+    "generation_tps": 91.1951119419999
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "find-by-description",
+  "run": 2,
+  "status": "timeout",
+  "wall_s": 90.161,
+  "proxy_s": 8.056,
+  "busy_s": 0.0,
+  "outside_s": 82.105,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 592,
+    "tokens_out": 8,
+    "tokens_cached": 554,
+    "ttft_ms": 270,
+    "generation_tps": 88.50676444556834
+   },
+   {
+    "tokens_in": 7684,
+    "tokens_out": 71,
+    "tokens_cached": 0,
+    "ttft_ms": 4077,
+    "generation_tps": 105.45313210867096
+   },
+   {
+    "tokens_in": 11380,
+    "tokens_out": 63,
+    "tokens_cached": 7754,
+    "ttft_ms": 2424,
+    "generation_tps": 111.66362593405722
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "find-by-description",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 4.95,
+  "proxy_s": 4.923,
+  "busy_s": 0.0,
+  "outside_s": 0.027,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1501,
+    "tokens_out": 156,
+    "tokens_cached": 0,
+    "ttft_ms": 1120,
+    "generation_tps": 110.55279966049591
+   },
+   {
+    "tokens_in": 2552,
+    "tokens_out": 75,
+    "tokens_cached": 1657,
+    "ttft_ms": 635,
+    "generation_tps": 107.16530392949102
+   },
+   {
+    "tokens_in": 2740,
+    "tokens_out": 76,
+    "tokens_cached": 2627,
+    "ttft_ms": 275,
+    "generation_tps": 103.27150353670476
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "find-by-description",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 11.265,
+  "proxy_s": 3.235,
+  "busy_s": 0.0,
+  "outside_s": 8.03,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1213,
+    "tokens_out": 63,
+    "tokens_cached": 63,
+    "ttft_ms": 933,
+    "generation_tps": 99.04390680287867
+   },
+   {
+    "tokens_in": 1443,
+    "tokens_out": 66,
+    "tokens_cached": 63,
+    "ttft_ms": 919,
+    "generation_tps": 99.54241119285498
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "find-by-description",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 4.546,
+  "proxy_s": 3.838,
+  "busy_s": 0.0,
+  "outside_s": 0.708,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 3086,
+    "tokens_out": 15,
+    "tokens_cached": 1114,
+    "ttft_ms": 1325,
+    "generation_tps": 114.11896086534776
+   },
+   {
+    "tokens_in": 4121,
+    "tokens_out": 30,
+    "tokens_cached": 3100,
+    "ttft_ms": 766,
+    "generation_tps": 114.60095158307384
+   },
+   {
+    "tokens_in": 4336,
+    "tokens_out": 91,
+    "tokens_cached": 4151,
+    "ttft_ms": 311,
+    "generation_tps": 104.44749018483724
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "find-by-description",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 5.571,
+  "proxy_s": 4.437,
+  "busy_s": 0.0,
+  "outside_s": 1.134,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5036,
+    "tokens_out": 39,
+    "tokens_cached": 3366,
+    "ttft_ms": 1180,
+    "generation_tps": 106.44317335111123
+   },
+   {
+    "tokens_in": 5611,
+    "tokens_out": 53,
+    "tokens_cached": 5074,
+    "ttft_ms": 544,
+    "generation_tps": 104.20695501265513
+   },
+   {
+    "tokens_in": 6686,
+    "tokens_out": 125,
+    "tokens_cached": 5663,
+    "ttft_ms": 739,
+    "generation_tps": 104.94520421575042
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "small-edit",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 4.739,
+  "proxy_s": 3.751,
+  "busy_s": 0.0,
+  "outside_s": 0.988,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 2825,
+    "tokens_out": 14,
+    "tokens_cached": 1114,
+    "ttft_ms": 1224,
+    "generation_tps": 108.91877173138954
+   },
+   {
+    "tokens_in": 2858,
+    "tokens_out": 26,
+    "tokens_cached": 2839,
+    "ttft_ms": 277,
+    "generation_tps": 112.44546394998424
+   },
+   {
+    "tokens_in": 2943,
+    "tokens_out": 60,
+    "tokens_cached": 2884,
+    "ttft_ms": 350,
+    "generation_tps": 116.50109688744612
+   },
+   {
+    "tokens_in": 3032,
+    "tokens_out": 26,
+    "tokens_cached": 3003,
+    "ttft_ms": 303,
+    "generation_tps": 115.07267990462778
+   },
+   {
+    "tokens_in": 3117,
+    "tokens_out": 24,
+    "tokens_cached": 3058,
+    "ttft_ms": 275,
+    "generation_tps": 111.70905134730829
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "small-edit",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 5.949,
+  "proxy_s": 4.689,
+  "busy_s": 0.0,
+  "outside_s": 1.26,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 5346,
+    "tokens_out": 54,
+    "tokens_cached": 3366,
+    "ttft_ms": 1594,
+    "generation_tps": 105.17980785832081
+   },
+   {
+    "tokens_in": 5460,
+    "tokens_out": 31,
+    "tokens_cached": 5399,
+    "ttft_ms": 320,
+    "generation_tps": 112.37133482162925
+   },
+   {
+    "tokens_in": 5573,
+    "tokens_out": 67,
+    "tokens_cached": 5490,
+    "ttft_ms": 334,
+    "generation_tps": 111.51530716553434
+   },
+   {
+    "tokens_in": 5696,
+    "tokens_out": 41,
+    "tokens_cached": 5639,
+    "ttft_ms": 327,
+    "generation_tps": 112.1242785503452
+   },
+   {
+    "tokens_in": 5841,
+    "tokens_out": 29,
+    "tokens_cached": 5736,
+    "ttft_ms": 288,
+    "generation_tps": 98.27423425067651
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "small-edit",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 4.317,
+  "proxy_s": 4.401,
+  "busy_s": 0.0,
+  "outside_s": 0.0,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2011,
+    "tokens_out": 25,
+    "tokens_cached": 23,
+    "ttft_ms": 1148,
+    "generation_tps": 111.5381576684807
+   },
+   {
+    "tokens_in": 2066,
+    "tokens_out": 64,
+    "tokens_cached": 2035,
+    "ttft_ms": 292,
+    "generation_tps": 111.16483097652127
+   },
+   {
+    "tokens_in": 2153,
+    "tokens_out": 21,
+    "tokens_cached": 2130,
+    "ttft_ms": 209,
+    "generation_tps": 107.81496795200079
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "small-edit",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 10.541,
+  "proxy_s": 2.221,
+  "busy_s": 0.0,
+  "outside_s": 8.32,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 811,
+    "tokens_out": 26,
+    "tokens_cached": 371,
+    "ttft_ms": 954,
+    "generation_tps": 105.15600945562838
+   },
+   {
+    "tokens_in": 331,
+    "tokens_out": 15,
+    "tokens_cached": 0,
+    "ttft_ms": null,
+    "generation_tps": 105.35266805631852
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "small-edit",
+  "run": 2,
+  "status": "timeout",
+  "wall_s": 90.266,
+  "proxy_s": 7.728,
+  "busy_s": 0.0,
+  "outside_s": 82.538,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 579,
+    "tokens_out": 16,
+    "tokens_cached": 554,
+    "ttft_ms": 424,
+    "generation_tps": 92.41176216908887
+   },
+   {
+    "tokens_in": 7391,
+    "tokens_out": 29,
+    "tokens_cached": 0,
+    "ttft_ms": 3952,
+    "generation_tps": 110.47631072251507
+   },
+   {
+    "tokens_in": 7466,
+    "tokens_out": 58,
+    "tokens_cached": 7419,
+    "ttft_ms": 456,
+    "generation_tps": 111.13169105389888
+   },
+   {
+    "tokens_in": 7626,
+    "tokens_out": 94,
+    "tokens_cached": 7524,
+    "ttft_ms": 655,
+    "generation_tps": 110.62460077008994
+   },
+   {
+    "tokens_in": 7736,
+    "tokens_out": 3,
+    "tokens_cached": 7720,
+    "ttft_ms": 299,
+    "generation_tps": 81.789555473766
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "weekend-delivery",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 21.858,
+  "proxy_s": 20.877,
+  "busy_s": 0.0,
+  "outside_s": 0.981,
+  "failed_calls": 0,
+  "tools": 16,
+  "calls": [
+   {
+    "tokens_in": 2902,
+    "tokens_out": 30,
+    "tokens_cached": 1114,
+    "ttft_ms": 1207,
+    "generation_tps": 100.6193293201256
+   },
+   {
+    "tokens_in": 3286,
+    "tokens_out": 114,
+    "tokens_cached": 2931,
+    "ttft_ms": 521,
+    "generation_tps": 117.71605844966909
+   },
+   {
+    "tokens_in": 3814,
+    "tokens_out": 82,
+    "tokens_cached": 3400,
+    "ttft_ms": 540,
+    "generation_tps": 117.85092294732064
+   },
+   {
+    "tokens_in": 4508,
+    "tokens_out": 220,
+    "tokens_cached": 3896,
+    "ttft_ms": 542,
+    "generation_tps": 112.23120242665384
+   },
+   {
+    "tokens_in": 4759,
+    "tokens_out": 84,
+    "tokens_cached": 4728,
+    "ttft_ms": 245,
+    "generation_tps": 112.17231830449515
+   },
+   {
+    "tokens_in": 4897,
+    "tokens_out": 74,
+    "tokens_cached": 4843,
+    "ttft_ms": 339,
+    "generation_tps": 118.30023627636231
+   },
+   {
+    "tokens_in": 5020,
+    "tokens_out": 74,
+    "tokens_cached": 4971,
+    "ttft_ms": 385,
+    "generation_tps": 115.06844996492777
+   },
+   {
+    "tokens_in": 5265,
+    "tokens_out": 226,
+    "tokens_cached": 5094,
+    "ttft_ms": 321,
+    "generation_tps": 116.53043826838875
+   },
+   {
+    "tokens_in": 5576,
+    "tokens_out": 407,
+    "tokens_cached": 5491,
+    "ttft_ms": 316,
+    "generation_tps": 116.89208701032364
+   },
+   {
+    "tokens_in": 6014,
+    "tokens_out": 74,
+    "tokens_cached": 5982,
+    "ttft_ms": 347,
+    "generation_tps": 116.6950677950387
+   },
+   {
+    "tokens_in": 6292,
+    "tokens_out": 246,
+    "tokens_cached": 6088,
+    "ttft_ms": 362,
+    "generation_tps": 107.16561812035005
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "weekend-delivery",
+  "run": 2,
+  "status": "timeout",
+  "wall_s": 90.18,
+  "proxy_s": 6.568,
+  "busy_s": 0.0,
+  "outside_s": 83.612,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 608,
+    "tokens_out": 8,
+    "tokens_cached": 554,
+    "ttft_ms": 749,
+    "generation_tps": 87.77319406653207
+   },
+   {
+    "tokens_in": 7426,
+    "tokens_out": 37,
+    "tokens_cached": 5343,
+    "ttft_ms": 1541,
+    "generation_tps": 102.86654779865589
+   },
+   {
+    "tokens_in": 7673,
+    "tokens_out": 32,
+    "tokens_cached": 7462,
+    "ttft_ms": 535,
+    "generation_tps": 105.87937947852699
+   },
+   {
+    "tokens_in": 7793,
+    "tokens_out": 47,
+    "tokens_cached": 7704,
+    "ttft_ms": 390,
+    "generation_tps": 100.52733141457254
+   },
+   {
+    "tokens_in": 7908,
+    "tokens_out": 65,
+    "tokens_cached": 7840,
+    "ttft_ms": 381,
+    "generation_tps": 112.81707768513459
+   },
+   {
+    "tokens_in": 8151,
+    "tokens_out": 63,
+    "tokens_cached": 7972,
+    "ttft_ms": 392,
+    "generation_tps": 112.03793387593424
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "weekend-delivery",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 12.916,
+  "proxy_s": 12.738,
+  "busy_s": 0.0,
+  "outside_s": 0.178,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2043,
+    "tokens_out": 154,
+    "tokens_cached": 23,
+    "ttft_ms": 1459,
+    "generation_tps": 110.19093279865524
+   },
+   {
+    "tokens_in": 2861,
+    "tokens_out": 127,
+    "tokens_cached": 2197,
+    "ttft_ms": 592,
+    "generation_tps": 114.42530797208386
+   },
+   {
+    "tokens_in": 3218,
+    "tokens_out": 65,
+    "tokens_cached": 2987,
+    "ttft_ms": 528,
+    "generation_tps": 113.1729813653613
+   },
+   {
+    "tokens_in": 3324,
+    "tokens_out": 122,
+    "tokens_cached": 3282,
+    "ttft_ms": 331,
+    "generation_tps": 111.58717540581765
+   },
+   {
+    "tokens_in": 3508,
+    "tokens_out": 70,
+    "tokens_cached": 3446,
+    "ttft_ms": 350,
+    "generation_tps": 111.8048050140404
+   },
+   {
+    "tokens_in": 3611,
+    "tokens_out": 71,
+    "tokens_cached": 3577,
+    "ttft_ms": 318,
+    "generation_tps": 114.0449630412859
+   },
+   {
+    "tokens_in": 3710,
+    "tokens_out": 72,
+    "tokens_cached": 3681,
+    "ttft_ms": 288,
+    "generation_tps": 111.81524971022527
+   },
+   {
+    "tokens_in": 3813,
+    "tokens_out": 107,
+    "tokens_cached": 3782,
+    "ttft_ms": 312,
+    "generation_tps": 112.23796141978902
+   },
+   {
+    "tokens_in": 3942,
+    "tokens_out": 150,
+    "tokens_cached": 3919,
+    "ttft_ms": 271,
+    "generation_tps": 104.92536567194134
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "weekend-delivery",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 22.902,
+  "proxy_s": 10.582,
+  "busy_s": 0.0,
+  "outside_s": 12.32,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1872,
+    "tokens_out": 85,
+    "tokens_cached": 371,
+    "ttft_ms": 1699,
+    "generation_tps": 104.71269454434395
+   },
+   {
+    "tokens_in": 1984,
+    "tokens_out": 114,
+    "tokens_cached": 371,
+    "ttft_ms": 1365,
+    "generation_tps": 103.3200480209639
+   },
+   {
+    "tokens_in": 2325,
+    "tokens_out": 350,
+    "tokens_cached": 371,
+    "ttft_ms": 1422,
+    "generation_tps": 109.1480447800964
+   },
+   {
+    "tokens_in": 1021,
+    "tokens_out": 13,
+    "tokens_cached": 187,
+    "ttft_ms": null,
+    "generation_tps": 102.66149937119832
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "weekend-delivery",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 24.109,
+  "proxy_s": 21.132,
+  "busy_s": 0.0,
+  "outside_s": 2.977,
+  "failed_calls": 0,
+  "tools": 14,
+  "calls": [
+   {
+    "tokens_in": 5402,
+    "tokens_out": 106,
+    "tokens_cached": 3366,
+    "ttft_ms": 1355,
+    "generation_tps": 111.74052360545164
+   },
+   {
+    "tokens_in": 6267,
+    "tokens_out": 90,
+    "tokens_cached": 5507,
+    "ttft_ms": 687,
+    "generation_tps": 111.58307548030872
+   },
+   {
+    "tokens_in": 6732,
+    "tokens_out": 196,
+    "tokens_cached": 6356,
+    "ttft_ms": 618,
+    "generation_tps": 107.30487571343987
+   },
+   {
+    "tokens_in": 7484,
+    "tokens_out": 116,
+    "tokens_cached": 6928,
+    "ttft_ms": 719,
+    "generation_tps": 108.45219851467641
+   },
+   {
+    "tokens_in": 8097,
+    "tokens_out": 118,
+    "tokens_cached": 7599,
+    "ttft_ms": 602,
+    "generation_tps": 106.10762759668944
+   },
+   {
+    "tokens_in": 8399,
+    "tokens_out": 112,
+    "tokens_cached": 8214,
+    "ttft_ms": 402,
+    "generation_tps": 109.65508043842274
+   },
+   {
+    "tokens_in": 8569,
+    "tokens_out": 204,
+    "tokens_cached": 8510,
+    "ttft_ms": 307,
+    "generation_tps": 109.0161161263298
+   },
+   {
+    "tokens_in": 9051,
+    "tokens_out": 185,
+    "tokens_cached": 8773,
+    "ttft_ms": 445,
+    "generation_tps": 108.1665765278529
+   },
+   {
+    "tokens_in": 9294,
+    "tokens_out": 49,
+    "tokens_cached": 9235,
+    "ttft_ms": 398,
+    "generation_tps": 111.40845822298867
+   },
+   {
+    "tokens_in": 9745,
+    "tokens_out": 396,
+    "tokens_cached": 9342,
+    "ttft_ms": 488,
+    "generation_tps": 100.80408483671779
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "read-a-value",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 4.412,
+  "proxy_s": 3.46,
+  "busy_s": 0.0,
+  "outside_s": 0.952,
+  "failed_calls": 0,
+  "tools": 5,
+  "calls": [
+   {
+    "tokens_in": 2792,
+    "tokens_out": 25,
+    "tokens_cached": 1114,
+    "ttft_ms": 1142,
+    "generation_tps": 106.28310275804651
+   },
+   {
+    "tokens_in": 2834,
+    "tokens_out": 14,
+    "tokens_cached": 2816,
+    "ttft_ms": 346,
+    "generation_tps": 104.21175829285107
+   },
+   {
+    "tokens_in": 2879,
+    "tokens_out": 80,
+    "tokens_cached": 2848,
+    "ttft_ms": 343,
+    "generation_tps": 116.99751787544355
+   },
+   {
+    "tokens_in": 3110,
+    "tokens_out": 21,
+    "tokens_cached": 2959,
+    "ttft_ms": 313,
+    "generation_tps": 112.53784084898548
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "read-a-value",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 16.637,
+  "proxy_s": 7.687,
+  "busy_s": 0.0,
+  "outside_s": 8.95,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 7,
+    "tokens_cached": 554,
+    "ttft_ms": 348,
+    "generation_tps": 73.89162561576354
+   },
+   {
+    "tokens_in": 7669,
+    "tokens_out": 71,
+    "tokens_cached": 0,
+    "ttft_ms": 4195,
+    "generation_tps": 106.17611280150224
+   },
+   {
+    "tokens_in": 7826,
+    "tokens_out": 31,
+    "tokens_cached": 7739,
+    "ttft_ms": 581,
+    "generation_tps": 99.00075240571827
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "read-a-value",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 2.297,
+  "proxy_s": 2.254,
+  "busy_s": 0.0,
+  "outside_s": 0.043,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1484,
+    "tokens_out": 81,
+    "tokens_cached": 0,
+    "ttft_ms": 1004,
+    "generation_tps": 106.59631310002067
+   },
+   {
+    "tokens_in": 1617,
+    "tokens_out": 21,
+    "tokens_cached": 1564,
+    "ttft_ms": 284,
+    "generation_tps": 110.23656767422891
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "read-a-value",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 5.76,
+  "proxy_s": 3.897,
+  "busy_s": 0.0,
+  "outside_s": 1.863,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5019,
+    "tokens_out": 58,
+    "tokens_cached": 3366,
+    "ttft_ms": 1297,
+    "generation_tps": 99.77105169190699
+   },
+   {
+    "tokens_in": 5302,
+    "tokens_out": 40,
+    "tokens_cached": 5077,
+    "ttft_ms": 456,
+    "generation_tps": 108.34717769492768
+   },
+   {
+    "tokens_in": 5436,
+    "tokens_out": 74,
+    "tokens_cached": 5341,
+    "ttft_ms": 449,
+    "generation_tps": 102.11118369242432
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "read-a-value",
+  "run": 2,
+  "status": "pass",
+  "wall_s": 9.931,
+  "proxy_s": 2.594,
+  "busy_s": 0.0,
+  "outside_s": 7.337,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 205,
+    "tokens_out": 59,
+    "tokens_cached": 0,
+    "ttft_ms": 902,
+    "generation_tps": 101.2405457912734
+   },
+   {
+    "tokens_in": 375,
+    "tokens_out": 53,
+    "tokens_cached": 63,
+    "ttft_ms": 491,
+    "generation_tps": 109.02358893075116
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "write-a-function",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 11.031,
+  "proxy_s": 9.237,
+  "busy_s": 0.0,
+  "outside_s": 1.794,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5414,
+    "tokens_out": 298,
+    "tokens_cached": 3366,
+    "ttft_ms": 1414,
+    "generation_tps": 108.11377500540569
+   },
+   {
+    "tokens_in": 5771,
+    "tokens_out": 306,
+    "tokens_cached": 5711,
+    "ttft_ms": 607,
+    "generation_tps": 105.18822829915119
+   },
+   {
+    "tokens_in": 6407,
+    "tokens_out": 136,
+    "tokens_cached": 6077,
+    "ttft_ms": 389,
+    "generation_tps": 105.43942466001643
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "write-a-function",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 10.146,
+  "proxy_s": 4.229,
+  "busy_s": 0.0,
+  "outside_s": 5.917,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 898,
+    "tokens_out": 277,
+    "tokens_cached": 0,
+    "ttft_ms": 961,
+    "generation_tps": 109.95109168287716
+   },
+   {
+    "tokens_in": 933,
+    "tokens_out": 15,
+    "tokens_cached": 187,
+    "ttft_ms": null,
+    "generation_tps": 97.91579241852007
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "write-a-function",
+  "run": 3,
+  "status": "timeout",
+  "wall_s": 90.216,
+  "proxy_s": 31.141,
+  "busy_s": 0.0,
+  "outside_s": 59.075,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 642,
+    "tokens_out": 7,
+    "tokens_cached": 554,
+    "ttft_ms": 409,
+    "generation_tps": 108.10226474244635
+   },
+   {
+    "tokens_in": 7456,
+    "tokens_out": 2825,
+    "tokens_cached": 0,
+    "ttft_ms": 3938,
+    "generation_tps": 105.92837291468518
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "write-a-function",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 25.948,
+  "proxy_s": 24.837,
+  "busy_s": 0.0,
+  "outside_s": 1.111,
+  "failed_calls": 0,
+  "tools": 8,
+  "calls": [
+   {
+    "tokens_in": 3162,
+    "tokens_out": 343,
+    "tokens_cached": 1114,
+    "ttft_ms": 1292,
+    "generation_tps": 112.82634277368719
+   },
+   {
+    "tokens_in": 3586,
+    "tokens_out": 64,
+    "tokens_cached": 3505,
+    "ttft_ms": 266,
+    "generation_tps": 117.46280344557556
+   },
+   {
+    "tokens_in": 3698,
+    "tokens_out": 281,
+    "tokens_cached": 3649,
+    "ttft_ms": 345,
+    "generation_tps": 113.55322645271075
+   },
+   {
+    "tokens_in": 4259,
+    "tokens_out": 333,
+    "tokens_cached": 3978,
+    "ttft_ms": 368,
+    "generation_tps": 117.78420939478075
+   },
+   {
+    "tokens_in": 4621,
+    "tokens_out": 331,
+    "tokens_cached": 4592,
+    "ttft_ms": 323,
+    "generation_tps": 118.40319301119771
+   },
+   {
+    "tokens_in": 5321,
+    "tokens_out": 449,
+    "tokens_cached": 4952,
+    "ttft_ms": 418,
+    "generation_tps": 116.3595562233532
+   },
+   {
+    "tokens_in": 5799,
+    "tokens_out": 349,
+    "tokens_cached": 5770,
+    "ttft_ms": 327,
+    "generation_tps": 119.11676969012183
+   },
+   {
+    "tokens_in": 6548,
+    "tokens_out": 39,
+    "tokens_cached": 6148,
+    "ttft_ms": 608,
+    "generation_tps": 117.74001146415901
+   },
+   {
+    "tokens_in": 7136,
+    "tokens_out": 147,
+    "tokens_cached": 6586,
+    "ttft_ms": 491,
+    "generation_tps": 113.32025234712633
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "write-a-function",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 22.862,
+  "proxy_s": 22.6,
+  "busy_s": 0.0,
+  "outside_s": 0.262,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2071,
+    "tokens_out": 336,
+    "tokens_cached": 23,
+    "ttft_ms": 1211,
+    "generation_tps": 107.99372798217425
+   },
+   {
+    "tokens_in": 2424,
+    "tokens_out": 97,
+    "tokens_cached": 2406,
+    "ttft_ms": 206,
+    "generation_tps": 108.87723751229122
+   },
+   {
+    "tokens_in": 2541,
+    "tokens_out": 111,
+    "tokens_cached": 2520,
+    "ttft_ms": 244,
+    "generation_tps": 110.16745453088694
+   },
+   {
+    "tokens_in": 2674,
+    "tokens_out": 207,
+    "tokens_cached": 2651,
+    "ttft_ms": 251,
+    "generation_tps": 109.68905814372035
+   },
+   {
+    "tokens_in": 2904,
+    "tokens_out": 94,
+    "tokens_cached": 2881,
+    "ttft_ms": 252,
+    "generation_tps": 111.42047932371362
+   },
+   {
+    "tokens_in": 3018,
+    "tokens_out": 133,
+    "tokens_cached": 2998,
+    "ttft_ms": 205,
+    "generation_tps": 108.2599912899916
+   },
+   {
+    "tokens_in": 3212,
+    "tokens_out": 150,
+    "tokens_cached": 3150,
+    "ttft_ms": 256,
+    "generation_tps": 110.8803377906237
+   },
+   {
+    "tokens_in": 3452,
+    "tokens_out": 273,
+    "tokens_cached": 3361,
+    "ttft_ms": 249,
+    "generation_tps": 110.43815118414466
+   },
+   {
+    "tokens_in": 3748,
+    "tokens_out": 94,
+    "tokens_cached": 3724,
+    "ttft_ms": 393,
+    "generation_tps": 110.08444542297285
+   },
+   {
+    "tokens_in": 3861,
+    "tokens_out": 211,
+    "tokens_cached": 3842,
+    "ttft_ms": 189,
+    "generation_tps": 106.90156503891215
+   },
+   {
+    "tokens_in": 4201,
+    "tokens_out": 45,
+    "tokens_cached": 4072,
+    "ttft_ms": 274,
+    "generation_tps": 111.35012020751614
+   },
+   {
+    "tokens_in": 4606,
+    "tokens_out": 230,
+    "tokens_cached": 4245,
+    "ttft_ms": 395,
+    "generation_tps": 99.44951004830901
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "missing-file",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 5.594,
+  "proxy_s": 4.581,
+  "busy_s": 0.0,
+  "outside_s": 1.013,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 5019,
+    "tokens_out": 48,
+    "tokens_cached": 3366,
+    "ttft_ms": 1160,
+    "generation_tps": 97.72163057896947
+   },
+   {
+    "tokens_in": 5274,
+    "tokens_out": 34,
+    "tokens_cached": 5067,
+    "ttft_ms": 387,
+    "generation_tps": 103.85490525600235
+   },
+   {
+    "tokens_in": 5453,
+    "tokens_out": 53,
+    "tokens_cached": 5308,
+    "ttft_ms": 358,
+    "generation_tps": 104.12599245086555
+   },
+   {
+    "tokens_in": 5586,
+    "tokens_out": 121,
+    "tokens_cached": 5505,
+    "ttft_ms": 254,
+    "generation_tps": 101.61706624755271
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "missing-file",
+  "run": 3,
+  "status": "fail",
+  "wall_s": 3.907,
+  "proxy_s": 3.272,
+  "busy_s": 0.0,
+  "outside_s": 0.635,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 2792,
+    "tokens_out": 27,
+    "tokens_cached": 1114,
+    "ttft_ms": 1118,
+    "generation_tps": 114.23650471445268
+   },
+   {
+    "tokens_in": 2890,
+    "tokens_out": 14,
+    "tokens_cached": 2818,
+    "ttft_ms": 421,
+    "generation_tps": 108.49155017734196
+   },
+   {
+    "tokens_in": 2928,
+    "tokens_out": 27,
+    "tokens_cached": 2904,
+    "ttft_ms": 296,
+    "generation_tps": 119.09342421077704
+   },
+   {
+    "tokens_in": 3006,
+    "tokens_out": 45,
+    "tokens_cached": 2954,
+    "ttft_ms": 336,
+    "generation_tps": 103.37981509110347
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "missing-file",
+  "run": 3,
+  "status": "fail",
+  "wall_s": 10.327,
+  "proxy_s": 1.213,
+  "busy_s": 0.0,
+  "outside_s": 9.114,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 199,
+    "tokens_out": 60,
+    "tokens_cached": 63,
+    "ttft_ms": 628,
+    "generation_tps": 110.68006333150743
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "missing-file",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 2.454,
+  "proxy_s": 2.424,
+  "busy_s": 0.0,
+  "outside_s": 0.03,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1484,
+    "tokens_out": 52,
+    "tokens_cached": 0,
+    "ttft_ms": 941,
+    "generation_tps": 109.03516704828976
+   },
+   {
+    "tokens_in": 1561,
+    "tokens_out": 80,
+    "tokens_cached": 1535,
+    "ttft_ms": 270,
+    "generation_tps": 107.64467990014934
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "missing-file",
+  "run": 3,
+  "status": "timeout",
+  "wall_s": 90.223,
+  "proxy_s": 7.501,
+  "busy_s": 0.0,
+  "outside_s": 82.722,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 7,
+    "tokens_cached": 554,
+    "ttft_ms": 368,
+    "generation_tps": 76.11605160668299
+   },
+   {
+    "tokens_in": 7669,
+    "tokens_out": 30,
+    "tokens_cached": 0,
+    "ttft_ms": 4239,
+    "generation_tps": 101.45997404024112
+   },
+   {
+    "tokens_in": 7714,
+    "tokens_out": 62,
+    "tokens_cached": 7699,
+    "ttft_ms": 774,
+    "generation_tps": 110.5352806871308
+   },
+   {
+    "tokens_in": 7942,
+    "tokens_out": 63,
+    "tokens_cached": 7775,
+    "ttft_ms": 454,
+    "generation_tps": 111.48312109584312
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "count-in-a-log",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 2.792,
+  "proxy_s": 2.762,
+  "busy_s": 0.0,
+  "outside_s": 0.03,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2025,
+    "tokens_out": 50,
+    "tokens_cached": 23,
+    "ttft_ms": 1484,
+    "generation_tps": 108.72604144015409
+   },
+   {
+    "tokens_in": 2104,
+    "tokens_out": 47,
+    "tokens_cached": 2074,
+    "ttft_ms": 360,
+    "generation_tps": 110.80519242766951
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "count-in-a-log",
+  "run": 3,
+  "status": "fail",
+  "wall_s": 13.36,
+  "proxy_s": 7.51,
+  "busy_s": 0.0,
+  "outside_s": 5.85,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 13374,
+    "tokens_out": 75,
+    "tokens_cached": 371,
+    "ttft_ms": 6741,
+    "generation_tps": 102.1440590116596
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "count-in-a-log",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 7.914,
+  "proxy_s": 6.639,
+  "busy_s": 0.0,
+  "outside_s": 1.275,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5376,
+    "tokens_out": 124,
+    "tokens_cached": 3366,
+    "ttft_ms": 1626,
+    "generation_tps": 111.17488351493404
+   },
+   {
+    "tokens_in": 7102,
+    "tokens_out": 106,
+    "tokens_cached": 5499,
+    "ttft_ms": 1051,
+    "generation_tps": 108.78743453327601
+   },
+   {
+    "tokens_in": 7286,
+    "tokens_out": 48,
+    "tokens_cached": 7207,
+    "ttft_ms": 261,
+    "generation_tps": 105.49186141511723
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "count-in-a-log",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 9.071,
+  "proxy_s": 8.932,
+  "busy_s": 0.0,
+  "outside_s": 0.139,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 4571,
+    "tokens_out": 64,
+    "tokens_cached": 0,
+    "ttft_ms": 2558,
+    "generation_tps": 115.56770341291606
+   },
+   {
+    "tokens_in": 11047,
+    "tokens_out": 59,
+    "tokens_cached": 4634,
+    "ttft_ms": 3505,
+    "generation_tps": 119.21106936439946
+   },
+   {
+    "tokens_in": 11165,
+    "tokens_out": 42,
+    "tokens_cached": 11105,
+    "ttft_ms": 235,
+    "generation_tps": 103.4402720731449
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "count-in-a-log",
+  "run": 3,
+  "status": "timeout",
+  "wall_s": 90.305,
+  "proxy_s": 5.897,
+  "busy_s": 0.0,
+  "outside_s": 84.408,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 591,
+    "tokens_out": 11,
+    "tokens_cached": 554,
+    "ttft_ms": 672,
+    "generation_tps": 105.79995344802049
+   },
+   {
+    "tokens_in": 7407,
+    "tokens_out": 49,
+    "tokens_cached": 0,
+    "ttft_ms": 3876,
+    "generation_tps": 106.58092823106745
+   },
+   {
+    "tokens_in": 7470,
+    "tokens_out": 39,
+    "tokens_cached": 7455,
+    "ttft_ms": 247,
+    "generation_tps": 102.31335889372333
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "read-a-value",
+  "run": 3,
+  "status": "timeout",
+  "wall_s": 90.186,
+  "proxy_s": 6.747,
+  "busy_s": 0.0,
+  "outside_s": 83.439,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 7,
+    "tokens_cached": 554,
+    "ttft_ms": 564,
+    "generation_tps": 76.4321473611801
+   },
+   {
+    "tokens_in": 7669,
+    "tokens_out": 135,
+    "tokens_cached": 0,
+    "ttft_ms": 3964,
+    "generation_tps": 105.38708913781565
+   },
+   {
+    "tokens_in": 7871,
+    "tokens_out": 61,
+    "tokens_cached": 7803,
+    "ttft_ms": 322,
+    "generation_tps": 113.20669277967713
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "read-a-value",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 12.481,
+  "proxy_s": 2.043,
+  "busy_s": 0.0,
+  "outside_s": 10.438,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 205,
+    "tokens_out": 59,
+    "tokens_cached": 63,
+    "ttft_ms": 576,
+    "generation_tps": 105.61104181650992
+   },
+   {
+    "tokens_in": 375,
+    "tokens_out": 54,
+    "tokens_cached": 63,
+    "ttft_ms": 402,
+    "generation_tps": 111.94944109769597
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "read-a-value",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 4.669,
+  "proxy_s": 4.443,
+  "busy_s": 0.0,
+  "outside_s": 0.226,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1484,
+    "tokens_out": 104,
+    "tokens_cached": 0,
+    "ttft_ms": 1018,
+    "generation_tps": 107.4433184338311
+   },
+   {
+    "tokens_in": 1655,
+    "tokens_out": 64,
+    "tokens_cached": 1587,
+    "ttft_ms": 323,
+    "generation_tps": 112.14913342542617
+   },
+   {
+    "tokens_in": 1765,
+    "tokens_out": 25,
+    "tokens_cached": 1718,
+    "ttft_ms": 293,
+    "generation_tps": 111.57912354598454
+   },
+   {
+    "tokens_in": 1810,
+    "tokens_out": 25,
+    "tokens_cached": 1789,
+    "ttft_ms": 296,
+    "generation_tps": 114.12593797255269
+   },
+   {
+    "tokens_in": 1854,
+    "tokens_out": 52,
+    "tokens_cached": 1834,
+    "ttft_ms": 209,
+    "generation_tps": 111.9626615500462
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "read-a-value",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 6.363,
+  "proxy_s": 4.783,
+  "busy_s": 0.0,
+  "outside_s": 1.58,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5019,
+    "tokens_out": 136,
+    "tokens_cached": 3366,
+    "ttft_ms": 1185,
+    "generation_tps": 108.49970624709161
+   },
+   {
+    "tokens_in": 5347,
+    "tokens_out": 127,
+    "tokens_cached": 5154,
+    "ttft_ms": 416,
+    "generation_tps": 109.31749444302736
+   },
+   {
+    "tokens_in": 5563,
+    "tokens_out": 37,
+    "tokens_cached": 5474,
+    "ttft_ms": 523,
+    "generation_tps": 105.43549251554442
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "read-a-value",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 4.06,
+  "proxy_s": 3.273,
+  "busy_s": 0.0,
+  "outside_s": 0.787,
+  "failed_calls": 0,
+  "tools": 5,
+  "calls": [
+   {
+    "tokens_in": 2792,
+    "tokens_out": 25,
+    "tokens_cached": 1114,
+    "ttft_ms": 1136,
+    "generation_tps": 108.76954452753228
+   },
+   {
+    "tokens_in": 2834,
+    "tokens_out": 14,
+    "tokens_cached": 2817,
+    "ttft_ms": 212,
+    "generation_tps": 109.85296603008281
+   },
+   {
+    "tokens_in": 2879,
+    "tokens_out": 80,
+    "tokens_cached": 2848,
+    "ttft_ms": 303,
+    "generation_tps": 116.88690230474339
+   },
+   {
+    "tokens_in": 3110,
+    "tokens_out": 39,
+    "tokens_cached": 2959,
+    "ttft_ms": 290,
+    "generation_tps": 116.12875623046057
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "small-edit",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 7.487,
+  "proxy_s": 1.583,
+  "busy_s": 0.0,
+  "outside_s": 5.904,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 811,
+    "tokens_out": 26,
+    "tokens_cached": 0,
+    "ttft_ms": 752,
+    "generation_tps": 107.8204315404952
+   },
+   {
+    "tokens_in": 331,
+    "tokens_out": 15,
+    "tokens_cached": 0,
+    "ttft_ms": null,
+    "generation_tps": 107.68568088117652
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "small-edit",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 4.131,
+  "proxy_s": 3.11,
+  "busy_s": 0.0,
+  "outside_s": 1.021,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 5346,
+    "tokens_out": 35,
+    "tokens_cached": 3366,
+    "ttft_ms": 1327,
+    "generation_tps": 104.87935789155473
+   },
+   {
+    "tokens_in": 5439,
+    "tokens_out": 67,
+    "tokens_cached": 5381,
+    "ttft_ms": 325,
+    "generation_tps": 112.8195485508671
+   },
+   {
+    "tokens_in": 5562,
+    "tokens_out": 21,
+    "tokens_cached": 5505,
+    "ttft_ms": 420,
+    "generation_tps": 100.65070681958865
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "small-edit",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 4.325,
+  "proxy_s": 3.443,
+  "busy_s": 0.0,
+  "outside_s": 0.882,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 2825,
+    "tokens_out": 63,
+    "tokens_cached": 1114,
+    "ttft_ms": 1156,
+    "generation_tps": 115.55048624390098
+   },
+   {
+    "tokens_in": 2968,
+    "tokens_out": 60,
+    "tokens_cached": 2888,
+    "ttft_ms": 328,
+    "generation_tps": 118.6425681490955
+   },
+   {
+    "tokens_in": 3057,
+    "tokens_out": 26,
+    "tokens_cached": 3027,
+    "ttft_ms": 272,
+    "generation_tps": 113.3699442673354
+   },
+   {
+    "tokens_in": 3142,
+    "tokens_out": 28,
+    "tokens_cached": 3083,
+    "ttft_ms": 215,
+    "generation_tps": 105.72894231898813
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "small-edit",
+  "run": 3,
+  "status": "timeout",
+  "wall_s": 90.154,
+  "proxy_s": 5.423,
+  "busy_s": 0.0,
+  "outside_s": 84.731,
+  "failed_calls": 0,
+  "tools": 2,
+  "calls": [
+   {
+    "tokens_in": 579,
+    "tokens_out": 12,
+    "tokens_cached": 554,
+    "ttft_ms": 312,
+    "generation_tps": 97.70395701025892
+   },
+   {
+    "tokens_in": 7391,
+    "tokens_out": 29,
+    "tokens_cached": 0,
+    "ttft_ms": 3928,
+    "generation_tps": 111.67836630504148
+   },
+   {
+    "tokens_in": 7466,
+    "tokens_out": 58,
+    "tokens_cached": 7419,
+    "ttft_ms": 343,
+    "generation_tps": 111.3342135898057
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "small-edit",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 2.631,
+  "proxy_s": 2.606,
+  "busy_s": 0.0,
+  "outside_s": 0.025,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2011,
+    "tokens_out": 25,
+    "tokens_cached": 23,
+    "ttft_ms": 1166,
+    "generation_tps": 112.47592312270655
+   },
+   {
+    "tokens_in": 2066,
+    "tokens_out": 64,
+    "tokens_cached": 2035,
+    "ttft_ms": 309,
+    "generation_tps": 112.44277465932517
+   },
+   {
+    "tokens_in": 2153,
+    "tokens_out": 17,
+    "tokens_cached": 2130,
+    "ttft_ms": 211,
+    "generation_tps": 101.06050366028512
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "weekend-delivery",
+  "run": 3,
+  "status": "timeout",
+  "wall_s": 90.129,
+  "proxy_s": 6.076,
+  "busy_s": 0.0,
+  "outside_s": 84.053,
+  "failed_calls": 0,
+  "tools": 5,
+  "calls": [
+   {
+    "tokens_in": 608,
+    "tokens_out": 9,
+    "tokens_cached": 554,
+    "ttft_ms": 272,
+    "generation_tps": 73.79393044922055
+   },
+   {
+    "tokens_in": 7426,
+    "tokens_out": 50,
+    "tokens_cached": 5343,
+    "ttft_ms": 1372,
+    "generation_tps": 108.905829795746
+   },
+   {
+    "tokens_in": 7679,
+    "tokens_out": 96,
+    "tokens_cached": 7475,
+    "ttft_ms": 378,
+    "generation_tps": 108.37560932760348
+   },
+   {
+    "tokens_in": 8153,
+    "tokens_out": 129,
+    "tokens_cached": 7775,
+    "ttft_ms": 477,
+    "generation_tps": 111.31906130201557
+   },
+   {
+    "tokens_in": 8575,
+    "tokens_out": 63,
+    "tokens_cached": 8281,
+    "ttft_ms": 497,
+    "generation_tps": 111.40479651554547
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "weekend-delivery",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 15.718,
+  "proxy_s": 15.517,
+  "busy_s": 0.0,
+  "outside_s": 0.201,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2043,
+    "tokens_out": 65,
+    "tokens_cached": 23,
+    "ttft_ms": 1380,
+    "generation_tps": 109.37572098253577
+   },
+   {
+    "tokens_in": 2311,
+    "tokens_out": 54,
+    "tokens_cached": 2107,
+    "ttft_ms": 360,
+    "generation_tps": 109.5398911214818
+   },
+   {
+    "tokens_in": 2526,
+    "tokens_out": 61,
+    "tokens_cached": 2365,
+    "ttft_ms": 393,
+    "generation_tps": 105.65835722386187
+   },
+   {
+    "tokens_in": 2700,
+    "tokens_out": 83,
+    "tokens_cached": 2587,
+    "ttft_ms": 371,
+    "generation_tps": 112.47575598796234
+   },
+   {
+    "tokens_in": 3048,
+    "tokens_out": 101,
+    "tokens_cached": 2782,
+    "ttft_ms": 496,
+    "generation_tps": 105.81215591209549
+   },
+   {
+    "tokens_in": 3185,
+    "tokens_out": 86,
+    "tokens_cached": 3149,
+    "ttft_ms": 326,
+    "generation_tps": 109.39074502819064
+   },
+   {
+    "tokens_in": 3296,
+    "tokens_out": 173,
+    "tokens_cached": 3271,
+    "ttft_ms": 377,
+    "generation_tps": 108.44202229240129
+   },
+   {
+    "tokens_in": 3527,
+    "tokens_out": 83,
+    "tokens_cached": 3468,
+    "ttft_ms": 341,
+    "generation_tps": 109.92767563292199
+   },
+   {
+    "tokens_in": 3631,
+    "tokens_out": 30,
+    "tokens_cached": 3609,
+    "ttft_ms": 403,
+    "generation_tps": 106.34513764361178
+   },
+   {
+    "tokens_in": 3897,
+    "tokens_out": 27,
+    "tokens_cached": 3661,
+    "ttft_ms": 433,
+    "generation_tps": 110.96694892105981
+   },
+   {
+    "tokens_in": 4063,
+    "tokens_out": 74,
+    "tokens_cached": 3923,
+    "ttft_ms": 390,
+    "generation_tps": 109.17846940759463
+   },
+   {
+    "tokens_in": 4212,
+    "tokens_out": 74,
+    "tokens_cached": 4137,
+    "ttft_ms": 379,
+    "generation_tps": 111.09048243705128
+   },
+   {
+    "tokens_in": 4361,
+    "tokens_out": 151,
+    "tokens_cached": 4286,
+    "ttft_ms": 313,
+    "generation_tps": 102.07004863297584
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "weekend-delivery",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 16.845,
+  "proxy_s": 15.729,
+  "busy_s": 0.0,
+  "outside_s": 1.116,
+  "failed_calls": 0,
+  "tools": 14,
+  "calls": [
+   {
+    "tokens_in": 2902,
+    "tokens_out": 15,
+    "tokens_cached": 1114,
+    "ttft_ms": 1233,
+    "generation_tps": 113.69634953506315
+   },
+   {
+    "tokens_in": 3937,
+    "tokens_out": 111,
+    "tokens_cached": 2916,
+    "ttft_ms": 810,
+    "generation_tps": 118.76830786472938
+   },
+   {
+    "tokens_in": 4736,
+    "tokens_out": 30,
+    "tokens_cached": 4047,
+    "ttft_ms": 758,
+    "generation_tps": 109.79275670682304
+   },
+   {
+    "tokens_in": 4846,
+    "tokens_out": 211,
+    "tokens_cached": 4766,
+    "ttft_ms": 238,
+    "generation_tps": 111.12798610159321
+   },
+   {
+    "tokens_in": 5088,
+    "tokens_out": 121,
+    "tokens_cached": 5056,
+    "ttft_ms": 243,
+    "generation_tps": 112.98764762542334
+   },
+   {
+    "tokens_in": 5261,
+    "tokens_out": 185,
+    "tokens_cached": 5208,
+    "ttft_ms": 313,
+    "generation_tps": 115.8095813546574
+   },
+   {
+    "tokens_in": 5517,
+    "tokens_out": 74,
+    "tokens_cached": 5446,
+    "ttft_ms": 326,
+    "generation_tps": 118.55210527426948
+   },
+   {
+    "tokens_in": 5763,
+    "tokens_out": 40,
+    "tokens_cached": 5591,
+    "ttft_ms": 328,
+    "generation_tps": 115.74864143742005
+   },
+   {
+    "tokens_in": 6001,
+    "tokens_out": 209,
+    "tokens_cached": 5803,
+    "ttft_ms": 380,
+    "generation_tps": 118.73108436871026
+   },
+   {
+    "tokens_in": 6241,
+    "tokens_out": 74,
+    "tokens_cached": 6209,
+    "ttft_ms": 278,
+    "generation_tps": 118.81800499686679
+   },
+   {
+    "tokens_in": 6521,
+    "tokens_out": 164,
+    "tokens_cached": 6315,
+    "ttft_ms": 325,
+    "generation_tps": 108.76738526542243
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "weekend-delivery",
+  "run": 3,
+  "status": "fail",
+  "wall_s": 23.183,
+  "proxy_s": 16.836,
+  "busy_s": 0.0,
+  "outside_s": 6.347,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1872,
+    "tokens_out": 156,
+    "tokens_cached": 371,
+    "ttft_ms": 957,
+    "generation_tps": 102.9752540499171
+   },
+   {
+    "tokens_in": 2211,
+    "tokens_out": 90,
+    "tokens_cached": 371,
+    "ttft_ms": 1234,
+    "generation_tps": 100.90645744638636
+   },
+   {
+    "tokens_in": 2372,
+    "tokens_out": 130,
+    "tokens_cached": 371,
+    "ttft_ms": 1156,
+    "generation_tps": 103.27683796744779
+   },
+   {
+    "tokens_in": 2654,
+    "tokens_out": 908,
+    "tokens_cached": 371,
+    "ttft_ms": 1355,
+    "generation_tps": 107.59435859171204
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "weekend-delivery",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 22.18,
+  "proxy_s": 20.749,
+  "busy_s": 0.0,
+  "outside_s": 1.431,
+  "failed_calls": 0,
+  "tools": 14,
+  "calls": [
+   {
+    "tokens_in": 5402,
+    "tokens_out": 103,
+    "tokens_cached": 3366,
+    "ttft_ms": 1367,
+    "generation_tps": 108.95852739345567
+   },
+   {
+    "tokens_in": 6250,
+    "tokens_out": 90,
+    "tokens_cached": 5505,
+    "ttft_ms": 596,
+    "generation_tps": 109.44322909173187
+   },
+   {
+    "tokens_in": 6717,
+    "tokens_out": 141,
+    "tokens_cached": 6340,
+    "ttft_ms": 809,
+    "generation_tps": 106.1748244323439
+   },
+   {
+    "tokens_in": 7241,
+    "tokens_out": 118,
+    "tokens_cached": 6858,
+    "ttft_ms": 423,
+    "generation_tps": 104.91485755790492
+   },
+   {
+    "tokens_in": 7923,
+    "tokens_out": 159,
+    "tokens_cached": 7359,
+    "ttft_ms": 492,
+    "generation_tps": 105.75253638757366
+   },
+   {
+    "tokens_in": 8175,
+    "tokens_out": 278,
+    "tokens_cached": 8081,
+    "ttft_ms": 275,
+    "generation_tps": 109.11465862868478
+   },
+   {
+    "tokens_in": 8546,
+    "tokens_out": 229,
+    "tokens_cached": 8452,
+    "ttft_ms": 357,
+    "generation_tps": 109.5114014337348
+   },
+   {
+    "tokens_in": 9306,
+    "tokens_out": 217,
+    "tokens_cached": 8775,
+    "ttft_ms": 512,
+    "generation_tps": 107.2615045412336
+   },
+   {
+    "tokens_in": 9616,
+    "tokens_out": 85,
+    "tokens_cached": 9523,
+    "ttft_ms": 333,
+    "generation_tps": 111.70866380479708
+   },
+   {
+    "tokens_in": 10165,
+    "tokens_out": 202,
+    "tokens_cached": 9700,
+    "ttft_ms": 468,
+    "generation_tps": 100.6642336972771
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "find-by-description",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 9.25,
+  "proxy_s": 3.572,
+  "busy_s": 0.0,
+  "outside_s": 5.678,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1217,
+    "tokens_out": 76,
+    "tokens_cached": 63,
+    "ttft_ms": 953,
+    "generation_tps": 104.42526423072692
+   },
+   {
+    "tokens_in": 1458,
+    "tokens_out": 85,
+    "tokens_cached": 0,
+    "ttft_ms": 1026,
+    "generation_tps": 100.84542077751819
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "find-by-description",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 4.262,
+  "proxy_s": 4.238,
+  "busy_s": 0.0,
+  "outside_s": 0.024,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 1501,
+    "tokens_out": 26,
+    "tokens_cached": 0,
+    "ttft_ms": 902,
+    "generation_tps": 103.119998680064
+   },
+   {
+    "tokens_in": 1887,
+    "tokens_out": 29,
+    "tokens_cached": 1527,
+    "ttft_ms": 404,
+    "generation_tps": 109.45966020594054
+   },
+   {
+    "tokens_in": 2029,
+    "tokens_out": 28,
+    "tokens_cached": 1915,
+    "ttft_ms": 314,
+    "generation_tps": 107.36354888222616
+   },
+   {
+    "tokens_in": 2130,
+    "tokens_out": 47,
+    "tokens_cached": 2057,
+    "ttft_ms": 289,
+    "generation_tps": 104.07098546173582
+   },
+   {
+    "tokens_in": 2373,
+    "tokens_out": 91,
+    "tokens_cached": 2177,
+    "ttft_ms": 322,
+    "generation_tps": 103.43258264263355
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "find-by-description",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 8.403,
+  "proxy_s": 7.579,
+  "busy_s": 0.0,
+  "outside_s": 0.824,
+  "failed_calls": 0,
+  "tools": 4,
+  "calls": [
+   {
+    "tokens_in": 5036,
+    "tokens_out": 102,
+    "tokens_cached": 3366,
+    "ttft_ms": 1179,
+    "generation_tps": 110.77476528911116
+   },
+   {
+    "tokens_in": 5721,
+    "tokens_out": 154,
+    "tokens_cached": 5137,
+    "ttft_ms": 565,
+    "generation_tps": 109.86201904849439
+   },
+   {
+    "tokens_in": 6980,
+    "tokens_out": 95,
+    "tokens_cached": 5874,
+    "ttft_ms": 830,
+    "generation_tps": 107.69726070871671
+   },
+   {
+    "tokens_in": 7263,
+    "tokens_out": 150,
+    "tokens_cached": 7074,
+    "ttft_ms": 315,
+    "generation_tps": 102.40887671895705
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "find-by-description",
+  "run": 3,
+  "status": "timeout",
+  "wall_s": 90.15,
+  "proxy_s": 8.403,
+  "busy_s": 0.0,
+  "outside_s": 81.747,
+  "failed_calls": 0,
+  "tools": 3,
+  "calls": [
+   {
+    "tokens_in": 592,
+    "tokens_out": 10,
+    "tokens_cached": 0,
+    "ttft_ms": 800,
+    "generation_tps": 78.37809593478941
+   },
+   {
+    "tokens_in": 7684,
+    "tokens_out": 67,
+    "tokens_cached": 0,
+    "ttft_ms": 4108,
+    "generation_tps": 99.46979584577961
+   },
+   {
+    "tokens_in": 9734,
+    "tokens_out": 63,
+    "tokens_cached": 7751,
+    "ttft_ms": 1283,
+    "generation_tps": 111.26724417955661
+   },
+   {
+    "tokens_in": 10018,
+    "tokens_out": 51,
+    "tokens_cached": 9796,
+    "ttft_ms": 366,
+    "generation_tps": 94.79769224498
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "find-by-description",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 3.646,
+  "proxy_s": 3.174,
+  "busy_s": 0.0,
+  "outside_s": 0.472,
+  "failed_calls": 0,
+  "tools": 1,
+  "calls": [
+   {
+    "tokens_in": 3086,
+    "tokens_out": 32,
+    "tokens_cached": 1114,
+    "ttft_ms": 1372,
+    "generation_tps": 112.91944108519226
+   },
+   {
+    "tokens_in": 3716,
+    "tokens_out": 84,
+    "tokens_cached": 3117,
+    "ttft_ms": 509,
+    "generation_tps": 106.57038524552276
+   }
+  ]
+ },
+ {
+  "harness": "goolux",
+  "case": "conversation",
+  "run": 3,
+  "status": "fail",
+  "wall_s": 3.043,
+  "proxy_s": 1.995,
+  "busy_s": 0.0,
+  "outside_s": 1.048,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 1399,
+    "tokens_out": 15,
+    "tokens_cached": 0,
+    "ttft_ms": 815,
+    "generation_tps": 100.62893081761007
+   },
+   {
+    "tokens_in": 1479,
+    "tokens_out": 9,
+    "tokens_cached": 0,
+    "ttft_ms": 864,
+    "generation_tps": 109.2866315128002
+   }
+  ]
+ },
+ {
+  "harness": "pi-bolt",
+  "case": "conversation",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 1.527,
+  "proxy_s": 1.475,
+  "busy_s": 0.0,
+  "outside_s": 0.052,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 2008,
+    "tokens_out": 3,
+    "tokens_cached": 23,
+    "ttft_ms": 1137,
+    "generation_tps": 95.30162965786715
+   },
+   {
+    "tokens_in": 2028,
+    "tokens_out": 9,
+    "tokens_cached": 2010,
+    "ttft_ms": 181,
+    "generation_tps": 85.4783045378295
+   }
+  ]
+ },
+ {
+  "harness": "opencode",
+  "case": "conversation",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 11.18,
+  "proxy_s": 4.821,
+  "busy_s": 0.0,
+  "outside_s": 6.359,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 576,
+    "tokens_out": 4,
+    "tokens_cached": 554,
+    "ttft_ms": 298,
+    "generation_tps": 66.57494119213528
+   },
+   {
+    "tokens_in": 7388,
+    "tokens_out": 3,
+    "tokens_cached": 0,
+    "ttft_ms": 3872,
+    "generation_tps": 95.50642280693377
+   },
+   {
+    "tokens_in": 7408,
+    "tokens_out": 14,
+    "tokens_cached": 7390,
+    "ttft_ms": 364,
+    "generation_tps": 98.54083759711956
+   }
+  ]
+ },
+ {
+  "harness": "codex",
+  "case": "conversation",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 2.769,
+  "proxy_s": 1.64,
+  "busy_s": 0.0,
+  "outside_s": 1.129,
+  "failed_calls": 0,
+  "tools": 0,
+  "calls": [
+   {
+    "tokens_in": 5343,
+    "tokens_out": 2,
+    "tokens_cached": 3366,
+    "ttft_ms": 1278,
+    "generation_tps": 49.33642508263851
+   },
+   {
+    "tokens_in": 5362,
+    "tokens_out": 11,
+    "tokens_cached": 5344,
+    "ttft_ms": 198,
+    "generation_tps": 94.82178245986668
+   }
+  ]
+ },
+ {
+  "harness": "aider",
+  "case": "conversation",
+  "run": 3,
+  "status": "pass",
+  "wall_s": 10.292,
+  "proxy_s": 1.162,
+  "busy_s": 0.0,
+  "outside_s": 9.13,
+  "failed_calls": 0,
+  "tools": null,
+  "calls": [
+   {
+    "tokens_in": 653,
+    "tokens_out": 2,
+    "tokens_cached": 0,
+    "ttft_ms": 651,
+    "generation_tps": 50.15548199418197
+   },
+   {
+    "tokens_in": 673,
+    "tokens_out": 9,
+    "tokens_cached": 371,
+    "ttft_ms": 378,
+    "generation_tps": 110.01553969498192
+   }
+  ]
+ }
+]

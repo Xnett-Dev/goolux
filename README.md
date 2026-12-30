@@ -10,6 +10,7 @@ patch and check the test results before accepting the answer. goolux is an Apach
 
 **[Official website — goolux.ai](https://goolux.ai/)** ·
 **[Download 0.1.0a8 for Linux](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a8)** ·
+**[Desktop demo (35 s)](https://goolux.ai/captures/desktop-a8.mp4)** ·
 [Quick start](#quick-start) · [Screenshots](#how-it-looks) · [Benchmarks](#benchmarks) ·
 [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
@@ -69,13 +70,16 @@ test results. A model can answer without verifying a change.
 
 ## How it looks
 
-These captures come from the signed Fedora 45 candidate for **0.1.0a8**.
+These screenshots come from the signed Fedora 45 candidate for **0.1.0a8**.
 Both use a fresh profile and a scripted local model.
 The [benchmark](#benchmarks) uses a real model in a separate run.
 
 ### Desktop
 
-![The native goolux desktop window in standalone mode with a local model, project actions and a context sidebar](docs/images/goolux-desktop.png)
+**[Watch the desktop demo](https://goolux.ai/captures/desktop-a8.mp4)** (0.1.0a8, 35 seconds).
+A local Qwen4-35B-A3B model reads `price.txt` and calculates the cost of three items.
+
+[![Watch the demo of the native goolux desktop window in standalone mode with a local model, project actions and a context sidebar](docs/images/goolux-desktop.png)](https://goolux.ai/captures/desktop-a8.mp4)
 
 ### Terminal
 
@@ -89,6 +93,41 @@ The [benchmark](#benchmarks) uses a real model in a separate run.
 </details>
 
 ## Benchmarks
+
+### Eight tasks on the same local model
+
+**goolux 0.1.0a8 passed 22 of 24 checks.** It passed all three attempts at writing a function
+and all three at repairing a delivery bug. Codex CLI passed all 24 checks. Pi-Bolt had the lowest
+median time at 3.77 seconds. These are results for one warm Qwen4 35B-A3B UD-IQ4_XS model.
+
+![Verified completions by time. At 90 seconds goolux reached 22 of 24, Pi-Bolt 23, Codex CLI 24, OpenCode 6 and Aider 17](docs/benchmarks/extended/completions.svg)
+
+**How to read the graph** · Pick a time along the top. A higher step means more tasks finished
+correctly by then. At 10 seconds goolux had 17 passes, Pi-Bolt and Codex CLI had 18 each.
+Failures and timeouts stay in the denominator. For similar pass rates, a lower median time is better.
+
+| Client | Passed | Failed | Timeout | Median |
+| --- | ---: | ---: | ---: | ---: |
+| goolux a8 | 22/24 (91.7%) | 2 | 0 | 4.86 s |
+| Pi-Bolt | 23/24 (95.8%) | 1 | 0 | 3.77 s |
+| Codex CLI | 24/24 (100.0%) | 0 | 0 | 6.36 s |
+| OpenCode | 6/24 (25.0%) | 0 | 18 | 90.16 s |
+| Aider | 17/24 (70.8%) | 7 | 0 | 10.90 s |
+
+Each client ran the same eight tasks three times on 30 December 2026. The median includes every
+attempt. Process shutdown can take elapsed time just past the 90-second deadline.
+One goolux follow-up missed a number. The other miss was a correct missing-file answer that the
+fixed text check rejected. We kept the original scores for all clients.
+
+[Interactive comparison](https://goolux.ai/benchmarks/) ·
+[Tasks, versions and method](docs/benchmarks/extended/README.md) ·
+[Outcomes and time](docs/benchmarks/extended/outcomes.svg) ·
+[Tokens](docs/benchmarks/extended/usage.svg) ·
+[120 trials](docs/benchmarks/extended/trials.json) ·
+[Six separate controls](docs/benchmarks/extended/controls.json) ·
+[Reproduce](docs/benchmarks/extended/README.md#reproduce)
+
+### Earlier six-task comparison · 29 December 2026
 
 **goolux a8 passed 18 of 18 checks** on a warm local Qwen4 35B-A3B UD-IQ4_XS model.
 Codex CLI and Pi-Bolt also passed all 18. Pi-Bolt had the lowest median time of those three.

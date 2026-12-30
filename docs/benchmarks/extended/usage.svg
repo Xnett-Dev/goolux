@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 532" width="1040" height="532" role="img" aria-labelledby="title description">
+<title id="title">Tokens reported by the model</title><desc id="description">Totals across all attempts. Blue shows input, mint shows output. Each column has its own scale.</desc>
+<rect width="100%" height="100%" rx="18" fill="#0b1423"/>
+<g font-family="DejaVu Sans, sans-serif" font-variant-numeric="tabular-nums">
+<text x="34" y="46" text-anchor="start" font-size="28" font-weight="700" fill="#f2f6fd">Tokens reported by the model</text>
+<text x="35" y="80" text-anchor="start" font-size="17" font-weight="400" fill="#afc2db">Totals across all attempts. Blue shows input, mint shows output. Each column has its own scale.</text>
+<text x="200" y="135" text-anchor="start" font-size="18" font-weight="700" fill="#afc2db">Input, including cache</text>
+<text x="650" y="135" text-anchor="start" font-size="18" font-weight="700" fill="#afc2db">Generated output</text>
+<text x="35" y="183" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">goolux a8</text>
+<rect x="200.00" y="169.00" width="276.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="200.00" y="169.00" width="177.55" height="13.00" rx="4" fill="#50b9ff"/>
+<text x="599" y="183" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">468,226</text>
+<rect x="650.00" y="169.00" width="209.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="650.00" y="169.00" width="193.74" height="13.00" rx="4" fill="#50dbbd"/>
+<text x="982" y="183" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">12,586</text>
+<text x="35" y="245" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">Pi-Bolt</text>
+<rect x="200.00" y="231.00" width="276.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="200.00" y="231.00" width="108.25" height="13.00" rx="4" fill="#50b9ff"/>
+<text x="599" y="245" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">285,467</text>
+<rect x="650.00" y="231.00" width="209.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="650.00" y="231.00" width="152.69" height="13.00" rx="4" fill="#50dbbd"/>
+<text x="982" y="245" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">9,919</text>
+<text x="35" y="307" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">Codex CLI</text>
+<rect x="200.00" y="293.00" width="276.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="200.00" y="293.00" width="276.00" height="13.00" rx="4" fill="#50b9ff"/>
+<text x="599" y="307" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">727,849</text>
+<rect x="650.00" y="293.00" width="209.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="650.00" y="293.00" width="209.00" height="13.00" rx="4" fill="#50dbbd"/>
+<text x="982" y="307" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">13,577</text>
+<text x="35" y="369" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">OpenCode</text>
+<rect x="200.00" y="355.00" width="276.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="200.00" y="355.00" width="186.10" height="13.00" rx="4" fill="#50b9ff"/>
+<text x="599" y="369" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">490,765</text>
+<rect x="650.00" y="355.00" width="209.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="650.00" y="355.00" width="110.87" height="13.00" rx="4" fill="#50dbbd"/>
+<text x="982" y="369" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">7,202</text>
+<text x="35" y="431" text-anchor="start" font-size="19" font-weight="700" fill="#f2f6fd">Aider</text>
+<rect x="200.00" y="417.00" width="276.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="200.00" y="417.00" width="34.75" height="13.00" rx="4" fill="#50b9ff"/>
+<text x="599" y="431" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">91,630</text>
+<rect x="650.00" y="417.00" width="209.00" height="13.00" rx="5" fill="#31445b"/>
+<rect x="650.00" y="417.00" width="82.03" height="13.00" rx="4" fill="#50dbbd"/>
+<text x="982" y="431" text-anchor="end" font-size="18" font-weight="400" fill="#f2f6fd">5,329</text>
+<text x="35" y="492" text-anchor="start" font-size="17" font-weight="400" fill="#afc2db">All calls reported token use. Input includes cached tokens. No costs inferred.</text>
+</g></svg>
