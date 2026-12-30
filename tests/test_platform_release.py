@@ -19,6 +19,7 @@ def test_identity_and_upgrade_order():
     assert numeric == sorted(set(numeric))
     assert platforms.versions("0.1.0a9") == ("0.1.0-a.9", "0.1.19")
     assert platforms.versions("0.1.0a10") == ("0.1.0-a.10", "0.1.21")
+    assert platforms.versions("0.1.0a10") == ("0.1.0-a.10", "0.1.21")
     assert platforms.versions("0.1.0") == ("0.1.0", "0.1.601")
     for v in ("0.1.0a100", "0.1.0-rc1", "0.1.0.dev1", "1.1.500"):
         with pytest.raises(ValueError):

@@ -1272,7 +1272,7 @@ dependencies = [
 
 [[package]]
 name = "goolux-desktop"
-version = "0.1.0-a.9"
+version = "0.1.0-a.10"
 dependencies = [
  "dispatch2",
  "objc2-foundation",

@@ -1,6 +1,6 @@
 [package]
 name = "goolux-tui"
-version = "0.1.0-a.9"
+version = "0.1.0-a.10"
 edition = "2021"
 description = "goolux TUI: the terminal interface of goolux, by Xnett"
 license = "Apache-2.0"

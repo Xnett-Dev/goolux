@@ -8,6 +8,9 @@ native acceptance, Developer ID signing and notarization before distribution.
 
 ## Build on a clean macOS runner
 
+Check the desktop executable and bundled Core with the input path before
+`-verify_arch`. Older Xcode tools read every argument after that flag as an architecture.
+
 Use Xcode command line tools, Rust, Node 22 and Python 3.12. From the
 release checkout, use the version, installer version and commit supplied by
 the desktop workflow. Run these commands from the repository root.
