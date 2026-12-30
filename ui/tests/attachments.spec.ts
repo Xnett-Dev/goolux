@@ -90,4 +90,8 @@ test('leaving a session while a file loads cancels its queued send', async ({ pa
   await expect(page.getByText('You said: Second tab')).toBeVisible()
   expect(messages.map(m => m.text)).toEqual(['First tab', 'Second tab'])
   expect(messages[1].images).toEqual([])
+  await page.getByRole('tablist', { name: 'Open sessions' }).getByRole('tab').first().click()
+  await expect(box).toHaveValue('Waiting for a file')
+  await expect(page.getByRole('button', { name: 'Remove proof.png' })).toBeVisible()
+  expect(messages).toHaveLength(2)
 })

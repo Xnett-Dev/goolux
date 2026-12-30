@@ -105,7 +105,8 @@ export default function Composer({ session, running, teamRunning }: { session?: 
       const images: Picture[] = []
       for (const file of files) {
         const content = await file.read
-        if ('error' in content) return
+        // Reading is still local. Leaving this composer cancels the queued send but keeps the draft.
+        if (area.current !== box || 'error' in content) return
         if ('picture' in content) images.push(content.picture)
         else parts.push(`File ${file.name}:\n\`\`\`\`\n${content.text}\n\`\`\`\``)
       }
@@ -119,6 +120,11 @@ export default function Composer({ session, running, teamRunning }: { session?: 
           settings: { thinking: supportsThinking && thinking !== 'auto' ? thinking : undefined, mode: editor.current.mode },
         } : {}),
       })).id
+      // A new session may have been allocated while its tab closed. Keep its ID without sending.
+      if (area.current !== box) {
+        if (!session) { s.bindChat(id); changed('/sessions') }
+        return
+      }
       if (plan && input) {
         const key = repeat?.key ?? crypto.randomUUID()
         editor.update({ retry: { input, key, id } })

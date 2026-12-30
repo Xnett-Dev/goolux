@@ -383,7 +383,7 @@ test('web search is chosen and tried in the settings', async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-test('every page opens, and two models can be compared', async ({ page }) => {
+test('every page opens, and two models can be compared', async ({ page, request }) => {
   const problems = await open(page)
   for (const name of ['Projects', 'Skills', 'Models', 'Memory', 'Settings']) {
     await page.getByRole('navigation').getByRole('button', { name, exact: true }).click()
@@ -398,10 +398,16 @@ test('every page opens, and two models can be compared', async ({ page }) => {
   const found = page.getByRole('region', { name: 'Found on this computer' })
   await expect(found).toContainText('LM Studio')
   await expect(found).toContainText('gemma-3:12b')
-  await found.getByRole('button', { name: 'Add' }).click()
-  await expect(found).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /^lmstudio LM Studio .*Answers with 1 model/ })).toBeVisible()
-  await expect(page.locator('.item', { hasText: 'gemma-3:12b' }).getByRole('button', { name: 'Use' })).toBeVisible()
+  try {
+    await found.getByRole('button', { name: 'Add' }).click()
+    await expect(found).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^lmstudio LM Studio .*Answers with 1 model/ })).toBeVisible()
+    await expect(page.locator('.item', { hasText: 'gemma-3:12b' }).getByRole('button', { name: 'Use' })).toBeVisible()
+  } finally {
+    // This discovery fixture answers differently. Leave the scripted chat provider for later tests.
+    const removed = await request.delete('/harness/v1/settings/providers/lmstudio', { headers: { Authorization: 'Bearer test-token' } })
+    expect(removed.ok()).toBe(true)
+  }
   await page.getByRole('navigation').getByRole('button', { name: 'Memory', exact: true }).click()
   await page.getByRole('button', { name: 'Add a fact' }).click()
   await page.getByLabel('What it is about').fill('favourite colour')
