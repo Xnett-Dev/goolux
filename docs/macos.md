@@ -27,6 +27,11 @@ The candidate appears under dist only after these checks.
 
 ## Native acceptance
 
+If the initial macOS open event stalls, the app retries it once after three
+seconds in the same process. This stops at window setup or the first Core
+request. Check a cold start and repeated opens with a running server.
+Verify the server process stays the same and the previous chat reopens.
+
 On an approved build, open the DMG, drag goolux.app into Applications,
 and open it in Finder. Follow the security prompts. Do not disable Gatekeeper.
 Use the existing local model settings or pair a supported HTTPS server.

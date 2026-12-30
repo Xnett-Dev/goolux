@@ -24,3 +24,7 @@ custom-protocol = ["tauri/custom-protocol"]
 [profile.release]
 strip = true
 lto = "thin"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSAppleEventDescriptor", "objc2-core-services", "NSDate", "NSError"] }
+dispatch2 = "0.3.1"

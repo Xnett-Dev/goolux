@@ -4,6 +4,8 @@
 use std::process::Command;
 
 mod brand;
+#[cfg(target_os = "macos")]
+mod launch;
 
 use serde::{Deserialize, Serialize};
 use tauri::menu::{Menu, MenuItem};
@@ -134,12 +136,16 @@ fn tray(app: &tauri::App) -> tauri::Result<()> {
 }
 
 fn main() {
+    #[cfg(target_os = "macos")]
+    launch::watch();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![server, pick_folder, open_link])
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            launch::ready();
             #[cfg(target_os = "macos")]
             watch_initial_navigation(app.handle().clone());
             if let Err(e) = tray(app) {
