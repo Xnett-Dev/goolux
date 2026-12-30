@@ -30,6 +30,8 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$work/goolux.iconset" -o "$contents/Resources/goolux.icns"
 cp LICENSE NOTICE "$contents/Resources/"
+python packaging/notices.py . "$contents/Resources/THIRD-PARTY.txt" desktop
+cp "$(python -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')/LICENSE.txt" "$contents/Resources/PYTHON-LICENSE.txt"
 plutil -lint "$contents/Info.plist"
 lipo -verify_arch "$arch" "$contents/MacOS/goolux-desktop"
 lipo -verify_arch "$arch" "$contents/Helpers/runtime/goolux"

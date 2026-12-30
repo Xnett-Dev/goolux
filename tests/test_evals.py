@@ -415,7 +415,7 @@ def test_the_ansible_judge(tmp_path):
 
 def test_compiled_licence_text_is_required_and_version_specific(tmp_path):
     notices = _load_packaging("notices")
-    assert len(notices.SUPPLEMENTS) == 10
+    assert len(notices.SUPPLEMENTS) == 26
     for key in notices.SUPPLEMENTS:
         text, = notices.compiled(*key, tmp_path)[-1]
         assert len(text) > 1000

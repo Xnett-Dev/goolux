@@ -4,6 +4,7 @@ The Python packages are installed whole and carry their own licence files; with 
 installed in) their licences are checked as well. Stops when a compiled part has no known licence, and when any part can only
 be used under terms that would bind goolux itself (GPL, AGPL, SSPL, BUSL, non-commercial or proprietary terms)."""
 import json
+import platform
 import os
 import re
 import subprocess
@@ -89,7 +90,21 @@ def texts(folder: Path) -> list[str]:
 
 # Reviewed workspace licences omitted from the published subpackages.
 # A different ecosystem, release or declaration needs its own review.
+# MIT option for the objc2 crates. Upstream workspace texts agree across the
+# exact revisions in the crates' .cargo_vcs_info.json files.
 SUPPLEMENTS = {
+    ("cargo", "webview2-com", "0.39.1", "MIT"): "webview",
+    ("cargo", "webview2-com-sys", "0.39.1", "MIT"): "webview",
+    ("cargo", "webview2-com-macros", "0.8.1", "MIT"): "webview",
+    ("cargo", "block2", "0.6.2", "MIT"): "objc",
+    ("cargo", "objc2", "0.6.5", "MIT"): "objc",
+    ("cargo", "objc2-foundation", "0.3.2", "MIT"): "objc",
+    ("cargo", "objc2-encode", "4.1.0", "MIT"): "objc",
+    ("cargo", "objc2-exception-helper", "0.1.1", "Zlib OR Apache-2.0 OR MIT"): "objc",
+    ("cargo", "dispatch2", "0.3.1", "Zlib OR Apache-2.0 OR MIT"): "objc",
+    **{("cargo", "objc2-" + name, "0.3.2", "Zlib OR Apache-2.0 OR MIT"): "objc" for name in (
+        "app-kit", "core-foundation", "core-graphics", "io-surface", "quartz-core", "uniform-type-identifiers", "web-kit"
+    )},
     ("npm", "qrcode-generator", "2.0.4", "MIT"): "qr",
     ("cargo", "alloc-stdlib", "0.3.0", "BSD-3-Clause"): "alloc",
     ("cargo", "dlopen2", "0.8.2", "MIT"): "dl",
@@ -115,7 +130,10 @@ def compiled(ecosystem, name, version, licence, folder):
 
 
 def rust(project: Path):
-    data = json.loads(subprocess.run(["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", "x86_64-unknown-linux-gnu"],
+    machine = platform.machine().lower()
+    arch = "aarch64" if machine in ("aarch64", "arm64") else "x86_64"
+    target = arch + {"darwin": "-apple-darwin", "win32": "-pc-windows-msvc", "linux": "-unknown-linux-gnu"}[sys.platform]
+    data = json.loads(subprocess.run(["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", target],
                                      cwd=project, check=True, capture_output=True).stdout)
     for p in data["packages"]:
         if p["source"]:

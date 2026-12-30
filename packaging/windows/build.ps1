@@ -21,6 +21,9 @@ try {
     $env:PYTHONUTF8 = '1'
     python packaging/windows/runtime.py $runtime.FullName $Arch
     python -m pip install --disable-pip-version-check --no-compile --target "$runtime/site" '.[server,mcp]'
+    python packaging/notices.py . "$runtime/THIRD-PARTY.txt" desktop
+    Copy-Item LICENSE "$runtime/GOOLUX-LICENSE.txt"
+    Copy-Item NOTICE "$runtime/NOTICE"
     $reported = & "$runtime/python.exe" -I -X utf8 -m xnloom --version
     if ($reported -cne "goolux $Version") { throw 'Packaged Core version mismatch.' }
     & "$runtime/python.exe" -I -X utf8 -c 'from xnloom.server import app; from xnloom.windows import seal, unseal; assert unseal(seal("probe")) == "probe"'
