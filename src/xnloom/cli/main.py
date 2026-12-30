@@ -935,8 +935,8 @@ def _network_lines(network: dict, client) -> list[tuple]:
 def serve(args) -> int:
     from xnloom.server import local
     if args.background:     # for the desktop app, which reads this through a pipe
-        row = local.ensure()
-        print(json.dumps({"url": row["url"], "token": row["token"]}) if not sys.stdout.isatty() else f"goolux runs at {row['url']}/#token={row['token']}")
+        row = local.desktop_server()
+        print(json.dumps(row) if not sys.stdout.isatty() else f"goolux runs at {row['url']}/#token={row['token']}")
         return 0
     try:
         local.serve(args.host, args.port, public_url=args.public_url, trusted_proxies=args.trusted_proxy)
@@ -950,7 +950,11 @@ def stop(args) -> int:
 
     from xnloom.server import local
     if found := local.running():
-        os.kill(found["pid"], signal.SIGTERM)
+        if os.name == "nt":
+            from xnloom.windows import stop_file
+            stop_file(local.data_dir(), found["token"]).touch()
+        else:
+            os.kill(found["pid"], signal.SIGTERM)
         print("Stopped." if local.ended(found["pid"]) else "Asked the server to stop; it has not ended yet.")
     else:
         print("The server does not run.")

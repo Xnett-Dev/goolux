@@ -4,6 +4,7 @@ import { BRAND } from './brand'
 import Composer from './Composer'
 import { Banner, SPEC, useMascot } from './loomi'
 import { askFolder, useShared } from './state'
+import './compact.css'
 
 const CARDS: [string, string, typeof Code, string][] = [
   ['Code', 'Develop, review and refactor', Code, 'Review this project: what does it do, and what would you improve first? '],
@@ -21,15 +22,16 @@ export default function Home() {
     if (path) await active.post('/workspaces', { path }).then(w => { changed('/workspaces'); s.pickWorkspace(w) }, s.fail)
   }
   return (
-    <div className="home">
+    <div className="home chat-start">
       <div className="hero-name" data-size={mascot.settings.size}>
         <h1><Banner welcome /></h1>
         {mascot.loom && <span className="hero-ready" role="status">{SPEC.states.idle.message}</span>}
       </div>
       <h2>{BRAND.tagline}</h2>
-      <p>Welcome to {window.__TAURI__ ? BRAND.parts.desktop : BRAND.name}, the open-source AI harness from {BRAND.company}. Chat, build, automate and get things done with your own models, skills and tools.</p>
-      <div className="cards">
-        {CARDS.map(([title, text, Icon, start]) => <button className="card" key={title} onClick={() => s.setDraft(start)}><Icon /><b>{title}</b><span>{text}</span></button>)}
+      <p className="intro">Welcome to {window.__TAURI__ ? BRAND.parts.desktop : BRAND.name}, the open-source AI harness from {BRAND.company}. Chat, build, automate and get things done with your own models, skills and tools.</p>
+      <div className="dock"><Composer /></div>
+      <div className="cards" role="group" aria-label="Start a message">
+        {CARDS.map(([title, text, Icon, start]) => <button className="card" title={text} key={title} onClick={() => s.setDraft(start)}><Icon /><b>{title}</b></button>)}
       </div>
       <section className="quick">
         <header><span>Quick Actions</span><button onClick={() => s.go('skills')}>View all skills <ArrowRight /></button></header>
@@ -40,7 +42,6 @@ export default function Home() {
           <button onClick={() => s.go('projects')}><LayoutGrid />Open a workspace</button>
         </div>
       </section>
-      <div className="dock"><Composer /></div>
     </div>
   )
 }

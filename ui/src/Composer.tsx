@@ -1,6 +1,7 @@
 import { Brain, Check, ChevronDown, Gauge, Image, Paperclip, SendHorizontal, Server, SlidersHorizontal, Square, Terminal, X } from 'lucide-react'
 import { type ClipboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { type Picture, type Session, type Thinking, active, changed, isDevice } from './api'
+import { type Picture, type Session, type Thinking, active, changed, isDevice, local } from './api'
+import { TeamNotice, TeamPicker, useTeam } from './TeamPicker'
 import { Light } from './App'
 import { useLook } from './appearance'
 import { Menu } from './parts'
@@ -43,10 +44,12 @@ async function read(file: File): Promise<Content> {
 }
 
 /** The message box. Without a session it starts one; `running` is the task that can be stopped. */
-export default function Composer({ session, running }: { session?: Session; running?: string }) {
+export default function Composer({ session, running, teamRunning }: { session?: Session; running?: string; teamRunning?: boolean }) {
   const s = useShared()
   const selected = useRef<Attachment[]>([])
   const [attachments, setAttachments] = useState(selected.current)
+  const team = useTeam(session, !!attachments.length)
+  const previous = useRef<{ input: string; key: string; id: string } | null>(null)
   const sending = useRef(false)
   const [busy, setBusy] = useState(false)
   const [draftThinking, setDraftThinking] = useState<Thinking>('auto')
@@ -60,6 +63,8 @@ export default function Composer({ session, running }: { session?: Session; runn
   const workspace = session ? session.workspace : s.workspace
   const model = session ? session.model ?? 'auto' : s.model
   const agent = session ? session.agent : s.agent
+  // The connected harness can answer /info before it has sent its list of assistants.
+  const waitingForAgent = !session && s.remote && s.can('agents') && !agent
   const agents = s.remote ? s.remoteAgents : s.settings.agents
 
   const look = useLook()
@@ -82,7 +87,7 @@ export default function Composer({ session, running }: { session?: Session; runn
     setAttachments(files)
   }
   const add = (files: FileList) => {
-    if (sending.current) return
+    if (sending.current || team.mode === 'Team') return
     const added = Array.from(files, file => ({ name: file.name, read: read(file) }))
     select([...selected.current, ...added])
     for (const item of added) item.read.then(content => {
@@ -95,11 +100,13 @@ export default function Composer({ session, running }: { session?: Session; runn
   const send = async () => {
     const files = selected.current
     const box = area.current
-    if (!box || sending.current || savingThinking || running || failed || (!box.value.trim() && !files.length)) return
+    if (!box || waitingForAgent || sending.current || savingThinking || running || teamRunning || team.blocked || failed || (!box.value.trim() && !files.length)) return
     const draft = box.value
     sending.current = true
     setBusy(true)
     try {
+      const plan = team.team ? team.submit(draft) : null
+      if (plan && files.length) return
       const parts = [draft.trim()]
       const images: Picture[] = []
       for (const file of files) {
@@ -110,13 +117,26 @@ export default function Composer({ session, running }: { session?: Session; runn
       }
       // Changing session or harness unmounts this box. Never send into its replacement.
       if (area.current !== box) return
-      const id = session?.id ?? (await active.post('/sessions', {
-        agent, ...(workspace ? { workspace_id: workspace.id } : {}), ...(model === 'auto' ? {} : { model }),
+      // Keep both the new chat ID and the workflow key when retrying a lost response.
+      const input = plan && JSON.stringify([s.profile.name, session?.id, draft.trim(), plan])
+      const repeat = input && previous.current?.input === input ? previous.current : null
+      const folder = plan && !s.remote ? plan.workspace_id : workspace?.id
+      const id = session?.id ?? repeat?.id ?? (await active.post('/sessions', {
+        agent: plan && !s.remote ? plan.agent : agent, ...(folder ? { workspace_id: folder } : {}), ...(model === 'auto' ? {} : { model }),
         ...(supportsThinking && thinking !== 'auto' ? { settings: { thinking } } : {}),
       })).id
       if (area.current !== box) return
-      await active.post(`/sessions/${id}/messages`, { text: parts.filter(Boolean).join('\n\n'), images })
-      changed('/sessions')
+      if (plan && input) {
+        const key = repeat?.key ?? crypto.randomUUID()
+        previous.current = { input, key, id }
+        await local.post('/workflows', { request: draft.trim(), key, plan, chat: { profile: s.profile.name, session_id: id } })
+        changed('/sessions', '/workflows')
+      } else {
+        await active.post('/sessions/' + id + '/messages', { text: parts.filter(Boolean).join('\n\n'), images })
+        changed('/sessions')
+      }
+      previous.current = null
+      if (plan || team.mode === 'Auto') team.sent(id)
       if (area.current !== box) return
       if (box.value === draft) s.setDraft('')
       select([])
@@ -144,6 +164,7 @@ export default function Composer({ session, running }: { session?: Session; runn
     <form className={drop ? 'composer drop' : 'composer'} onSubmit={e => { e.preventDefault(); send() }}
       onDragOver={e => { e.preventDefault(); setDrop(true) }} onDragLeave={() => setDrop(false)}
       onDrop={e => { e.preventDefault(); setDrop(false); add(e.dataTransfer.files) }}>
+      <TeamNotice t={team} />
       {attachments.length > 0 && <div className="attached">
         {attachments.map(({ name, content }, i) => <span key={i}>
           {!content && <i className="busy" />}
@@ -152,15 +173,16 @@ export default function Composer({ session, running }: { session?: Session; runn
           <button type="button" disabled={busy} aria-label={`Remove ${name}`} onClick={() => select(selected.current.filter((_, n) => n !== i))}><X /></button>
         </span>)}
       </div>}
-      <textarea ref={area} readOnly={busy} rows={1} aria-label="Message" placeholder={`Ask ${NAME} anything…`} value={s.draft} onChange={e => s.setDraft(e.target.value)} onPaste={paste}
+      <textarea ref={area} readOnly={busy} rows={1} aria-label="Message" placeholder={`Ask ${NAME} anything…`} value={s.draft} onChange={e => { team.clear(); s.setDraft(e.target.value) }} onPaste={paste}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() } }} />
-      <div className={supportsThinking ? 'tools with-thinking' : 'tools'}>
-        <Menu trigger={toggle => <button type="button" className="pick" aria-label="Model" onClick={toggle}><Brain /><span className="cut">{modelTitle(model === 'auto' ? s.standard : model)}</span><ChevronDown /></button>}>
+      <div className={'tools' + (supportsThinking ? ' with-thinking' : '') + (team.enabled ? ' has-team' : '')}>
+        <TeamPicker t={team} disabled={busy || !!running || !!teamRunning} />
+        {!team.team && <Menu trigger={toggle => <button type="button" className="pick" aria-label="Model" onClick={toggle}><Brain /><span className="cut">{modelTitle(model === 'auto' ? s.standard : model)}</span><ChevronDown /></button>}>
           <button type="button" className={model === 'auto' ? 'on' : ''} onClick={() => pickModel('auto')}>{s.standard === 'auto' ? 'Automatic' : 'Standard'}<small>{autoHint(s.standard)}</small></button>
           {s.models.map(m => <button type="button" key={m.name} className={model === m.name ? 'on' : ''} onClick={() => pickModel(m.name)}>{m.id}<small>{m.provider} · {m.local ? 'local' : 'remote service'}</small></button>)}
           {!s.models.length && <button type="button" onClick={() => s.go('models')}>Add a model provider…</button>}
-        </Menu>
-        {supportsThinking && <Menu className="menu thinking-menu" trigger={toggle => <button type="button" className="pick thinking-pick"
+        </Menu>}
+        {!team.team && supportsThinking && <Menu className="menu thinking-menu" trigger={toggle => <button type="button" className="pick thinking-pick"
           aria-label="Thinking mode" title={`Thinking mode for this session (${thinking})`} disabled={busy || savingThinking || !!running} onClick={toggle}>
           <Gauge /><span className="cut">{thinking === 'auto' ? 'Thinking' : THINKING.find(([key]) => key === thinking)?.[1]}</span><ChevronDown />
         </button>}>
@@ -173,7 +195,7 @@ export default function Composer({ session, running }: { session?: Session; runn
         <Menu trigger={toggle => <button type="button" className="pick" aria-label="Harness" onClick={toggle}><Server /><Light /><span className="cut">{s.profile.name}</span><ChevronDown /></button>}>
           {s.settings.profiles.map(p => <button type="button" key={p.name} className={p.name === s.profile.name ? 'on' : ''} onClick={() => s.connect(p.name)}>{p.name}<small>{p.url === 'local' ? 'Runs on this computer' : p.url}</small></button>)}
         </Menu>
-        <Menu trigger={toggle => <button type="button" className="pick" title="Assistant and folder" aria-label="Assistant and folder" onClick={toggle}><SlidersHorizontal /></button>}>
+        {!team.team && <Menu trigger={toggle => <button type="button" className="pick" title="Assistant and folder" aria-label="Assistant and folder" onClick={toggle}><SlidersHorizontal /></button>}>
           <h4>Assistant profile</h4>
           {agents.length > 1
             ? agents.map(a => <button type="button" key={a.name} className={a.name === agent ? 'on' : ''} onClick={() => session ? change({ agent: a.name }) : s.pickAgent(a.name)}>{a.title}</button>)
@@ -185,19 +207,19 @@ export default function Composer({ session, running }: { session?: Session; runn
             {s.workspaces.map(w => <button type="button" key={w.id} className={w.id === workspace?.id ? 'on' : ''} onClick={() => session ? change({ workspace_id: w.id }) : s.pickWorkspace(w)}>{w.name}<small>{w.path}</small></button>)}
             {!s.remote && !isDevice() && <button type="button" onClick={() => folder().catch(s.fail)}>Open another folder…</button>}
           </>}
-        </Menu>
+        </Menu>}
         <span className="grow" />
         <input ref={textFile} type="file" multiple hidden onChange={e => { add(e.target.files!); e.target.value = '' }} />
         <input ref={pictureFile} type="file" multiple hidden accept={PICTURES.join()} onChange={e => { add(e.target.files!); e.target.value = '' }} />
-        <button type="button" disabled={busy} className="icon" title="Attach a text file" aria-label="Attach a text file" onClick={() => textFile.current!.click()}><Paperclip /></button>
-        {s.can('images') && <button type="button" disabled={busy} className="icon" title="Attach a picture" aria-label="Attach a picture" onClick={() => pictureFile.current!.click()}><Image /></button>}
-        {workspace && s.info && <Menu className="menu right" trigger={toggle => <button type="button" className="icon on" title={`Files and commands in ${workspace.name}: ${MODES[workspace.mode] ?? workspace.mode}`} aria-label="Files and commands" onClick={toggle}><Terminal /></button>}>
+        {!team.team && <button type="button" disabled={busy} className="icon" title="Attach a text file" aria-label="Attach a text file" onClick={() => textFile.current!.click()}><Paperclip /></button>}
+        {!team.team && s.can('images') && <button type="button" disabled={busy} className="icon" title="Attach a picture" aria-label="Attach a picture" onClick={() => pictureFile.current!.click()}><Image /></button>}
+        {!team.team && workspace && s.info && <Menu className="menu right" trigger={toggle => <button type="button" className="icon on" title={`Files and commands in ${workspace.name}: ${MODES[workspace.mode] ?? workspace.mode}`} aria-label="Files and commands" onClick={toggle}><Terminal /></button>}>
           <h4>Files and commands in {workspace.name}</h4>
           {Object.entries(s.info.modes).map(([mode, text]) => <button type="button" key={mode} className={mode === workspace.mode ? 'on' : ''} onClick={() => pickMode(mode)}>{MODES[mode] ?? mode}<small>{text}</small></button>)}
         </Menu>}
         {running
           ? <button type="button" className="send stop" title="Stop" aria-label="Stop" onClick={() => active.post(`/tasks/${running}/cancel`).catch(s.fail)}><Square fill="currentColor" /></button>
-          : <button className="send" title="Send" aria-label="Send" disabled={busy || savingThinking || failed || !s.info}>{busy ? <i className="busy" /> : <SendHorizontal />}</button>}
+          : <button className="send" title="Send" aria-label="Send" disabled={busy || waitingForAgent || savingThinking || teamRunning || team.blocked || failed || !s.info}>{busy ? <i className="busy" /> : <SendHorizontal />}</button>}
       </div>
     </form>
   )

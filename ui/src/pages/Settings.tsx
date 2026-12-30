@@ -1,12 +1,13 @@
-import { Image, Keyboard, Laptop, Layers, Link2, Monitor, Search, Server, Sparkles, Trash2 } from 'lucide-react'
+import { Boxes, Image, Keyboard, Laptop, Layers, Link2, Monitor, Search, Server, Sparkles, Trash2 } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { type Agent, changed, isDevice, local, useData } from '../api'
 import { DENSITIES, LIMITS, type Look, THEMES, type Theme, resetLook, setLook, useLook } from '../appearance'
 import { Field, Switch } from '../parts'
-import { KEYS, modelTitle, useShared } from '../state'
+import { KEYS, useShared } from '../state'
 import { NAME } from '../brand'
 import Devices from './Devices'
 import { addProvider } from './Models'
+import Providers, { useRegistry } from './Providers'
 import MascotSection from '../loomi/Settings'
 
 /** Search only the index, so changing sections never discards a form or searches a saved value. */
@@ -14,7 +15,8 @@ const PARTS: [string, string, typeof Monitor, string][] = [
   ['appearance', 'Appearance', Monitor, 'theme dark light density font text size zoom panel width menu context'],
   ['mascot', 'Mascot', Sparkles, 'mascot animation motion status messages'],
   ['devices', 'Devices', Laptop, 'phone pairing code tailscale proxy sign out'],
-  ['connections', 'Connections', Link2, 'ssh remote harness sign in token model provider'],
+  ['connections', 'Connections', Link2, 'ssh remote harness sign in token'],
+  ['providers', 'Providers', Boxes, 'models inference api key ollama vllm mlx llama.cpp openai chatgpt codex local ops center'],
   ['assistants', 'Assistants', Layers, 'agents model personality instructions local'],
   ['tool-servers', 'Tool servers', Server, 'mcp command'],
   ['web-search', 'Web search', Search, 'service searxng brave api key'],
@@ -83,6 +85,8 @@ const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').
 export default function Settings() {
   const s = useShared()
   const device = isDevice()     // another device of yours: what starts programs on the computer is changed there only
+  const registry = useRegistry()
+  const desktopModels = (registry.data?.models.filter(m => !m.embeddings && !m.pictures) ?? (s.remote ? [] : s.models)).map(m => m.name)
   const { data: mcp } = useData<{ servers: { name: string; status: string; error: string | null; tools: string[] }[] }>('/mcp', local, 10_000)
   const [agent, setAgent] = useState<Agent | null>(null)
   const [profile, setProfile] = useState<{ name: string; url: string; user: string; secret: string } | null>(null)
@@ -124,7 +128,7 @@ export default function Settings() {
 
       <div className="row"><h3 className="grow" id="settings-connections">Connections</h3>{!device && <button className="btn" aria-expanded={!!profile} onClick={() => setProfile(profile ? null : { name: '', url: '', user: '', secret: '' })}>Add a connection</button>}</div>
       <p className="soft">Use a harness on another machine, with its models, memory and tools. This computer’s own stays as it is.</p>
-      {!device && !s.remote && <div className="row"><p className="soft grow">To use OpenAI, Claude, Gemini or another AI service directly, add it as a model provider.</p>
+      {s.pairedProviders && <div className="row"><p className="soft grow">To use OpenAI, Claude, Gemini or another AI service directly, add it as a model provider.</p>
         <button className="btn" onClick={() => addProvider(s.go)}>Add a model provider</button></div>}
       {profile && <form className="form" onSubmit={e => { e.preventDefault(); saveProfile() }}>
         <div className="two"><Field label="Name"><input required value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} /></Field>
@@ -142,10 +146,12 @@ export default function Settings() {
           {p.name === s.profile.name ? <span className="badge green">In use</span> : <button className="btn" onClick={() => s.connect(p.name)}>Use</button>}
           {p.url !== 'local' && !device && <button className="icon" aria-label={`Remove ${p.name}`} title="Remove" onClick={() => remove('profiles', p.name, `${p.name} and its token`)}><Trash2 /></button>}</div>))}</div>
 
+      <Providers registry={registry} />
+
       <div className="row"><h3 className="grow" id="settings-assistants">Assistants on this computer</h3>{!device && <button className="btn" onClick={() => setAgent({ name: '', title: '', instructions: '', model: 'auto', local_only: false, tools: null })}>New assistant</button>}</div>
       {agent && <form className="form" onSubmit={e => { e.preventDefault(); const { name, ...row } = agent; put('agents', name || slug(agent.title), row, () => setAgent(null)) }}>
         <div className="two"><Field label="Name"><input required value={agent.title} onChange={e => setAgent({ ...agent, title: e.target.value })} /></Field>
-          <Field label="Model"><select value={agent.model} onChange={e => setAgent({ ...agent, model: e.target.value })}><option value="auto">Automatic</option>{agent.model !== 'auto' && !s.models.some(m => m.name === agent.model) && <option value={agent.model}>{agent.model}</option>}{!s.remote && s.models.map(m => <option key={m.name} value={m.name}>{modelTitle(m.name)}</option>)}</select></Field></div>
+          <Field label="Model"><select value={agent.model} onChange={e => setAgent({ ...agent, model: e.target.value })}><option value="auto">Automatic</option>{agent.model !== 'auto' && !desktopModels.includes(agent.model) && <option value={agent.model}>{agent.model}</option>}{desktopModels.map(name => <option key={name} value={name}>{name}</option>)}</select></Field></div>
         <Field label="Personality and instructions"><textarea rows={5} value={agent.instructions} onChange={e => setAgent({ ...agent, instructions: e.target.value })} /></Field>
         <Switch label="Only local models" hint="Its conversations are never sent to a remote service." value={agent.local_only} set={local_only => setAgent({ ...agent, local_only })} />
         <div className="row"><button className="btn primary">Save</button><button type="button" className="btn" onClick={() => setAgent(null)}>Cancel</button></div>
@@ -183,7 +189,7 @@ export default function Settings() {
         {s.settings.search && s.settings.search_problem && <small className="error">{s.settings.search_problem}</small>}
       </form></>}
 
-      {!device && s.can('image_tools') && <ImageModel />}
+      {!device && s.can('image_tools') && <ImageModel models={desktopModels} />}
 
       <h3 id="settings-keyboard">Keyboard</h3>
       <div className="form keys">{KEYS.map(([key, what]) => <Fragment key={key}><kbd>{key}</kbd><span>{what}</span></Fragment>)}</div>
@@ -193,7 +199,7 @@ export default function Settings() {
 }
 
 /** Which model makes and changes pictures, or none. Any server with the OpenAI images API will do. */
-function ImageModel() {
+function ImageModel({ models }: { models: string[] }) {
   const s = useShared()
   const { data } = useData<{ model: string | null; problem: string | null; found: string[]; seconds: number }>('/image-models', local)
   const [model, setModel] = useState<string | null>(null)
@@ -206,7 +212,7 @@ function ImageModel() {
     <form className="form" onSubmit={e => { e.preventDefault(); save() }}>
       <div className="two"><Field label="Image model" hint={data?.found.length ? `Found: ${data.found.join(', ')}.` : 'provider/model, for example images/gpt-image-1. Empty: no pictures.'}>
         <input aria-label="Image model" list="image-models" placeholder="Off" value={chosen} onChange={e => setModel(e.target.value)} />
-        <datalist id="image-models">{[...(data?.found ?? []), ...s.models.map(m => m.name).filter(n => !data?.found.includes(n))].map(n => <option key={n} value={n} />)}</datalist></Field>
+        <datalist id="image-models">{[...(data?.found ?? []), ...models.filter(n => !data?.found.includes(n))].map(n => <option key={n} value={n} />)}</datalist></Field>
         <Field label="Longest wait, seconds" hint="One picture on your own hardware can take minutes, more when the server is busy."><input type="number" min={30} max={3600} value={seconds ?? s.settings.image_seconds ?? 900} onChange={e => setSeconds(Number(e.target.value))} /></Field></div>
       <div className="row"><button className="btn primary">Save</button>{s.settings.image_model && <button type="button" className="btn" onClick={() => { setModel(''); local.patch('/settings', { image_model: '' }).then(() => { setModel(null); changed('/settings', '/image-models', '/tools') }, s.fail) }}>Turn off</button>}</div>
       {s.settings.image_model && s.settings.image_problem && <small className="error">{s.settings.image_problem}</small>}

@@ -3,7 +3,7 @@
 // Closing a tab or a pane only takes it off the screen: the work goes on in the harness, and the session is there to open again.
 import { Activity, Check, ChevronDown, Columns2, CopyPlus, Ellipsis, ExternalLink, FileDiff, FolderOpen, GripVertical, History, LayoutTemplate, ListTree, Maximize2, MessageSquare, Minimize2, Pin, Plus, Save, SquareTerminal, X } from 'lucide-react'
 import { Fragment, Suspense, createContext, lazy, type PointerEvent as Press, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, type Queue, type SavedLayout, type Workspace, WORKING, active, changed, useData } from './api'
+import { ApiError, type Queue, type SavedLayout, type Workspace, WORKING, active, changed, profileKey, sharedDesktop, useData } from './api'
 import Chat from './Chat'
 import Home from './Home'
 import { type Desk, type Node, type Pane, type PaneKind, type Tab, changeTab, chat, closePane, closeTab, isSplit, move, newId, newTab, panes, read, reopen, reorder, replace, resize, sessionsOf, split, swap } from './layout'
@@ -387,9 +387,10 @@ export function useDeskKeys(desk: Desk, change: Change) {
 
 /** The desk of this window, kept between starts. A session another window asked to show (#open=) gets a tab of its own. */
 export function useDesk(): [Desk, Change] {
+  const storage = sharedDesktop() ? profileKey('desk') : 'desk'
   const [desk, setDesk] = useState<Desk>(() => {
     let found: Desk | null = null
-    try { found = read(JSON.parse(localStorage.getItem('desk') ?? 'null')) } catch { /* a broken copy starts afresh */ }
+    try { found = read(JSON.parse(localStorage.getItem(storage) ?? 'null')) } catch { /* a broken copy starts afresh */ }
     found ??= { tabs: [newTab()], active: '', closed: [] }
     if (!found.active) found = { ...found, active: found.tabs[0].id }
     const asked = new URLSearchParams(location.hash.slice(1)).get('open')
@@ -400,7 +401,7 @@ export function useDesk(): [Desk, Change] {
     const next = f(d)
     if (next === d) return d
     const fixed = next.tabs.some(t => t.id === next.active) ? next : { ...next, active: next.tabs[0].id }
-    localStorage.setItem('desk', JSON.stringify(fixed))
+    localStorage.setItem(storage, JSON.stringify(fixed))
     return fixed
   })
   return [desk, change]

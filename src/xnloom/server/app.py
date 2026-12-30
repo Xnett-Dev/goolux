@@ -14,6 +14,7 @@ import math
 import re
 import socket
 import os
+import threading
 import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -22,6 +23,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 import httpx
+from anyio import from_thread
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
@@ -36,11 +38,12 @@ from xnloom.permissions import policy, sandbox
 from xnloom.providers.base import ProviderError
 from xnloom.providers.chatgpt import SignIn, sign_out
 from xnloom.providers.factory import KINDS
-from xnloom.server import metrics, tailscale, workbench
+from xnloom.server import metrics, tailscale, workbench, workflows
 from xnloom.server.activity import Activity
 from xnloom.server.agents_live import OpsCenter, local_one, local_rows
 from xnloom.server.devices import Devices, Network
 from xnloom.server.remote import Connections
+from xnloom.server.shared import Shared
 from xnloom.server.tunnel import NEAR, Tunnels, parse as ssh_address
 from xnloom.server.runtime import SESSION_SETTINGS, Harness, Refused
 from xnloom.server.terminal import Terminals, possible
@@ -64,7 +67,7 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';
 CAPABILITIES = ["sessions", "events", "approvals", "memory", "skills", "workspaces", "routing", "providers", "mcp", "agents", "metrics", "images",
                 "connections", "edit_message", "delete_session", "files", "git", "undo", "tasks", "search", "measured", "performance", "profiles", "activity",
                 "queue", "attach", "session_settings", "layouts", "worktree", "code_tools", "check_tests", "image_tools",
-                "agents_live", "device_file_policy"]
+                "agents_live", "device_file_policy", "workflows", "paired_providers", "paired_teams"]
 FINISHED = ("completed", "partial", "failed", "cancelled", "interrupted")
 # WebKit (the desktop window on Linux) keeps the end of what came last in a stream until more arrives. A short comment after a
 # moment without news lets it go; without it, a question or the last step could wait for the next "still here", 15 s later.
@@ -80,7 +83,7 @@ SIGN_IN = (BASE + "/devices/pair", BASE + "/devices/token")
 
 
 # What another device (a phone) may do, whatever its token: read, chat, answer questions, and change only what it was given.
-# Not: open folders, run anything outside the sandbox (terminals, Git commits), change settings, providers, skills or devices.
+# Opening folders, terminals, Git commits, managing skills and pairing other devices still require a local client.
 DEVICE_ROUTES = [(method, re.compile("^" + re.sub(r"\{\w+\}", "[^/]+", route) + "$")) for method, route in (
     ("GET", "/info"), ("GET", "/models"), ("GET", "/agents"), ("GET", "/agents/live"), ("GET", "/agents/live/{id}"), ("GET", "/tools"), ("GET", "/mcp"), ("GET", "/settings"), ("PATCH", "/settings"),
     ("GET", "/metrics"), ("GET", "/activity"), ("GET", "/performance"), ("GET", "/clients"), ("GET", "/queue"),
@@ -100,13 +103,22 @@ DEVICE_ROUTES = [(method, re.compile("^" + re.sub(r"\{\w+\}", "[^/]+", route) + 
 
 
 # What the pages leave out for a device: it may not do these (DEVICE_ROUTES).
+# The pairing host owns model credentials and Team jobs, even if a remote harness owns the conversation.
+# Never forward these routes with a connection's credentials.
+PAIRED_ROUTES = [(method, re.compile(re.sub(r"\{\w+\}", "[^/]+", route))) for method, route in (
+    ("GET", "/providers"), ("PUT", "/settings/providers/{name}"), ("DELETE", "/settings/providers/{name}"),
+    ("POST", "/settings/providers/{name}/test"), ("GET", "/workflows"), ("POST", "/workflows"),
+    ("GET", "/workflows/chat/{id}"), ("GET", "/workflows/{id}"), ("POST", "/workflows/{id}/control"),
+    ("POST", "/workflows/{id}/cancel"), ("POST", "/workflows/{id}/retry"),
+)]
 DEVICE_LACKS = ("layouts", "worktree")
 
 
 def _device_may(method: str, path: str) -> bool:
     """Whether a device may make this request: one of DEVICE_ROUTES, here or at a harness it reaches through this one.
     Signing itself out is the only thing it may do about devices, and only here."""
-    if path.startswith("/connect/"):
+    proxied = path.startswith("/connect/")
+    if proxied:
         parts = path.split("/", 3)
         if len(parts) < 4 or not parts[2]:
             return False
@@ -116,8 +128,9 @@ def _device_may(method: str, path: str) -> bool:
     if not path.startswith(BASE + "/"):
         return False
     rest = path[len(BASE):]
+    routes = DEVICE_ROUTES if proxied else DEVICE_ROUTES + PAIRED_ROUTES
     return all(part not in ("", ".", "..") for part in rest.split("/")[1:]) and any(
-        method == allowed and route.match(rest) for allowed, route in DEVICE_ROUTES)
+        method == allowed and route.fullmatch(rest) for allowed, route in routes)
 
 
 def device_settings(data: dict) -> dict:
@@ -291,12 +304,14 @@ def _images(rows) -> list[dict]:
 class Api:
     def __init__(self, harness: Harness, name: str, terminals: bool = False, network: Network | None = None):
         self.h, self.name = harness, name
+        self.workflows = workflows.Workflows(harness)
         self.network = network or Network()
         self.devices = Devices(harness.store)
         self.terminals = Terminals() if terminals and possible() else None
         self.connections = Connections()
         self.tunnels = Tunnels()        # connections over SSH to goolux on another computer of your own
         self.sign_ins: dict[str, SignIn] = {}
+        self._provider_edits = threading.Lock()
         self.remote = httpx.AsyncClient(timeout=httpx.Timeout(30, read=None), trust_env=True)
         self.near: dict[str, tuple[str, httpx.AsyncClient]] = {}     # per SSH connection: its tunnel's socket, and a client for it
         self.started = time.time()
@@ -415,9 +430,10 @@ class Api:
                 continue
         raise Refused("tailscale", "goolux could not open a port for Tailscale on 127.0.0.1", 409)
 
-    def models(self, fresh=False, agent=None):
-        found, problems = self.h.models(fresh)
-        return {"models": [{"name": m.name, **asdict(m), "cost": m.cost} for m in found], "problems": problems,
+    def models(self, fresh=False, agent=None, *, paired=False):
+        found, problems = self.h.models(fresh, local_only=bool(paired and self.h.config.local_only))
+        return {"models": [{"name": m.name, **asdict(m), "cost": m.cost} for m in found],
+                "problems": {name: workflows.provider_problem(problem) for name, problem in problems.items()},
                 "default": next((m for m in (*(a.model for a in self.h.config.agents if a.name == agent), self.h.config.default_model) if m and m != "auto"), "auto")}
 
     # -- sessions
@@ -431,14 +447,18 @@ class Api:
                        usage=totals.get(row["id"], {"input_tokens": 0, "output_tokens": 0, "cost": None, "tokens_per_second": None}))
         return {"sessions": rows}
 
-    def session(self, session_id):
+    def session(self, session_id, device=False):
         row = self.h.store.session(session_id)
         if row is None:
             raise Refused("no_session", "the session does not exist", 404)
         turns = self.h.store.turns(session_id)
         children = self.h.store.rows("SELECT id, parent_id, status, request, answer, model FROM tasks WHERE session_id=? AND parent_id IS NOT NULL ORDER BY created_at", session_id)
         for turn in turns:
-            turn["helpers"] = [c for c in children if c["parent_id"] == turn["id"]]
+            turn["helpers"] = [] if "workflow" in turn["details"] else [c for c in children if c["parent_id"] == turn["id"]]
+            if device and "workflow" in turn["details"]:
+                # A paired reader may see the conversation, never its desktop role settings or work log.
+                turn["details"] = {"workflow": True}
+                turn.pop("idempotency_key", None)
         return {**row, **self.h.status(session_id), "turns": turns, "workspace": self.h.workspace(row["workspace_id"]),
                 "clients": self.h.clients.of(session_id), "shared_with": self.h.sharing(row)}
 
@@ -484,7 +504,12 @@ class Api:
 
     def queue(self):
         state = self.h.scheduler.state()
-        return {**state, "files": self.h.locks.rows(), "terminals": len(self.terminals.rows()) if self.terminals else 0}
+        if connected := self.h.connected_team:
+            for key in ("running", "waiting"):
+                state[key] = [entry for entry in state[key] if not connected.store.one(
+                    "SELECT 1 FROM tasks WHERE id=?", entry["task_id"])]
+        return {**state, "team_jobs": self.workflows.active(), "files": self.h.locks.rows(),
+                "terminals": len(self.terminals.rows()) if self.terminals else 0}
 
     def save_layout(self, key, data):
         _pick(data, name=str, client=str, data=dict, sessions=list)
@@ -535,12 +560,14 @@ class Api:
     def send(self, session_id, data, key=None):
         _pick(data, text=str, images=list, model=str, replace=str, idempotency_key=str, queue=bool, background=bool)
         key = (data.get("idempotency_key") or key or "").strip()[:200] or None
+        if key and key.startswith("workflow:"):
+            raise Refused("reserved", "Use the team controls for a team request.", 409)
         how = {"key": key, "queue": bool(data.get("queue")), "background": bool(data.get("background"))}
         if data.get("replace"):    # edit or regenerate: the old turn and what followed are put aside
             old = self.h.store.task(data["replace"])
             if key and (sent := self.h.store.one("SELECT id FROM tasks WHERE session_id=? AND idempotency_key=?", session_id, key)):
                 return {**self.h.store.task(sent["id"]), "repeated": True}
-            if not old or old["session_id"] != session_id or old["status"] not in FINISHED:
+            if not old or old["session_id"] != session_id or old["status"] not in FINISHED or "workflow" in old["details"]:
                 raise Refused("no_task", "that message cannot be replaced now", 409)
             images = _images(data["images"]) if "images" in data else old["images"]
             how["replace_id"] = old["id"]
@@ -673,6 +700,16 @@ class Api:
         self.h.save_config()
         return self.settings()
 
+    def edit_provider(self, name, data, paired=False):
+        """Serialize destination checks, removal of old credentials and writes across clients."""
+        with self._provider_edits:
+            if paired:
+                old = next((p for p in self.h.config.providers if p.name == name), None)
+                _paired_provider(name, old, data)
+            if data is None:
+                return self.delete_row("providers", name)
+            return self.put_row("providers", name, data)
+
     def put_row(self, kind, name, data):
         """Create or replace a provider, assistant, MCP server or connection. A secret is stored apart and never sent back."""
         secret = data.pop("secret", None)
@@ -688,6 +725,8 @@ class Api:
             self.tunnels.close(name)
         rows = getattr(self.h.config, kind)
         old = next((r for r in rows if r.name == name), None)
+        if kind == "providers" and configuration.provider_override(name) and (secret is not None or _destination(old) != _destination(row)):
+            raise Refused("environment_key", "A key for this provider name is set in the environment. Choose another name or unset it first.", 409)
         notice = None
         if kind in _SECRET and _destination(old) != _destination(row):    # a stored key or account is never sent to a new place
             notice = self._forget(kind, old or row)
@@ -785,11 +824,17 @@ class Api:
         from xnloom.providers.factory import KINDS
         return {"found": discover.find([row.base_url or KINDS[row.kind].base_url for row in self.h.config.providers])}
 
-    def test_provider(self, name):
+    def test_provider(self, name, *, paired=False):
         try:
-            return {"ok": True, "models": self.h.connect(name).models()}
+            with self.h._lock:
+                if paired:
+                    provider = self.h.config.provider(name)
+                    if not provider.enabled or (self.h.config.local_only and not provider.is_local):
+                        raise Refused("not_allowed", "This provider is disabled or blocked by the local-only policy.", 403)
+                client = self.h.connect(name)
+            return {"ok": True, "models": client.models()}
         except (ProviderError, OSError) as exc:
-            return {"ok": False, "problem": str(exc)}
+            return {"ok": False, "problem": workflows.provider_problem(str(exc))}
 
     def mcp_status(self):
         self.h.mcp.use(self.h.config.mcp)
@@ -859,10 +904,76 @@ def _destination(row):
     return row and (getattr(row, "kind", None), getattr(row, "base_url", None), getattr(row, "url", None))
 
 
+def _paired_provider(name, old, data):
+    """A device can manage API providers. Only the host can sign accounts in or out or set trust overrides."""
+    if not configuration.NAME.fullmatch(name):
+        raise Refused("bad_field", "Choose a valid provider name.")
+    account = old and KINDS[old.kind].sign_in
+    if data is None:
+        if account or configuration.provider_override(name):
+            raise Refused("not_allowed", "Remove this account or environment provider on the host.", 403)
+        return
+    _pick(data, kind=str, base_url=str, enabled=bool, context=int, local=bool, secret=str)
+    context = data.get("context", 0)
+    if data.get("kind") not in KINDS or data.get("enabled", True) is None or context is None or not 0 <= context <= 100_000_000:
+        raise Refused("bad_field", "Choose a valid provider type, context size and enabled state.")
+    row = configuration.ProviderConfig(name, **{k: v for k, v in data.items() if k != "secret"})
+    changed = _destination(old) != _destination(row)
+    if account or KINDS[row.kind].sign_in:
+        if changed or "secret" in data or row.context != old.context:
+            raise Refused("not_allowed", "Set up account sign-in on the host.", 403)
+    if row.local is not (None if changed else old.local):
+        raise Refused("not_allowed", "Only the host can override a provider’s local or remote status.", 403)
+    if changed and (configuration.get_secret(f"provider:{name}") or row.account()):
+        raise Refused("protected_destination", "Change the address of a provider with stored credentials on the host.", 409)
+    if not changed and not data.get("secret"):
+        return  # Keep the host's original destination and trust settings, including existing LAN addresses.
+    url = row.base_url or KINDS[row.kind].base_url
+    try:
+        if not url or len(url) > 2048 or re.search(r"[\s\\?#\x00-\x1f\x7f]", url):
+            raise ValueError
+        address = urlsplit(url)
+        if (not address.hostname or address.port == 0 or address.username is not None or "%" in address.netloc
+                or address.scheme not in ("http", "https") or (address.scheme == "http" and
+                    address.hostname not in ("127.0.0.1", "::1", "localhost"))):
+            raise ValueError
+    except ValueError as exc:
+        raise Refused("bad_address", "Use HTTPS or loopback HTTP, without credentials, a query or a fragment.") from exc
+    if old and changed and old.is_local != row.is_local:
+        raise Refused("not_allowed", "Only the host can change a provider’s local or remote status.", 403)
+
+
+class _Changes:
+    """Publish only counters after successful writes. Never keep a message, client identity or a request body."""
+    def __init__(self, app, counters):
+        self.app, self.counters = app, counters
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] not in ("POST", "PUT", "PATCH", "DELETE"):
+            return await self.app(scope, receive, send)
+        path = scope["path"].partition(BASE + "/")[2]
+        group = path.partition("/")[0]
+        if group not in self.counters or (scope["method"] == "POST" and path.endswith(("/attach", "/detach", "/test"))):
+            return await self.app(scope, receive, send)
+
+        async def report(message):
+            if message["type"] == "http.response.start" and 200 <= message["status"] < 300:
+                self.counters[group] += 1
+            await send(message)
+        return await self.app(scope, receive, report)
+
+
 def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui: Path | None = None, terminals: bool = False,
                network: Network | None = None) -> Starlette:
     """terminals: offer the person's own shell to this computer's clients. network: how other devices reach it, if they do."""
     api = Api(harness, name, terminals, network)
+    shared = Shared(_device_may)
+    counters = dict.fromkeys(("sessions", "workflows", "settings", "memory"), 0)
+
+    def info(request, _):
+        if request.query_params.get("changes") == "1":
+            return {"started_at": api.started, "changes": counters.copy()}
+        return api.info(request.scope.get("goolux.device"))
 
     def route(path, method, work, status=200):
         """work(request, data) runs in a thread: the database and the model servers may block."""
@@ -913,6 +1024,19 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
     def restricted(request):
         return request.scope.get("goolux.device") or request.scope.get("goolux.restricted")
 
+    def permitted_task(request):
+        identity = p(request)
+        if restricted(request):
+            task = harness.store.task(identity)
+            if task and task["parent_id"]:
+                task = harness.store.task(task["parent_id"])
+            if task and "workflow" in task["details"]:
+                raise Refused("not_allowed", "Open the team on your computer.", 403)
+        return identity
+
+    def team_job(request):
+        return api.workflows.authorized(p(request), paired=restricted(request))
+
     def read_diff(request, _):
         context, path = harness.context(p(request)), request.query_params.get("path", "")
         if restricted(request):
@@ -938,7 +1062,10 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         return asdict(decision)
 
     async def events(request):
-        task_id = p(request)
+        try:
+            task_id = await run_in_threadpool(permitted_task, request)
+        except Refused as exc:
+            return _problem(exc.code, str(exc), exc.status)
         try:
             after = int(request.query_params.get("after") or request.headers.get("last-event-id") or 0)
         except ValueError:
@@ -1069,6 +1196,25 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
             raise Refused(str(problem.get("code") or "refused"), str(problem.get("message") or "refused"), answer.status_code)
         raise Refused("refused", f"{profile.name} answered {answer.status_code}{f': {detail}' if isinstance(detail, str) else ''}", answer.status_code)
 
+    async def authorize_chat(profile, session_id):
+        # Read only the authenticated session's identity and last turn for ordering. Never persist or forward its contents.
+        try:
+            async with asyncio.timeout(15):
+                session = await ask(profile, BASE + "/sessions/" + quote(session_id, safe=""))
+        except (httpx.HTTPError, TimeoutError) as exc:
+            raise Refused("unreachable", "The connection could not verify this conversation.", 502) from exc
+        except Refused as exc:
+            raise Refused("not_allowed", "The connection did not allow this conversation.", exc.status) from exc
+        if not isinstance(session, dict) or session.get("id") != session_id or not isinstance(session.get("turns"), list):
+            raise Refused("no_session", "The conversation could not be verified.", 404)
+        for turn in reversed(session["turns"]):
+            if isinstance(turn, dict) and not turn.get("hidden") and not turn.get("parent_id"):
+                if isinstance(turn.get("id"), str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", turn["id"]):
+                    return turn["id"]
+        return None
+
+    api.workflows.confirm = lambda profile, session_id: from_thread.run(authorize_chat, profile, session_id)
+
     async def kind_of(profile) -> dict:
         """What a connection's harness is (`server`, `capabilities` of its /info), asked again after a minute."""
         kept = api.kinds.get(profile.name)
@@ -1102,7 +1248,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         if profile is None or profile.url == "local":
             return _problem("no_connection", "no such remote connection", 404)
         path = p(request, "path").split("/")
-        if path == ["login"] or any(part in ("", ".", "..") for part in path):      # the answer of login holds tokens
+        if not path or path[0] == "shared" or path == ["login"] or any(part in ("", ".", "..") for part in path):      # the answer of login holds tokens
             return _problem("not_found", "sign in through /settings/profiles/{name}/login", 404)
         rest = f"{BASE}/{'/'.join(quote(part, safe='') for part in path)}"
         headers = {k: v for k, v in request.headers.items() if k in ("content-type", "accept", "last-event-id", "idempotency-key")}
@@ -1126,6 +1272,10 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
                 # What the harness is, kept for the agents; and the agents of one that has them only in its own API (above).
                 info = await ask(profile, rest)
                 if isinstance(info, dict):
+                    hidden = {"paired_providers", "paired_teams"}
+                    if request.scope.get("goolux.device"):
+                        hidden.update((*DEVICE_LACKS, "workflows"))
+                    info = {**info, "capabilities": [c for c in info.get("capabilities", []) if c not in hidden]}
                     api.kinds[profile.name] = (profile.url, time.monotonic(), info)
                     if adapted(info):
                         info = {**info, "capabilities": [*(info.get("capabilities") or []), "agents_live"]}
@@ -1154,7 +1304,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
     s = harness.store
     activity = Activity(api)
     routes = [
-        route("/info", "GET", lambda r, d: api.info(r.scope.get("goolux.device"))),
+        route("/info", "GET", info),
         route("/devices", "GET", lambda r, d: api.device_list()),
         route("/devices/pairing", "POST", lambda r, d: api.start_pairing(d), 201),
         route("/devices/pair", "POST", lambda r, d: api.devices.pair(str(_pick(d, code=str, name=str).get("code") or ""), d.get("name"), r.scope["goolux.address"]), 201),
@@ -1168,11 +1318,19 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         route("/activity", "GET", lambda r, d: activity.read()),
         route("/performance", "GET", lambda r, d: s.performance(r.query_params.get("model") or None, _count(r.query_params.get("limit"), 100, 1000))),
         route("/image-models", "GET", lambda r, d: harness.image_models()),
-        route("/models", "GET", lambda r, d: api.models(r.query_params.get("fresh") == "1", r.query_params.get("agent"))),
+        route("/models", "GET", lambda r, d: api.models(r.query_params.get("fresh") == "1", r.query_params.get("agent"), paired=restricted(r))),
+        route("/providers", "GET", lambda r, d: workflows.registry(harness, r.query_params.get("fresh") == "1", paired=restricted(r))),
+        route("/workflows", "GET", lambda r, d: api.workflows.index(paired=restricted(r))),
+        route("/workflows", "POST", lambda r, d: api.workflows.start(d, paired=restricted(r))),
+        route("/workflows/chat/{id}", "GET", lambda r, d: api.workflows.chat(p(r), r.query_params.get("profile"))),
+        route("/workflows/{id}", "GET", lambda r, d: api.workflows.get(team_job(r), after=r.query_params.get("after"))),
+        route("/workflows/{id}/control", "POST", lambda r, d: api.workflows.control(team_job(r), d)),
+        route("/workflows/{id}/cancel", "POST", lambda r, d: api.workflows.cancel(team_job(r), d)),
+        route("/workflows/{id}/retry", "POST", lambda r, d: api.workflows.retry(team_job(r), d)),
         route("/route", "POST", route_preview),
         route("/sessions", "GET", lambda r, d: api.sessions(r.query_params.get("q", ""), r.query_params.get("archived") == "1")),
         route("/sessions", "POST", lambda r, d: api.new_session(d), 201),
-        route("/sessions/{id}", "GET", lambda r, d: api.session(p(r))),
+        route("/sessions/{id}", "GET", lambda r, d: api.session(p(r), device=restricted(r))),
         route("/sessions/{id}", "PATCH", lambda r, d: api.change_session(p(r), d)),
         route("/sessions/{id}", "DELETE", lambda r, d: api.delete_session(p(r))),
         route("/sessions/{id}/messages", "POST", lambda r, d: api.send(p(r), d, r.headers.get("idempotency-key")), 202),
@@ -1186,12 +1344,12 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         route("/layouts/{id}", "GET", lambda r, d: api.layout(p(r))),
         route("/layouts/{id}", "PUT", lambda r, d: api.save_layout(api.layout(p(r))["id"], d)),
         route("/layouts/{id}", "DELETE", lambda r, d: None if s.write("DELETE FROM layouts WHERE id=?", api.layout(p(r))["id"]) else None),
-        route("/tasks/{id}", "GET", lambda r, d: api.task(p(r))),
-        route("/tasks/{id}/cancel", "POST", lambda r, d: harness.cancel(p(r))),
+        route("/tasks/{id}", "GET", lambda r, d: api.task(permitted_task(r))),
+        route("/tasks/{id}/cancel", "POST", lambda r, d: harness.cancel(permitted_task(r))),
         Route(BASE + "/tasks/{id}/events", events, methods=["GET"]),
         route("/tasks", "GET", lambda r, d: {"tasks": [{**t, "queue": harness.scheduler.reason(t["id"])} for t in harness.working()]}),
-        route("/tasks/{id}/changes", "GET", lambda r, d: api.changes(p(r))),
-        route("/tasks/{id}/undo", "POST", lambda r, d: api.undo(p(r), d)),
+        route("/tasks/{id}/changes", "GET", lambda r, d: api.changes(permitted_task(r))),
+        route("/tasks/{id}/undo", "POST", lambda r, d: api.undo(permitted_task(r), d)),
         route("/approvals", "GET", lambda r, d: {"approvals": harness.approvals()}),
         route("/approvals/{id}", "POST", approve),
         route("/memory", "GET", lambda r, d: {"memory": harness.memory.all(), "size": s.size()}),
@@ -1227,11 +1385,17 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         route("/settings", "GET", lambda r, d: api.settings()),
         route("/settings", "PATCH", lambda r, d: api.change_settings(device_settings(d) if r.scope.get("goolux.device") else d)),
         route("/settings/providers/found", "GET", lambda r, d: api.found_providers()),
+        route("/settings/providers/{name}", "PUT", lambda r, d: api.edit_provider(p(r, "name"), d, restricted(r))),
+        route("/settings/providers/{name}", "DELETE", lambda r, d: api.edit_provider(p(r, "name"), None, restricted(r))),
         route("/search", "POST", lambda r, d: api.search(d)),
-        route("/settings/providers/{name}/test", "POST", lambda r, d: api.test_provider(p(r, "name"))),
+        route("/settings/providers/{name}/test", "POST", lambda r, d: api.test_provider(p(r, "name"), paired=restricted(r))),
         route("/settings/providers/{name}/sign-in", "POST", lambda r, d: api.start_sign_in(p(r, "name"), d)),
         route("/settings/providers/{name}/sign-in", "GET", lambda r, d: api.sign_in_state(p(r, "name"))),
         route("/settings/profiles/{name}/login", "POST", lambda r, d: api.sign_in(p(r, "name"), d)),
+        Route(BASE + "/shared", shared.status, methods=["GET"]),
+        Route(BASE + "/shared", shared.join, methods=["POST"]),
+        Route(BASE + "/shared", shared.leave, methods=["DELETE"]),
+        Route(BASE + "/shared/{device_id}/{path:path}", shared.forward, methods=["GET", "POST", "PATCH", "PUT", "DELETE"]),
         Route("/connect/{profile}" + BASE + "/{path:path}", connect, methods=["GET", "POST", "PATCH", "PUT", "DELETE"]),
     ]
     if api.terminals:
@@ -1242,6 +1406,8 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
                    route("/terminals/{id}", "POST", lambda r, d: api.use_terminal(p(r), d)),
                    route("/terminals/{id}", "DELETE", lambda r, d: api.close_terminal(p(r)))]
     for kind in configuration._LISTS:
+        if kind == "providers":
+            continue
         routes += [route(f"/settings/{kind}/{{name}}", "PUT", partial(lambda k, r, d: api.put_row(k, p(r, "name"), d), kind)),
                    route(f"/settings/{kind}/{{name}}", "DELETE", partial(lambda k, r, d: api.delete_row(k, p(r, "name")), kind))]
     if ui:
@@ -1260,6 +1426,7 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
         yield
         if api.terminals:
             await run_in_threadpool(api.terminals.close_all)
+        await shared.aclose()
         await api.remote.aclose()
         for _, client in api.near.values():
             await client.aclose()
@@ -1272,4 +1439,5 @@ def create_app(harness: Harness, token: str, *, name: str = "Local Harness", ui:
 
     return Starlette(routes=routes, lifespan=life, exception_handlers={Exception: broken}, middleware=[
         Middleware(CORSMiddleware, allow_origins=APP_ORIGINS, allow_methods=["*"], allow_headers=["authorization", "content-type", "last-event-id", "idempotency-key"]),
+        Middleware(_Changes, counters=counters),
         Middleware(_Guard, token=token, network=api.network, devices=api.devices)])

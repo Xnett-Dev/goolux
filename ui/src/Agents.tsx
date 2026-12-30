@@ -181,7 +181,7 @@ export function AgentsPart({ session, Part, fold }: { session?: Session; Part: P
       {!rows.length && data && <span className="dim">This harness has no agents.</span>}
       {error && data && <span className="dim" title={error}>Not updated: {error}</span>}
     </div>
-    <div className="row agent-more">
+    <div className="row agent-more wrap">
       {rows.length > shown.length && <button className="link" onClick={() => setAll(true)}>{rows.length - shown.length} more</button>}
       {all && rows.length > SHOWN && <button className="link" onClick={() => setAll(false)}>Fewer</button>}
       <span className="grow" />

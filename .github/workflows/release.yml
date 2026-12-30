@@ -8,10 +8,14 @@ on:
 permissions:
   contents: read
 jobs:
+  desktop:
+    uses: ./.github/workflows/desktop.yml
   release:
+    needs: desktop
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     permissions:
+      actions: read
       contents: write      # to create the draft release; nothing else
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,24 +42,21 @@ jobs:
             packaging/test-deb.sh "$target"
             podman system prune -af >/dev/null; df -h / | tail -1
           done
+      - run: sudo apt-get update && sudo apt-get install -y rpm cpio
       - run: packaging/scan.sh dist
-      - name: Normalize release asset filenames
+      - name: Require every installer from this exact release attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # GitHub replaces tildes in uploaded asset filenames. Use those names in SHA256SUMS.
-          for package in dist/*.rpm dist/*.deb; do
-            name=${package##*/}
-            asset=${name//\~/.}
-            if [[ "$asset" != "$name" ]]; then
-              test ! -e "dist/$asset"
-              mv -- "$package" "dist/$asset"
-            fi
+          for os in windows-x64 macos-arm64; do
+            gh run download "$GITHUB_RUN_ID" -n "installer-$os-$GITHUB_RUN_ATTEMPT" -D dist/native
           done
-      - run: (cd dist && sha256sum *.rpm *.deb goolux.cdx.json > SHA256SUMS)
+          python3 packaging/platforms.py gate
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           previous=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
           { echo "Channel: ${{ steps.version.outputs.channel }}"; echo; echo "## Changes"; git log --no-merges --format='- %s' ${previous:+$previous..}"$GITHUB_REF_NAME"; } > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/*.rpm dist/*.deb dist/goolux.cdx.json dist/SHA256SUMS --draft --verify-tag \
+          gh release create "$GITHUB_REF_NAME" dist/*.rpm dist/*.deb dist/native/*.exe dist/native/*.dmg dist/platforms.json dist/goolux.cdx.json dist/SHA256SUMS --draft --verify-tag \
             --title "goolux ${GITHUB_REF_NAME#v}" --notes-file notes.md ${{ steps.version.outputs.channel == 'beta' && '--prerelease' || '' }}

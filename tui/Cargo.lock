@@ -520,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "goolux-tui"
-version = "0.1.0"
+version = "0.1.0-a.9"
 dependencies = [
  "crossterm",
  "futures-util",

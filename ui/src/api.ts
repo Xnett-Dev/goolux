@@ -1,6 +1,6 @@
 // The Harness Protocol from the browser's side. `local` is the harness on this computer; `active` is the one chosen in the
 // connection menu, reached through the local one, so no page ever holds the address or token of a remote harness.
-import { startTransition, useCallback, useEffect, useState } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react'
 import { NAME } from './brand'
 
 const BASE = '/harness/v1'
@@ -12,9 +12,49 @@ let prefix = ''
 let notStarted = ''
 /** How this page signs in: the desktop app's window, a browser on this computer with the server's token (#token=), another
  * device of yours with its own secret (docs/guide.md, "On your phone"), or one that is not paired yet. */
-let mode: 'app' | 'here' | 'device' | 'pair' = 'here'
+let mode: 'app' | 'shared' | 'here' | 'device' | 'pair' = 'here'
 let pairCode = ''
 let device: Device | null = null
+
+type Link = { url: string; device: Device; revoked?: boolean }
+let link: Link | null = null
+const SOURCE = 'goolux-desktop-profile'
+export const desktopLink = () => link
+export const sharedDesktop = () => mode === 'shared'
+export const profileKey = (key: string) => device ? `paired:${device.id}:${key}` : key
+const address = (base: string, path: string) =>
+  origin + (sharedDesktop() ? BASE + '/shared/' + encodeURIComponent(device!.id) : '') + base + BASE + path
+
+// Only the packaged app can open this profile. Keep the host token on loopback, even while pairing.
+async function desktopRequest(method: string, body?: { url: string; name: string; code: string }) {
+  if (!window.__TAURI__ || !origin || !token) throw new Error('Open the desktop app to manage its pairing.')
+  const check = method === 'DELETE' ? '?device_id=' + encodeURIComponent(link!.device.id) : ''
+  const response = await fetch(origin + BASE + '/shared' + check, {
+    method, credentials: 'omit', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(25000),
+    headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body && JSON.stringify(body),
+  })
+  if (method === 'GET' && response.status === 404) return null
+  const result = await response.json().catch(() => null)
+  if (!response.ok || !result) throw new Error(result?.error?.message || 'Could not check this desktop’s pairing.')
+  return result
+}
+
+export function chooseDesktop(shared: boolean) {
+  localStorage.setItem(SOURCE, shared ? 'shared' : 'local')
+  location.reload()
+}
+
+export async function pairDesktop(url: string, name: string, code: string) {
+  await desktopRequest('POST', { url, name, code })
+  chooseDesktop(true)
+}
+
+export async function unlinkDesktop() {
+  const result = await desktopRequest('DELETE')
+  if (!result.revoked) window.alert('Removed locally. Check Devices on the paired server to confirm removal.')
+  chooseDesktop(false)
+}
 
 /** Where the pages are: '' at the root of a host, '/app' when a proxy serves them under /app/. The harness is there too. */
 const root = () => location.pathname.replace(/\/[^/]*$/, '')
@@ -27,6 +67,19 @@ export async function start(): Promise<void> {
     if (!found) return
     origin = found.url
     token = found.token
+    try {
+      const status = await desktopRequest('GET')
+      if (status?.device?.id && status.url) {
+        link = status
+        if (localStorage.getItem(SOURCE) !== 'local') {
+          mode = 'shared'
+          device = status.device
+          if (status.revoked) notStarted = 'This desktop was signed out. Use the local profile to pair again.'
+        }
+      }
+    } catch (e) {
+      if (localStorage.getItem(SOURCE) !== 'local') notStarted = e instanceof Error ? e.message : 'Could not check your shared profile.'
+    }
     return
   }
   origin = root()
@@ -95,7 +148,7 @@ export interface Device { id: string; name: string; created_at: number; last_use
 /** This page waits for a pairing code. */
 export const unpaired = () => mode === 'pair'
 /** This page is another device of yours: no terminal, no settings that start programs on the computer, no other devices. */
-export const isDevice = () => mode === 'device'
+export const isDevice = () => mode === 'device' || sharedDesktop()
 export const thisDevice = () => device
 /** The code from the address that opened the page (the QR code), and whether the device was just signed out. */
 export const pairing = () => ({ code: pairCode, signedOut: sessionStorage.getItem('signed-out') === '1' })
@@ -127,28 +180,32 @@ export class ApiError extends Error {
   constructor(public code: string, message: string, public status: number) { super(message) }
 }
 
-async function request(base: string, method: string, path: string, body?: unknown, again = true): Promise<any> {
+async function request(base: string, method: string, path: string, body?: unknown, again = true, signal?: AbortSignal): Promise<any> {
   if (notStarted && !(again && await foundAgain())) throw new ApiError('not_started', `${NAME} could not start: ${notStarted}`, 0)
   let answer: Response
   const sentTo = origin, sentWith = token
   // Worth one more try when another request has found the server again meanwhile, or this one does.
   const renewed = async () => again && (origin !== sentTo || token !== sentWith || await foundAgain())
   try {
-    answer = await fetch(origin + base + BASE + path, {
+    answer = await fetch(address(base, path), {
+      signal, redirect: 'error', cache: 'no-store',
       method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    if (method === 'GET' && await renewed()) return request(base, method, path, body, false)
+    if (method === 'GET' && await renewed()) return request(base, method, path, body, false, signal)
     throw new ApiError('unreachable', `${NAME} on this computer does not answer`, 0)
   }
-  if (answer.status === 401 && await renewed()) return request(base, method, path, body, false)
+  if (answer.status === 401 && await renewed()) return request(base, method, path, body, false, signal)
   const data = answer.status === 204 ? null : await answer.json().catch(() => null)
+  if (sharedDesktop() && !answer.ok && ['signed_out', 'profile_changed'].includes(data?.error?.code)) {
+    window.dispatchEvent(new Event('goolux-disconnected'))
+  }
   if (!answer.ok) throw new ApiError(data?.error?.code ?? 'error', data?.error?.message ?? `The harness answered ${answer.status}`, answer.status)
   return data
 }
 const client = (base: () => string) => ({
-  get: (path: string) => request(base(), 'GET', path),
+  get: (path: string, signal?: AbortSignal) => request(base(), 'GET', path, undefined, true, signal),
   post: (path: string, body: unknown = {}) => request(base(), 'POST', path, body),
   patch: (path: string, body: unknown) => request(base(), 'PATCH', path, body),
   put: (path: string, body: unknown) => request(base(), 'PUT', path, body),
@@ -161,7 +218,7 @@ class Gone extends Error {}
 
 /** The rows of an event stream, as they come. */
 async function* rows(base: string, path: string, stop: AbortSignal): AsyncGenerator<any> {
-  const answer = await fetch(origin + base + BASE + path, { headers: { Authorization: `Bearer ${token}` }, signal: stop })
+  const answer = await fetch(address(base, path), { redirect: 'error', cache: 'no-store', headers: { Authorization: `Bearer ${token}` }, signal: stop })
   if (answer.status === 404) throw new Gone()
   if (!answer.ok || !answer.body) throw new Error(String(answer.status))
   const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -229,15 +286,69 @@ export function watch(terminal: string, show: (bytes: Uint8Array) => void, ended
 const waiting = new Set<(path: string) => void>()
 export const changed = (...paths: string[]) => paths.forEach(p => waiting.forEach(tell => tell(p)))
 
+/** Follow successful writes from the other windows using this server. Only refetch views that are open.
+ * A foreground check also catches changes while an installed mobile app was suspended. */
+export function useChanges() {
+  useEffect(() => {
+    type Tick = { started_at: number; changes: Record<string, number> }
+    let previous: Tick | null = null
+    let stopped = false
+    let pending = false
+    let refresh = false
+    const poll = async () => {
+      if (stopped || pending || document.hidden) return
+      pending = true
+      try {
+        const now: Tick = await local.get('/info?changes=1', AbortSignal.timeout(8000))
+        if (stopped || !now.changes) return
+        const last = previous
+        previous = now
+        const all = refresh
+        refresh = false
+        if (!last && !all) return
+        const newer = (group: string) => all || !last || now.started_at !== last.started_at || now.changes[group] !== last.changes[group]
+        if (newer('sessions') || newer('workflows')) changed('/sessions', '/workflows/chat/')
+        if (newer('memory')) changed('/memory')
+        if (newer('settings')) changed('/settings', '/providers', '/models')
+      } catch { refresh = true }
+      finally { pending = false }
+    }
+    const resume = () => {
+      if (!document.hidden) { refresh = true; void poll() }
+    }
+    void poll()
+    const timer = setInterval(poll, 2500)
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('online', resume)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', resume)
+      window.removeEventListener('online', resume)
+    }
+  }, [])
+}
+
 export function useData<T>(path: string | null, from: typeof local = active, every = 0): { data: T | null; error: string; reload: () => void } {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState('')
+  const latest = useRef(0)
+  const applied = useRef(0)
   const reload = useCallback(() => {
     if (path === null) return
+    const serial = ++latest.current
     // An answer is not urgent: React would otherwise take an answer that comes while an event is dispatched (WebKit runs such
     // promise callbacks inside it) for part of that event, and draw at once. If the event is typing, that drawing puts the old
     // text back into the message box before React has seen the new one, and the keystroke is lost.
-    from.get(path).then(d => startTransition(() => { setData(d); setError('') }), e => startTransition(() => setError(e.message)))
+    from.get(path).then(d => {
+      if (serial <= applied.current) return
+      applied.current = serial
+      startTransition(() => { setData(d); setError('') })
+    }, e => {
+      if (serial <= applied.current) return
+      applied.current = serial
+      startTransition(() => setError(e.message))
+    })
   }, [path, from])
   useEffect(() => {
     if (path === null) return
@@ -245,7 +356,7 @@ export function useData<T>(path: string | null, from: typeof local = active, eve
     const tell = (p: string) => { if (path.startsWith(p)) reload() }
     waiting.add(tell)
     const timer = every ? setInterval(() => { if (!document.hidden) reload() }, every) : 0
-    return () => { waiting.delete(tell); clearInterval(timer) }
+    return () => { applied.current = latest.current; waiting.delete(tell); clearInterval(timer) }
   }, [path, reload, every])
   return { data, error, reload }
 }
@@ -283,7 +394,7 @@ export interface Picture { media_type: string; data?: string; id?: string; name?
 export interface Task { id: string; status: string; request: string; images: Picture[]; answer: string | null; reason: string | null; model: string | null; usage: Usage | null; details: Details; approvals?: Approval[]; actions?: Action[]; helpers?: { id: string; status: string; request: string; answer: string | null }[] }
 /** Something the assistant was allowed to do, or not, after its answer. */
 export interface Action { id: string; tool: string; status: string; result?: string }
-export interface Details { core?: CoreInfo; outcome?: { answer: 'answered' | 'partial' | 'none'; verification: 'unverified' | 'tests_passed' | 'tests_failed' }; approval_card?: { keys: string[] }; routing?: { model: string; reason: string }; skills?: string[]; memory?: string[]; context?: { limit: number | null }; where?: { model: string; tools: string; workspace: string | null }; tools?: { tool: string; status: string }[]; plan?: PlanStep[] | null; calls?: Measured[]; prepare_ms?: number; total_ms?: number; checks?: { tests?: TestCheck }; images?: Made[] }
+export interface Details { workflow?: unknown; core?: CoreInfo; outcome?: { answer: 'answered' | 'partial' | 'none'; verification: 'unverified' | 'tests_passed' | 'tests_failed' }; approval_card?: { keys: string[] }; routing?: { model: string; reason: string }; skills?: string[]; memory?: string[]; context?: { limit: number | null }; where?: { model: string; tools: string; workspace: string | null }; tools?: { tool: string; status: string }[]; plan?: PlanStep[] | null; calls?: Measured[]; prepare_ms?: number; total_ms?: number; checks?: { tests?: TestCheck }; images?: Made[] }
 /** Something that waits for your decision at a harness with an approvals inbox (capability inbox). Times in seconds. */
 export interface InboxItem { key: string; source: string; source_label: string; title: string; detail: string | null; risk: string | null; level: number | null; code: string | null; requested_by: string | null; at: number | null; expires_at: number | null; open: string | null; note: string | null; can_approve: boolean; can_reject: boolean; confirm: boolean; here: boolean; fp: string; arguments?: unknown; arguments_text?: string | null; reason?: string | null }
 export interface InboxResult { key: string; ok: boolean; status: number; title: string | null; message: string }

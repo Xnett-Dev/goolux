@@ -1,0 +1,33 @@
+.provider-hub { display: grid; gap: var(--s3); min-width: 0; overflow-wrap: anywhere; container: providers / inline-size; }
+.provider-hub > .row, .provider-hub .provider-actions { flex-wrap: wrap; }
+.provider-hub > .row:has(> h3) { margin-bottom: 0; }
+.page:not(.settings) .provider-hub > .row:first-child { margin-top: 0; }
+.provider-hub .form, .provider-hub h3, .provider-hub .found { margin: 0; }
+.provider-hub h4 { font-size: var(--fs-h); margin: 0 0 var(--s2); font-weight: 600; }
+.provider-hub :where(.field, select, input, .list, .grow, .two, .form, .item) { min-width: 0; }
+.provider-hub .row > svg, .provider-scopes svg { color: var(--sky); flex: none; }
+.provider-scopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr)); gap: var(--s2); }
+.provider-scopes > * { display: flex; align-items: center; padding: var(--s3); gap: var(--s3); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.provider-scopes button:hover { border-color: var(--sky); background: var(--hover); }
+.provider-scopes :is(b, small) { display: block; }
+.provider-scopes small { color: var(--soft); }
+.provider-cards { gap: var(--s2); }
+.provider-hub .provider-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding: var(--s3); }
+.provider-card .grow { overflow-wrap: anywhere; }
+.provider-hub .provider-card small { color: var(--soft); }
+.provider-hub .provider-card [aria-live=polite], .provider-group { color: var(--sky); }
+.provider-actions { border-top: 1px solid var(--line); padding-top: var(--s2); }
+.provider-actions small { flex-basis: 12em; }
+.provider-default .field { flex: 1 1 16em; }
+.provider-default select { width: 100%; }
+.provider-catalog { min-width: 0; }
+.provider-catalog .list + .list { margin-top: var(--s3); }
+.provider-group { font-size: var(--fs-sm); font-weight: 550; }
+.provider-hub > div:empty { display: none; }
+.provider-hub > .btn { justify-self: start; }
+@container providers (max-width: 35em) {
+  .provider-hub .two { grid-template-columns: minmax(0, 1fr); }
+  .provider-hub .provider-card .row { flex-wrap: wrap; }
+  .provider-card .row > button.grow { flex-basis: 60%; }
+  .provider-actions small { flex-basis: 100%; }
+}

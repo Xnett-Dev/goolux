@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import uuid
 from dataclasses import asdict, dataclass, field, fields
 from functools import lru_cache
@@ -335,26 +336,42 @@ def host_id() -> str:
 # -- secrets
 
 def _keyring():
+    if os.name == "nt":
+        return None  # DPAPI also supports long refresh tokens and isolated profiles.
     if setting("HOME"):
         return None     # a portable install keeps everything in its own folder
     try:
+        if sys.platform == "darwin" and getattr(sys, "frozen", False):
+            from keyring.backends.macOS import Keyring
+            return Keyring()
         import keyring
         from keyring.backends import fail
     except ImportError:
+        if sys.platform == "darwin" and getattr(sys, "frozen", False):
+            raise ConfigError("The bundled Keychain adapter is missing.") from None
         return None
     return None if isinstance(keyring.get_keyring(), fail.Keyring) else keyring
 
 
 def _secret_file() -> dict:
     path = config_dir() / "secrets.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not path.exists():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    if os.name == "nt":
+        from xnloom.windows import unseal
+        text = unseal(text)
+    return json.loads(text)
+
+
+def provider_override(name: str) -> str | None:
+    return setting(re.sub(r"\W", "_", name).upper() + "_KEY")
 
 
 def get_secret(name: str) -> str | None:
     """A stored secret, or GOOLUX_<NAME>_KEY from the environment for a provider."""
     if name.startswith("provider:"):
-        variable = re.sub(r"\W", "_", name[9:]).upper() + "_KEY"
-        if value := setting(variable):
+        if value := provider_override(name[9:]):
             return value
     ring = _keyring()
     if ring is not None:
@@ -362,7 +379,8 @@ def get_secret(name: str) -> str | None:
             if value := ring.get_password("xnloom", name):
                 return value
         except Exception:  # noqa: BLE001 - a locked keyring: the file may still have it
-            pass
+            if sys.platform == "darwin" and getattr(sys, "frozen", False):
+                raise ConfigError("Could not read Keychain. Unlock it and try again.") from None
     return _secret_file().get(name)
 
 
@@ -377,6 +395,8 @@ def set_secret(name: str, value: str | None) -> None:
                 ring.delete_password("xnloom", name)
             stored = True
         except Exception:  # noqa: BLE001 - a locked or broken keyring: use the file
+            if sys.platform == "darwin" and getattr(sys, "frozen", False):
+                raise ConfigError("Could not update Keychain. Unlock it and try again.") from None
             stored = False
     else:
         stored = False
@@ -385,4 +405,8 @@ def set_secret(name: str, value: str | None) -> None:
     if value and not stored:
         rows[name] = value
     if rows or (config_dir() / "secrets.json").exists():
-        write_private(config_dir() / "secrets.json", json.dumps(rows, indent=1))
+        text = json.dumps(rows, indent=1)
+        if os.name == "nt":
+            from xnloom.windows import seal
+            text = seal(text)
+        write_private(config_dir() / "secrets.json", text)

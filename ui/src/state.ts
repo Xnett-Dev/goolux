@@ -2,10 +2,11 @@
 import { createContext, useContext, useState } from 'react'
 import type { Agent, Info, Model, Profile, SessionRow, Settings, Skill, ToolRow, Workspace } from './api'
 
-export type Page = 'home' | 'sessions' | 'projects' | 'skills' | 'models' | 'memory' | 'settings' | 'compare' | 'agents' | 'approvals'
+export type Page = 'home' | 'sessions' | 'projects' | 'skills' | 'models' | 'memory' | 'settings' | 'compare' | 'agents' | 'approvals' | 'workflow'
 export type Tab = 'files' | 'changes' | 'terminal'
 export type Draft = { draft: string; setDraft: (text: string) => void }
 export interface State extends Draft {
+  pairedTeams: boolean; pairedProviders: boolean
   draftFor: (pane: string, session?: string | null) => Draft
   settings: Settings; profile: Profile; remote: boolean
   /** Connected over SSH to goolux on another computer of the person's own: its folders and its shell are theirs too. */

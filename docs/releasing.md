@@ -91,7 +91,7 @@ on `main`.
 | Workflow | When | What |
 |---|---|---|
 | CI | every push and pull request | `packaging/test.sh` (Python tests, ruff, the terminal interface's fmt, clippy and tests), the interface in Chromium and WebKit, pip-audit, npm audit, cargo audit, gitleaks over the whole history, and the packages with their SBOM and vulnerability scan |
-| Desktop | `release/*` branches, or by hand | the desktop window on Linux; macOS and Windows are built too, allowed to fail, and are not offered until they work. Not on every push or pull request: on a private repository a macOS minute counts as ten of the plan's minutes |
+| Desktop | release branches, tags via Release, or manual dispatch | macOS arm64 and Windows x64 are required. A manual dispatch on a private repository tests Windows only. |
 | Nightly | every night with a new commit on `main` | the packages of `main` |
 | Release | a tag `v*` | a draft release, as above |
 
@@ -108,9 +108,17 @@ A platform that runs the core for others can offer `stable` and `development` si
 candidate goes to `development` first, and becomes `stable` when it has been used there and the evaluation stays better or the
 same.
 
-## Builds for other systems
+## One release across platforms
 
-The packages are built and tested for Fedora 45 (with the desktop app) and EL10 (AlmaLinux, Rocky, RHEL 10) on x86-64. The code is
-written for macOS and Windows too (paths, the keyring, a sandbox that says when it is missing), but no package is made or tested
-for them yet. The Desktop workflow builds the window on macOS and Windows to find what is missing (the terminal interface and the
-SSH and terminal parts of the server are Unix-only today); they are offered only once they have been tested on such a computer.
+The Python version defines the tag. Check it against Rust, Tauri and the numeric installer version
+with `python3 packaging/platforms.py check`. For example, 0.1.0a9 maps to 0.1.0-a.9 and 0.1.19.
+Never reuse the tag of an earlier alpha.
+
+Build the Linux packages and both native installers from the same reviewed commit. The release
+job fetches both native receipts from this run and attempt. Any missing, stale or changed file
+blocks the draft. The manifest and checksums use the filenames users download.
+
+Before publishing, test the installation, startup and rollback on each supported platform.
+Review the scan, license inventory and native signatures. Check Developer ID and notarization on
+macOS and Authenticode on Windows. A checksum alone does not establish publisher identity.
+Sign the final checksums, verify every asset and approve the draft manually.

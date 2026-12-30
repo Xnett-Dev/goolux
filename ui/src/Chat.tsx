@@ -1,7 +1,8 @@
 import { Check, ChevronDown, ChevronRight, ChevronUp, Circle, CircleDot, Download, FileDiff, FolderOpen, GitBranch, ImageIcon, Info, ListChecks, Pencil, Pin, Play, RotateCcw, Search, ShieldQuestion, Square, Terminal, Undo2, Users, Wrench, X } from 'lucide-react'
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { type Action, type Approval, type Change, type Made, type OpenFile, type Picture, type PlanStep, type Session, type Task, type TestCheck, active, changed, useData } from './api'
+import { type Action, type Approval, type Change, type Made, type OpenFile, type Picture, type PlanStep, type Session, type Task, type TestCheck, active, changed, isDevice, local, useData } from './api'
 import Composer from './Composer'
+import { ChatRun, type Job } from './pages/Workflow'
 import { CopyButton, Counts, Diff, Text } from './parts'
 import { modelTitle, short, useShared } from './state'
 import { type Live, RUNNING, type Step, clock, publish, useTask } from './task'
@@ -13,9 +14,17 @@ export default function Chat() {
   const s = useShared()
   const { data: session, error, reload } = useData<Session>(`/sessions/${s.session}`)
   const turns: Task[] = session?.turns ?? []
+  const sessionPath = session && s.pairedTeams && (!s.settings.profile || s.settings.profile === s.profile.name)
+    ? '/workflows/chat/' + encodeURIComponent(session.id) + '?profile=' + encodeURIComponent(s.profile.name) : null
+  const teams = useData<{ jobs: Job[] }>(sessionPath, local)
+  // On a connected harness a local team is anchored after the last authorized remote turn.
+  // A local team already has a root turn with the same ID. Never show it twice.
+  const jobs = (!sessionPath || teams.error ? [] : teams.data?.jobs ?? []).filter(j => j.chat?.profile === s.profile.name && j.session_id === session?.id)
+  const byId = new Map(jobs.map(j => [j.id, j]))
+  const teamRunning = jobs.some(j => RUNNING.includes(j.status) || j.status === 'paused')
   const last = turns.at(-1)
-  const live = useTask(last && RUNNING.includes(last.status) ? last : null, () => changed('/sessions', '/memory', '/workspaces'))
-  const running = last && RUNNING.includes(last.status) && !live.done ? last.id : undefined
+  const live = useTask(last && !last.details?.workflow && RUNNING.includes(last.status) ? last : null, () => changed('/sessions', '/memory', '/workspaces'))
+  const running = last && !last.details?.workflow && RUNNING.includes(last.status) && !live.done ? last.id : undefined
   const end = useRef<HTMLDivElement>(null)
   const room = useRef<HTMLDivElement>(null)
   const follow = useRef(true)
@@ -141,6 +150,43 @@ export default function Chat() {
   const bench = (tab: 'files' | 'changes' | 'terminal', title: string, Icon: typeof Search) => <button className={s.bench?.tab === tab ? 'icon on' : 'icon'} title={title} aria-label={title} aria-pressed={s.bench?.tab === tab} onClick={() => s.openBench(s.bench?.tab === tab ? null : tab)}><Icon /></button>
   const again = (turn: Task, text?: string) => active.post(`/sessions/${session.id}/messages`, { replace: turn.id, ...(text ? { text } : {}) }).then(reload, s.fail)
 
+  const messages: React.ReactNode[] = []
+  const included = new Set<string>()
+  const anchored = new Map<string | null, Job[]>()
+  const team = (job: Job) => {
+    if (included.has(job.id)) return
+    included.add(job.id)
+    messages.push(<ChatRun key={job.id} item={job} latest={job === jobs.at(-1)} />)
+  }
+  if (s.remote) {
+    for (const job of jobs) {
+      const key = job.chat?.after_turn ?? null
+      const at = anchored.get(key) ?? []
+      at.push(job)
+      anchored.set(key, at)
+    }
+    anchored.get(null)?.forEach(team)
+  }
+  for (const turn of turns) {
+    const job = byId.get(turn.id)
+    if (job) team(job)
+    else if (sessionPath && !s.remote && turn.details?.workflow && !isDevice() && !teams.error) {
+      // Old jobs have a local conversation but predate the chat association.
+      team({ id: turn.id, session_id: session.id, status: turn.status, request: turn.request, answer: turn.answer,
+        reason: turn.reason, plan: turn.details.workflow as Job['plan'], created_at: 0, finished_at: null, children: [], events: [] })
+    } else if (turn.details?.workflow) {
+      messages.push(<section className="chat-team" key={turn.id} aria-label="Team reply">
+        <div className="turn"><div className="ask">{turn.request}</div></div>
+        <div className="chat-team-result"><b>Team · {turn.status}</b>
+          {turn.answer && <Text text={turn.answer} />}
+          {turn.reason && <p className="error">{turn.reason}</p>}
+        </div>
+      </section>)
+    } else messages.push(<Turn key={turn.id} turn={turn} reload={reload} sessionId={session.id} last={turn.id === last?.id} completed={turn.id === completed && turn === last} workspace={session.workspace?.id} say={running || teamRunning ? undefined : say} go={turn.id === last?.id && !running && !teamRunning ? () => say('Continue from where you stopped, in the language we have used.') : undefined} live={turn.id === last?.id && RUNNING.includes(turn.status) ? live : null} change={running || teamRunning ? undefined : text => again(turn, text)} />)
+    anchored.get(turn.id)?.forEach(team)
+  }
+  for (const job of jobs) team(job)
+
   return (
     <div className="conversation">
       <div className="chathead">
@@ -153,11 +199,13 @@ export default function Chat() {
       </div>
       {finding && <Find close={() => setFinding(false)} again={`${session.id}${turns.length}`} />}
       <div className="chat">
-        {turns.map(turn => <Turn key={turn.id} turn={turn} reload={reload} sessionId={session.id} last={turn.id === last?.id} completed={turn.id === completed && turn === last} workspace={session.workspace?.id} say={running ? undefined : say} go={turn.id === last?.id && !running ? () => say('Continue from where you stopped, in the language we have used.') : undefined} live={turn.id === last?.id && RUNNING.includes(turn.status) ? live : null} change={running ? undefined : text => again(turn, text)} />)}
+        {teams.error && sessionPath && <div className="row soft team-reconnect" role="status">Team history unavailable.
+          <button className="link" onClick={teams.reload}>Reconnect</button></div>}
+        {messages}
         <div ref={end} />
       </div>
       <div ref={room} aria-hidden />
-      <div className="dock sticky"><Composer session={session} running={running} /></div>
+      <div className="dock sticky"><Composer session={session} running={running} teamRunning={teamRunning} /></div>
     </div>
   )
 }

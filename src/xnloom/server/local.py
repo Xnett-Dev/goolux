@@ -36,7 +36,11 @@ def running() -> dict | None:
     """{"url", "token", "pid"} of a server that answers, or None."""
     from xnloom.loopback import TRANSPORT_ERRORS, Loopback
     try:
-        row = json.loads(_note().read_text())
+        text = _note().read_text(encoding="utf-8")
+        if os.name == "nt":
+            from xnloom.windows import unseal
+            text = unseal(text)
+        row = json.loads(text)
         answer = Loopback(row["url"], {"Authorization": f"Bearer {row['token']}"}, timeout=3).request("GET", f"{BASE}/info")
         return row if answer.status_code == 200 else None
     except (ValueError, KeyError, TypeError, *TRANSPORT_ERRORS):
@@ -46,7 +50,14 @@ def running() -> dict | None:
 def ended(pid: int, seconds: float = 10) -> bool:
     """Whether the server with this pid has ended within the time. A command that comes right after `goolux stop` would
     otherwise find it still answering while it shuts down, and then be refused."""
-    if os.name != "posix":
+    if os.name == "nt":
+        import psutil
+        try:
+            psutil.Process(pid).wait(timeout=seconds)
+        except psutil.NoSuchProcess:
+            pass
+        except (psutil.TimeoutExpired, psutil.AccessDenied):
+            return False
         return True
     until = time.monotonic() + seconds
     while time.monotonic() < until:
@@ -81,7 +92,7 @@ def _url(host: str, port: int) -> str:
 
 def _listen(host: str, port: int) -> socket.socket:
     listener = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET)
-    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE if os.name == "nt" else socket.SO_REUSEADDR, 1)
     listener.bind((host, port))
     return listener
 
@@ -196,6 +207,9 @@ def serve(host: str | None = None, port: int | None = None, *, public_url: str |
         app = create_app(harness, row["token"], ui=ui_folder(), terminals=True, network=network)
         # proxy_headers off: uvicorn would put the address from X-Forwarded-For in place of the proxy's, and devices.py must see both.
         note, marker = _note(), json.dumps(row)
+        if os.name == "nt":
+            from xnloom.windows import seal
+            marker = seal(marker)
         server = _server(uvicorn.Config(app, log_level="warning", timeout_graceful_shutdown=2, proxy_headers=False),
                          on_stopped=lambda: _forget(note, marker))
 
@@ -213,13 +227,39 @@ def serve(host: str | None = None, port: int | None = None, *, public_url: str |
             announce(f"Your other devices open {network.tailscale_url} through Tailscale, inside your tailnet only.")
         # The token opens everything this server can do, so it is shown to a person at a terminal and never written to a log.
         announce(f"goolux runs at {row['url']}" + (f"/#token={row['token']}" if sys.stdout.isatty() else ""))
+        shutdown = None
+        if os.name == "nt":
+            from xnloom.windows import watch_stop
+            shutdown = watch_stop(data_dir(), row["token"], server)
         try:
             server.run(sockets=listeners)
         finally:
+            if shutdown:
+                shutdown.set()
             _forget(note, marker)
     finally:
         for listener in listeners:
             listener.close()
+
+
+def desktop_server() -> dict:
+    """Hand credentials to a window only for a matching local Core."""
+    from urllib.parse import urlsplit
+
+    from xnloom import __version__
+    from xnloom.loopback import Loopback
+
+    row = ensure()
+    url, token = row["url"], row["token"]
+    parts = urlsplit(url)
+    if (parts.scheme != "http" or parts.hostname not in ("127.0.0.1", "::1") or not parts.port or
+            parts.username is not None or parts.path or parts.query or parts.fragment):
+        raise SystemExit("The local server must use a loopback address.")
+    client = Loopback(url, {"Authorization": f"Bearer {token}"}, timeout=5)
+    info = client.request("GET", BASE + "/info").json()
+    if info.get("version") != __version__ or info.get("protocol") != 1:
+        raise SystemExit("Finish active jobs, stop the older goolux server and reopen the app.")
+    return {"url": url, "token": token}
 
 
 def ensure() -> dict:
@@ -230,9 +270,13 @@ def ensure() -> dict:
     log = data_dir() / "server.log"
     log.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     command = [sys.executable, "serve"] if getattr(sys, "frozen", False) else [sys.executable, "-P", "-m", "xnloom.server.local"]
+    if os.name == "nt":
+        command[1:1] = ["-X", "utf8"]
     with open(log, "ab") as out:
         os.chmod(log, 0o600)
-        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
+        flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=out,
+                                   start_new_session=os.name == "posix", creationflags=flags)
     # Load the parser while Core starts. Read the actual client settings only after the server answers.
     if (config.config_dir() / "config.yaml").is_file():
         import yaml  # noqa: F401

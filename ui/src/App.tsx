@@ -3,7 +3,7 @@ import { type PointerEvent as Press, useCallback, useEffect, useMemo, useRef, us
 import Pair from './Pair'
 import Palette from './Palette'
 import Workbench from './Workbench'
-import { type Agent, type Info, type Model, type SessionRow, type Settings, type Skill, type ToolRow, type Workspace, WORKING, changed, isDevice, local, unpaired, use, useData } from './api'
+import { type Agent, type Info, type Model, type SessionRow, type Settings, type Skill, type ToolRow, type Workspace, WORKING, changed, chooseDesktop, desktopLink, isDevice, local, sharedDesktop, unpaired, use, useChanges, useData } from './api'
 import { LIMITS, LOOK, getLook, setLook, useLook } from './appearance'
 import { HeaderBrand, Mountain } from './art'
 import { Banner } from './loomi'
@@ -20,6 +20,7 @@ import Approvals, { useWaiting } from './Inbox'
 import { Menu } from './parts'
 import Memory from './pages/Memory'
 import Models from './pages/Models'
+import Workflow from './pages/Workflow'
 import Projects from './pages/Projects'
 import Sessions from './pages/Sessions'
 import SettingsPage from './pages/Settings'
@@ -38,24 +39,48 @@ export default function App() {
 export function Startup({ error }: { error?: string }) {
   return <div className="home start">
     <h1><Banner welcome visual={error ? 'error' : 'idle'} /></h1>
+    {error && window.__TAURI__ && <div className="row">
+      <button className="btn" onClick={() => location.reload()}>Try again</button>
+      <button className="btn" onClick={() => chooseDesktop(false)}>Use local profile</button>
+    </div>}
     <p role="status">{error ? <span className="error">{error}. {window.__TAURI__ ? `Start the app again, or run “${BRAND.command} doctor” in a terminal.` : isDevice() ? `Is this device on your network or VPN? Open ${BRAND.name} again once it is.` : `Open the address that “${BRAND.command} serve” shows.`}</span> : 'Starting…'}</p>
   </div>
 }
 
 function Harness() {
-  const { data: settings, error } = useData<Settings>('/settings', local)
-  if (!settings) return <Startup error={error} />
-  const profile = settings.profiles.find(p => p.name === settings.profile) ?? settings.profiles[0]
-  use(profile)
-  // A new key starts everything afresh: nothing from one harness stays on screen under another's name.
-  return <Window key={profile.name + profile.url} settings={settings} />
+  const [revoked, setRevoked] = useState(false)
+  useEffect(() => {
+    const stop = () => setRevoked(true)
+    window.addEventListener('goolux-disconnected', stop)
+    return () => window.removeEventListener('goolux-disconnected', stop)
+  }, [])
+  if (revoked) return <Startup error="This pairing is no longer active. Open the local profile to pair again" />
+  return <ConnectedWindow />
 }
 
-function Window({ settings }: { settings: Settings }) {
-  const profile = settings.profiles.find(p => p.name === settings.profile) ?? settings.profiles[0]
+function ConnectedWindow() {
+  useChanges()
+  const { data: settings, error } = useData<Settings>('/settings', local)
+  // Another device can change the startup connection. Keep this window and its unsent draft on the current harness.
+  const [selection, select] = useState<string | null>(null)
+  const profile = settings?.profiles.find(p => p.name === selection) ??
+    settings?.profiles.find(p => p.name === settings.profile) ?? settings?.profiles[0]
+  useEffect(() => { if (profile) select(profile.name) }, [profile?.name])
+  if (!settings || !profile) return <Startup error={error} />
+  use(profile)
+  // A new key starts everything afresh: nothing from one harness stays on screen under another's name.
+  return <Window key={JSON.stringify([profile.name, profile.url, profile.user, profile.channel])} settings={settings} selection={profile.name} select={select} />
+}
+
+function Window({ settings, selection, select }: { settings: Settings; selection: string; select: (name: string) => void }) {
+  const profile = settings.profiles.find(p => p.name === selection)!
   const remote = profile.url !== 'local'
   const ssh = profile.url.startsWith('ssh://')
   const { data: info, error: problem } = useData<Info>('/info', undefined, 15_000)
+  const host = useData<Info>(remote && isDevice() ? '/info' : null, local, 30000)
+  const hostCapabilities = (remote ? host.data : info)?.capabilities
+  const pairedProviders = !isDevice() || !!hostCapabilities?.includes('paired_providers')
+  const pairedTeams = !isDevice() || !!hostCapabilities?.includes('paired_teams')
   const online = info && !problem
   const skills = useData<{ skills: Skill[] }>(online ? '/skills' : null)
   const workspaces = useData<{ workspaces: Workspace[] }>(online ? '/workspaces' : null)
@@ -99,6 +124,12 @@ function Window({ settings }: { settings: Settings }) {
   // The context is kept shown or hidden between starts; a small window starts without it, since there it covers the conversation.
   const [contextKept, keepContext] = useKept('context-shown', true)
   const [context, showContext] = useState(() => contextKept && window.innerWidth > WIDE)
+  useEffect(() => {
+    const wide = window.matchMedia(`(min-width: ${WIDE + 1}px)`)
+    const reflect = () => showContext(wide.matches && contextKept)
+    wide.addEventListener('change', reflect)
+    return () => wide.removeEventListener('change', reflect)
+  }, [contextKept])
   const setContext = useCallback((shown: boolean) => { showContext(shown); if (window.innerWidth > WIDE) keepContext(shown) }, [keepContext])
   const [rail, setRail] = useKept('rail', false)
   const [hidden, setHidden] = useKept('menu-hidden', false)
@@ -112,8 +143,8 @@ function Window({ settings }: { settings: Settings }) {
   const openBench = useCallback((tab: Tab | null, file?: string) => setBench(b => tab ? { tab, file: file ?? b?.file } : null), [])
 
   const state = useMemo<State>(() => ({
-    folder, bench, openBench, draftFor, ...draftFor(inFront?.id ?? '', session),
-    settings, profile, remote, ssh, shell: !!info?.capabilities.includes('terminal') && (!remote || ssh), info, problem, page, session, model, agent: agent || agents.data?.agents[0]?.name || '', remoteAgents: agents.data?.agents ?? [], pickModel, pickAgent: a => { pickAgent(a); if (remote) pickModel('auto') }, fail,
+    folder, bench, openBench, pairedTeams, pairedProviders, draftFor, ...draftFor(inFront?.id ?? '', session),
+    settings, profile, remote, ssh, shell: !isDevice() && !!info?.capabilities.includes('terminal') && (!remote || ssh), info, problem, page, session, model, agent: agent || agents.data?.agents[0]?.name || '', remoteAgents: agents.data?.agents ?? [], pickModel, pickAgent: a => { pickAgent(a); if (remote) pickModel('auto') }, fail,
     models: (models.data?.models ?? []).filter(m => !m.embeddings), standard: models.data?.default ?? 'auto', modelProblems: models.data?.problems ?? {},
     skills: skills.data?.skills ?? [], tools: tools.data?.tools ?? [], workspaces: workspaces.data?.workspaces ?? [], sessions: sessions.data?.sessions ?? [],
     memoryCount: memory.data?.memory.length ?? null, workspace: workspaces.data?.workspaces.find(w => w.id === workspaceId) ?? null,
@@ -121,9 +152,9 @@ function Window({ settings }: { settings: Settings }) {
     open: id => { change(d => openSession(d, id)); setPage('home'); setSide(false) },
     openTab: (id, beside) => { change(d => showSession(d, id, beside)); setPage('home'); setSide(false) },
     pickWorkspace: w => { setWorkspace(w?.id ?? null); changed('/workspaces') },
-    connect: name => { local.patch('/settings', { profile: name }).then(() => changed('/settings'), fail) },
+    connect: name => { local.patch('/settings', { profile: name }).then(() => { select(name); changed('/settings', '/workflows/chat/') }, fail) },
     can: c => info?.capabilities.includes(c) ?? false,
-  }), [settings, profile, remote, ssh, info, problem, page, session, model, agent, draftFor, inFront?.id, fail, models.data, skills.data, tools.data, workspaces.data, sessions.data, memory.data, agents.data, workspaceId, folder, bench, openBench, change])
+  }), [settings, profile, select, pairedTeams, pairedProviders, remote, ssh, info, problem, page, session, model, agent, draftFor, inFront?.id, fail, models.data, skills.data, tools.data, workspaces.data, sessions.data, memory.data, agents.data, workspaceId, folder, bench, openBench, change])
   // A harness that was started again has ended what ran and closed its terminals; a lost connection has not. started_at tells them apart.
   const began = useRef<number | undefined>(undefined)
   useEffect(() => {
@@ -159,7 +190,7 @@ function Window({ settings }: { settings: Settings }) {
     return () => removeEventListener('keydown', keys)
   }, [state, rail, setRail, hidden, setHidden, context, setContext, openBench])
 
-  const Body = { home: Home, sessions: Sessions, projects: Projects, skills: Skills, models: Models, memory: Memory, settings: SettingsPage, compare: Compare, agents: AgentsPage, approvals: Approvals }[page]
+  const Body = { home: Home, sessions: Sessions, projects: Projects, skills: Skills, models: Models, memory: Memory, settings: SettingsPage, compare: Compare, agents: AgentsPage, approvals: Approvals, workflow: Workflow }[page]
   const shownContext = context && !bench
   return (
     <Shared.Provider value={state}>
@@ -171,6 +202,10 @@ function Window({ settings }: { settings: Settings }) {
           <main className="main" onClick={() => setSide(false)}>
             <div>
               <div className="row only-small topbar"><button className="icon" aria-label="Open the menu" onClick={e => { e.stopPropagation(); setSide(true) }}><MenuIcon /></button>{!window.__TAURI__ && <HeaderBrand />}</div>
+              {settings.profile && settings.profile !== profile.name && <div className="row wrap notice" role="status">
+                <span className="grow">Another window selected {settings.profile}. This chat stays on {profile.name}.</span>
+                <button className="btn" onClick={() => state.connect(profile.name)}>Use {profile.name} for Team</button>
+              </div>}
             </div>
             {page === 'home' ? <DeskView desk={desk} change={change} /> : <div className="scroll"><Body key={page} /></div>}
           </main>
@@ -222,10 +257,17 @@ function Grip({ which }: { which: 'side' | 'context' }) {
 }
 
 function TitleBar() {
+  const s = useShared()
+  const link = desktopLink()
+  const useSharedProfile = !sharedDesktop()
   const win = window.__TAURI__.window.getCurrentWindow()
   return (
     <div className="titlebar" data-tauri-drag-region onDoubleClick={() => win.toggleMaximize()}>
       <span data-tauri-drag-region className="grow"><HeaderBrand desktop /></span>
+      {link && !link.revoked && <button className="profile-toggle" title={useSharedProfile ? 'Switch to the paired server' : 'Switch to this computer'}
+        aria-label={useSharedProfile ? 'Use shared profile' : 'Use local profile'} onClick={() => {
+          if (!s.draft || confirm('Switch profiles and discard this unsent draft?')) chooseDesktop(useSharedProfile)
+        }}>{useSharedProfile ? 'Local profile' : 'Shared profile'} <ChevronDown /></button>}
       <button aria-label="Minimise" onClick={() => win.minimize()}><Minus /></button>
       <button aria-label="Maximise" onClick={() => win.toggleMaximize()}><Square /></button>
       <button aria-label="Close" className="close" onClick={() => win.close()}><X /></button>

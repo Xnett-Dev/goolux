@@ -9,9 +9,9 @@
 | Debian 13, Ubuntu 24.04 and 26.04, amd64 | `goolux`, `goolux-desktop` (.deb, one pair for each release) | command line, terminal interface, local server, desktop app |
 | anything with Python 3.12 or newer | from source | command line and server; see [Development](development.md) |
 
-AppImage, Flatpak, macOS and Windows builds are not made yet. Nothing in the design ties goolux to Linux: the server is
-Python, the terminal interface is Rust, and the desktop app is Tauri, which builds for macOS and Windows as well. Those builds are
-not tested, so they are not offered.
+[Apple Silicon](macos.md) and [Windows x64](windows.md) installers are under test.
+Only download packages listed on a published release. Local test builds may lack platform signatures.
+Do not disable operating system security checks. AppImage and Flatpak packages are unavailable.
 
 The packages carry their own Python libraries and need no development tools. `goolux` needs `bubblewrap` for the sandbox and
 recommends `ripgrep` (fast search) and `git-core` (the Git tools); `goolux-desktop` needs `webkit2gtk4.1`. The .deb packages

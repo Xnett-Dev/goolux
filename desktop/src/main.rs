@@ -18,12 +18,40 @@ struct Server {
     token: String,
 }
 
+#[cfg(windows)]
+#[tauri::command(async)]
+fn server() -> Result<Server, String> {
+    use std::os::windows::process::CommandExt;
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let runtime = exe.parent().ok_or("Missing application folder")?.join("runtime");
+    let done = Command::new(runtime.join("python.exe"))
+        .current_dir(&runtime)
+        .args(["-I", "-X", "utf8", "-m", "xnloom", "serve", "--background"])
+        .creation_flags(0x08000000) // CREATE_NO_WINDOW
+        .output()
+        .map_err(|e| format!("Cannot start the bundled harness: {e}"))?;
+    if !done.status.success() {
+        return Err("Could not start the local harness. Check server.log in your profile.".into());
+    }
+    serde_json::from_slice(&done.stdout).map_err(|_| "The harness gave no address.".to_string())
+}
+
+#[cfg(not(windows))]
 /// Prefer the CLI packaged alongside the window over the one on PATH.
 #[tauri::command(async)]
 fn server() -> Result<Server, String> {
     let command = brand::text("command");
     let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(command))).filter(|p| p.is_file());
-    let program = beside.unwrap_or_else(|| command.into());
+    let program = if cfg!(target_os = "macos") {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let helper = exe.parent().and_then(|p| p.parent()).ok_or("Missing app bundle")?.join("Helpers/runtime/goolux");
+        if !helper.is_file() {
+            return Err("The bundled server is missing. Reinstall the complete app.".into());
+        }
+        helper
+    } else {
+        beside.unwrap_or_else(|| command.into())
+    };
     let done = Command::new(&program).args(["serve", "--background"]).output().map_err(|e| format!("{}: {e}", program.display()))?;
     if !done.status.success() {
         return Err(String::from_utf8_lossy(&done.stderr).trim().to_string());

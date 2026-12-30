@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import time
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -17,14 +18,14 @@ home = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp(prefix="goolux-ui-
 # goolux's own files apart from the folders it works in: those are never opened inside them (policy.too_wide).
 os.environ["GOOLUX_HOME"] = str(Path(home, "xnloom"))
 
+import httpx  # noqa: E402
 import uvicorn  # noqa: E402
 from conftest import ModelServer, last_text  # noqa: E402
 
 from xnloom.config import ProviderConfig  # noqa: E402
 from xnloom.providers import discover  # noqa: E402
-from xnloom.server.app import create_app  # noqa: E402
 from xnloom.server.devices import Network  # noqa: E402
-from xnloom.server import local  # noqa: E402
+from xnloom.server import app as harness_app, local  # noqa: E402
 from xnloom.server.local import ui_folder  # noqa: E402
 from xnloom.server.runtime import Harness  # noqa: E402
 
@@ -50,6 +51,22 @@ def slowly():
 
 def answer(request):
     text = last_text(request)
+    if "check the tests first" in str(request["messages"][0]["content"]).lower():
+        return "Revised build verified."
+    if "Check two independent builds" in text:
+        if "Worker instructions in order:" in text:
+            return '{"tasks":["Check the first build","Check the second build"]}'
+        if "Your assignment:" in text:
+            return [f"Check {i} " for i in range(90)]
+        return "Both builds passed."
+    if "Check three builds slowly" in text:
+        if "Worker instructions in order:" in text:
+            return '{"tasks":["Check build A slowly","Check build B slowly","Check build C slowly"]}'
+        if "Worker reports:" in text:
+            return "Three builds checked." + (" Revised build verified." if "Revised build" in text else "")
+        if "check the tests first" in text.lower():
+            return "Revised build verified."
+        return [f"Checking {i} " for i in range(320)]
     asked = max(i for i, m in enumerate(request["messages"]) if m["role"] == "user")
     if "with a plan" in str(request["messages"][asked]["content"]):
         done = len(request["messages"][asked + 1:]) // 2
@@ -197,6 +214,25 @@ port = int(sys.argv[1])
 SUBPATH = "/xnloom"
 
 
+class DesktopTransport(httpx.MockTransport):
+    """Only the paired test origin exists. Keep real streaming, proxy headers and device validation on loopback."""
+    def __init__(self):
+        super().__init__(self.forward)
+        self.local = httpx.AsyncHTTPTransport(trust_env=False)
+
+    async def forward(self, request):
+        if not str(request.url).startswith("https://paired.example.org/xnloom/"):
+            raise httpx.ConnectError("Unknown test address")
+        assert request.headers.get("authorization") != "Bearer test-token"
+        here = request.url.copy_with(scheme="http", host="127.0.0.1", port=port)
+        headers = dict(request.headers)
+        headers.pop("host")
+        return await self.local.handle_async_request(httpx.Request(request.method, here, headers=headers, content=request.content))
+
+    async def aclose(self):
+        await self.local.aclose()
+
+
 class ProxyStandIn:
     """Stands for the TLS proxy in front of goolux that a phone reaches: at /xnloom/ it passes requests on to the harness's
     root, with the headers a proxy adds, as from a phone at 198.51.100.20. Everything else reaches the harness as from this
@@ -219,7 +255,8 @@ class ProxyStandIn:
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))      # uvicorn raises the signal again after its shutdown; exit normally then
 try:
     network = Network(f"http://127.0.0.1:{port}{SUBPATH}/")
-    app = create_app(harness, "test-token", ui=ui_folder(), terminals=True, network=network)
+    harness_app.Shared = partial(harness_app.Shared, transport=DesktopTransport())
+    app = harness_app.create_app(harness, "test-token", ui=ui_folder(), terminals=True, network=network)
     # As `goolux serve` runs it: a listener for Tailscale starts when Tailscale is turned on.
     sockets = [local._listen("127.0.0.1", port)]
     serving = local._server(uvicorn.Config(ProxyStandIn(app), log_level="warning", proxy_headers=False))   # `server` is the model's

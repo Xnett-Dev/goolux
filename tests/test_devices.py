@@ -127,7 +127,7 @@ def test_a_device_does_only_what_a_phone_needs(harness_at, tmp_path):
             ("POST", "/workspaces", {"path": str(tmp_path)}), ("DELETE", f"/workspaces/{workspace}", {}),
             ("POST", f"/workspaces/{workspace}/git/commit", {"message": "m", "paths": ["a"]}), ("POST", f"/sessions/{session}/worktree", {}),
             ("POST", "/skills", {"source": str(tmp_path)}), ("POST", "/skills/update", {}), ("PATCH", "/skills/x", {"enabled": True}),
-            ("PUT", "/settings/agents/x", {}), ("PUT", "/settings/providers/x", {}), ("POST", "/settings/providers/x/test", {}),
+            ("PUT", "/settings/agents/x", {}), ("POST", "/settings/providers/x/sign-in", {}), ("GET", "/settings/providers/x/sign-in", {}),
             ("GET", "/settings/providers/found", {}), ("POST", "/profiles", {"source": "x"}), ("POST", "/layouts", {}),
             ("POST", "/memory/import", {"memory": []}), ("PATCH", "/settings", {"skill_sources": [str(tmp_path)]}),
             ("PATCH", "/settings", {"search_url": "https://search.example.org"}), ("POST", "/connect/x" + BASE + "/workspaces", {"path": "/"}),
@@ -421,3 +421,241 @@ def test_restricted_file_policy_at_the_opening_server(harness_at, project, monke
     assert phone.get(root + "/file", headers=auth, params={"path": "main.py"}).status_code == 403
     here.delete(BASE + "/devices/" + device["id"])
     assert phone.get(base + "/info", headers=auth).status_code == 401
+
+
+def test_paired_reader_sees_team_answer_without_desktop_controls(harness_at, harness, model):
+    from conftest import wait
+    from test_workflows import job
+
+    here, phone, _ = harness_at
+    _, _, auth = _pair(here, phone)
+    data = job()
+    data["plan"]["coordinator"]["instructions"] = "Desktop only"
+    model.answer = lambda req: "Public summary"
+    root = here.post(BASE + "/workflows", json=data).json()
+    assert wait(harness, root["id"])["status"] == "completed"
+    assert phone.post(BASE + "/workflows", headers=auth, json=data).status_code == 403
+    index = phone.get(BASE + "/workflows", headers=auth).json()
+    assert not index["jobs"] and index["plan"] is None
+    direct = BASE + "/workflows/" + root["id"]
+    assert phone.get(direct, headers=auth).status_code == 403
+    for action in ("cancel", "retry", "control"):
+        assert phone.post(direct + "/" + action, headers=auth, json={}).status_code == 403
+    row = phone.get(BASE + "/sessions/" + root["session_id"], headers=auth).json()["turns"][0]
+    assert row["answer"] == "Public summary" and row["details"] == {"workflow": True}
+    detail = here.get(BASE + "/workflows/" + root["id"]).json()
+    assert detail["children"]
+    for task in [root, *detail["children"]]:
+        path = BASE + "/tasks/" + task["id"]
+        assert phone.get(path, headers=auth).status_code == 403
+        assert phone.get(path + "/events", headers=auth).status_code == 403
+        assert phone.post(path + "/cancel", headers=auth, json={}).status_code == 403
+
+
+def test_paired_clients_watch_only_committed_changes(harness_at):
+    here, phone, _ = harness_at
+    device, _, auth = _pair(here, phone)
+    path = BASE + "/info?changes=1"
+    assert phone.get(path).status_code == 401
+    initial = phone.get(path, headers=auth).json()
+    assert initial == here.get(path).json()
+    assert set(initial) == {"started_at", "changes"}
+    counters = initial["changes"]
+    assert all(type(n) is int for n in counters.values())
+    assert phone.patch(BASE + "/settings", headers=auth, json={"local_only": False}).status_code == 403
+    assert here.get(path).json()["changes"] == counters
+    session = here.post(BASE + "/sessions", json={"title": "A private title"}).json()
+    assert phone.get(path, headers=auth).json()["changes"] == {**counters, "sessions": counters["sessions"] + 1}
+    assert phone.patch(BASE + "/settings", headers=auth, json={"default_model": "auto"}).is_success
+    assert here.get(path).json()["changes"]["settings"] == counters["settings"] + 1
+    assert session["id"] not in phone.get(path, headers=auth).text
+    here.delete(BASE + "/devices/" + device["id"])
+    assert phone.get(path, headers=auth).status_code == 401
+
+
+def test_paired_providers_share_saved_changes_without_exporting_credentials(harness_at, model, harness):
+    owner, mobile, _ = harness_at
+    phone, _, one = _pair(owner, mobile)
+    _, _, two = _pair(owner, mobile, "Tablet")
+    capabilities = {"workflows", "paired_teams", "paired_providers"}
+    assert capabilities <= set(owner.get(BASE + "/info").json()["capabilities"])
+    assert capabilities <= set(mobile.get(BASE + "/info", headers=one).json()["capabilities"])
+    catalog = BASE + "/providers"
+    path = BASE + "/settings/providers/second"
+    fields = {"kind": "openai-compatible", "base_url": model.url, "context": 4096}
+    secret = "synthetic-credential"
+    before = mobile.get(BASE + "/info?changes=1", headers=one).json()["changes"]
+    saved = mobile.put(path, headers=one, json={**fields, "secret": secret})
+    assert saved.is_success and secret not in saved.text
+    assert config.get_secret("provider:second") == secret
+    assert mobile.get(BASE + "/info?changes=1", headers=two).json()["changes"]["settings"] == before["settings"] + 1
+    assert mobile.post(path + "/test", headers=two, json={}).json()["ok"]
+    for reply in (mobile.get(catalog, headers=two), owner.get(catalog)):
+        assert secret not in reply.text
+        assert {m["name"] for m in reply.json()["models"]} == {"test/test-model", "second/test-model"}
+    assert mobile.put(path, headers=two, json={**fields, "enabled": False}).is_success
+    assert mobile.post(path + "/test", headers=one, json={}).status_code == 403
+    assert not harness.config.provider("second").enabled and config.get_secret("provider:second") == secret
+    assert [m["name"] for m in mobile.get(catalog, headers=one).json()["models"]] == ["test/test-model"]
+    assert owner.put(path, json=fields).is_success
+    assert mobile.patch(BASE + "/settings", headers=one, json={"default_model": "second/test-model"}).is_success
+    assert mobile.get(catalog, headers=two).json()["default"] == "second/test-model"
+    for changed in ({"kind": "vllm"}, {"base_url": "https://other.example.org/v1"}, {"local": False}):
+        assert mobile.put(path, headers=one, json={**fields, **changed}).status_code in (403, 409)
+    assert config.get_secret("provider:second") == secret and harness.config.provider("second").base_url == model.url
+    owner.delete(BASE + "/devices/" + phone["id"])
+    assert mobile.get(catalog, headers=one).status_code == 401
+    assert mobile.delete(path, headers=one).status_code == 401
+    assert mobile.delete(path, headers=two).is_success
+    assert config.get_secret("provider:second") is None
+    assert [p["name"] for p in owner.get(catalog).json()["providers"]] == ["test"]
+
+
+def test_paired_provider_trust_account_and_proxy_boundaries(harness_at, monkeypatch):
+    owner, mobile, _ = harness_at
+    _, _, auth = _pair(owner, mobile)
+    path = BASE + "/settings/providers/"
+    fields = {"kind": "openai-compatible", "base_url": "https://api.example.org/v1", "enabled": False}
+    for address in ("", "file:///no", "http://cloud.example.org", "https://api.example.org?secret=value",
+                    "https://user:pass@api.example.org", "https://api.example.org:70000/v1", "https://[invalid",
+                    "http://localhost:1234/#fragment", "http://localhost:1234/\n", "https://api.example.org\\path"):
+        assert mobile.put(path + "new", headers=auth, json={**fields, "base_url": address}).status_code == 400
+    for invalid in ({"enabled": 1}, {"context": None}, {"local": "no"}, {"local": True}, {"kind": []}, {"context": -1}):
+        assert mobile.put(path + "new", headers=auth, json={**fields, **invalid}).status_code in (400, 403)
+    assert mobile.put(path + "cloud", headers=auth, json=fields).is_success
+    assert mobile.put(path + "cloud", headers=auth, json={**fields, "base_url": "http://localhost:8080/v1"}).status_code == 403
+    monkeypatch.setenv("GOOLUX_FIXED_KEY", "test-override")
+    assert mobile.put(path + "fixed", headers=auth, json=fields).status_code == 409
+    account = {"kind": "chatgpt", "enabled": False}
+    assert mobile.put(path + "plan", headers=auth, json=account).status_code == 403
+    assert owner.put(path + "plan", json={"kind": "chatgpt"}).is_success
+    assert mobile.put(path + "plan", headers=auth, json=account).is_success
+    assert mobile.delete(path + "plan", headers=auth).status_code == 403
+    assert mobile.put(path + "plan", headers=auth, json=fields).status_code == 403
+    assert mobile.post(path + "plan/sign-in", headers=auth, json={}).status_code == 403
+    assert owner.put(BASE + "/settings/profiles/Other", json={
+        "url": str(owner.base_url).rstrip("/"), "secret": "local-token"}).is_success
+    remote = "/connect/Other" + BASE
+    assert not {"paired_providers", "paired_teams", "workflows"}.intersection(mobile.get(remote + "/info", headers=auth).json()["capabilities"])
+    assert mobile.get(remote + "/providers", headers=auth).status_code == 403
+    assert mobile.put(remote + "/settings/providers/cloud", headers=auth, json=fields).status_code == 403
+    assert mobile.post(remote + "/workflows", headers=auth, json={}).status_code == 403
+
+
+def test_paired_team_stays_in_its_chat_and_survives_device_revocation(harness_at, harness, model):
+    import json
+
+    from conftest import wait
+    from test_chat_workflows import team
+
+    owner, mobile, _ = harness_at
+    phone, _, one = _pair(owner, mobile)
+    _, _, two = _pair(owner, mobile, "Tablet")
+    session = mobile.post(BASE + "/sessions", headers=one, json={}).json()["id"]
+    begin, release = threading.Event(), threading.Event()
+
+    def respond(request):
+        text = json.dumps(request["messages"])
+        if "Worker instructions in order" in text:
+            return '{"tasks":["Verify the result"]}'
+        if "Worker reports:" in text:
+            return "Correct result"
+        begin.set()
+        release.wait(8)
+        return "Checked"
+
+    model.answer = respond
+    path = BASE + "/workflows"
+    data = team(session, workers=1)
+    try:
+        root = mobile.post(path, headers=one, json=data).json()
+        assert begin.wait(5)
+        assert owner.post(path, json=data).json()["id"] == root["id"]
+        direct = path + "/" + root["id"]
+        worker = next(row for row in mobile.get(direct, headers=two).json()["children"] if row["role"] == "worker")
+        assert mobile.get(BASE + "/tasks/" + worker["id"], headers=two).status_code == 403
+        assert [j["id"] for j in mobile.get(path + "/chat/" + session, headers=two).json()["jobs"]] == [root["id"]]
+        guide = {"child": worker["id"], "action": "steer", "key": "guide", "text": "Verify it first"}
+        assert mobile.post(direct + "/control", headers=one, json=guide).is_success
+        assert mobile.post(direct + "/control", headers=two, json=guide).is_success
+        owner.delete(BASE + "/devices/" + phone["id"])
+        assert mobile.get(direct, headers=one).status_code == 401
+        assert mobile.post(direct + "/cancel", headers=one, json={}).status_code == 401
+    finally:
+        release.set()
+    assert wait(harness, root["id"])["answer"] == "Correct result"
+    assert mobile.get(direct, headers=two).json()["status"] == "completed"
+    assert owner.get(BASE + "/sessions/" + session).json()["turns"][0]["answer"] == "Correct result"
+    assert len(model.requests) == 4
+
+
+def test_paired_connected_teams_recheck_the_remote_conversation(harness_at, harness, model, monkeypatch):
+    from conftest import wait
+    from test_chat_workflows import team
+
+    owner, mobile, _ = harness_at
+    _, _, auth = _pair(owner, mobile)
+    handler = model.http.RequestHandlerClass
+    original = handler.do_GET
+    allowed = True
+    session = "web:assistant:remote-chat"
+
+    def remote(self):
+        if self.path == "/v1/models":
+            return original(self)
+        assert self.headers.get("authorization") == "Bearer connection-fixture"
+        if not allowed or self.path != BASE + "/sessions/web%3Aassistant%3Aremote-chat":
+            return self._json({"detail": "private remote error"}, 403)
+        self._json({"id": session, "turns": [{"id": "start", "request": "private remote context"}]})
+
+    monkeypatch.setattr(handler, "do_GET", remote)
+    assert owner.put(BASE + "/settings/profiles/Connected", json={
+        "url": model.url.removesuffix("/v1"), "secret": "connection-fixture"}).is_success
+    assert owner.patch(BASE + "/settings", json={"profile": "Connected"}).is_success
+    path = BASE + "/workflows"
+    data = team(session, "Connected")
+    assert mobile.post(path, headers=auth, json=team("forbidden", "Connected")).status_code == 403
+    first = mobile.post(path, headers=auth, json=data).json()
+    assert first["chat"]["after_turn"] == "start"
+    assert wait(harness.connected_team, first["id"])["status"] == "completed"
+    assert "private remote context" not in str(model.requests) and "connection-fixture" not in str(model.requests)
+    assert not harness.store.task(first["id"])
+    direct = path + "/" + first["id"]
+    history = path + "/chat/" + session
+    assert owner.get(history).json()["jobs"] == mobile.get(history, headers=auth).json()["jobs"]
+    assert mobile.get(direct, headers=auth).json()["id"] == first["id"]
+    allowed = False
+    for request in [mobile.get(history, headers=auth), mobile.get(direct, headers=auth),
+                    mobile.post(path, headers=auth, json=data),
+                    *(mobile.post(direct + "/" + action, headers=auth, json={}) for action in ("cancel", "retry", "control"))]:
+        assert request.status_code == 403 and "private remote error" not in request.text
+    assert len(model.requests) == 1
+
+
+def test_paired_catalog_and_team_respect_local_only(harness_at, model, monkeypatch, harness):
+    from test_chat_workflows import team
+
+    owner, mobile, _ = harness_at
+    _, _, auth = _pair(owner, mobile)
+    path = BASE + "/settings/providers/external"
+    fields = {"kind": "openai-compatible", "base_url": model.url, "local": False}
+    assert owner.put(path, json=fields).is_success
+    assert owner.patch(BASE + "/settings", json={"local_only": True}).is_success
+    contacts = []
+    original = harness.connect
+
+    def observe(name):
+        contacts.append(name)
+        return original(name)
+
+    monkeypatch.setattr(harness, "connect", observe)
+    for resource in ("/providers", "/models"):
+        found = mobile.get(BASE + resource + "?fresh=1", headers=auth).json()
+        assert [m["name"] for m in found["models"]] == ["test/test-model"]
+    assert mobile.post(path + "/test", headers=auth, json={}).status_code == 403
+    session = owner.post(BASE + "/sessions", json={}).json()["id"]
+    data = team(session)
+    data["plan"].update(allow_remote=True)
+    data["plan"]["coordinator"]["model"] = "external/test-model"
+    assert mobile.post(BASE + "/workflows", headers=auth, json=data).status_code == 403
+    assert "external" not in contacts and not model.requests

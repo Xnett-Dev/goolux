@@ -55,7 +55,7 @@ export default function StatusBar({ context, toggle, hidden, hide }: { context: 
   const where = s.problem ? `${s.profile.name} does not answer` : s.remote ? s.profile.name : 'Local harness'
   const facts: [string, string][] = [
     ['Harness', s.problem ? `${s.profile.name} does not answer: ${s.problem}` : s.remote ? `Connected to ${s.profile.name} (${s.profile.url})` : 'Runs on this computer'],
-    ...(s.info ? [['Version', `${serverName(s.info.server)} ${s.info.version}`] as [string, string]] : []),
+    ...(s.info ? [['Version', `Client ${__APP_VERSION__} · ${serverName(s.info.server)} ${s.info.version}`] as [string, string]] : []),
     ...(online ? [
       ['Model', chosen === 'auto' ? `Automatic: ${model}` : model], ['Speed', usage?.tokens_per_second ? `${usage.tokens_per_second.toFixed(0)} tokens/s in the last answer` : 'No answer yet'],
       ['Context', part !== null ? `${part}%: ${short(usage!.context_tokens)} of ${short(limit!)} tokens` : 'Not known yet'], ['Skills', `${skills} active`],
@@ -67,7 +67,7 @@ export default function StatusBar({ context, toggle, hidden, hide }: { context: 
     <footer className="status" aria-label="Status">
       <button aria-pressed={!hidden} aria-label={hidden ? 'Show the menu' : 'Hide the menu'} title={`${hidden ? 'Show' : 'Hide'} the menu (Ctrl+Shift+B)`} onClick={hide}><PanelLeft /></button>
       <span title={facts[0][1]}><Light /><span className="cut">{where}</span></span>
-      {s.info && <span data-p="2" title={facts[1][1]}>v{s.info.version}</span>}
+      {s.info && <span data-p="2" title={facts[1][1]}>v{__APP_VERSION__}</span>}
       {online && <>
         <span title={`Model for the next message: ${facts[2][1]}`}><Brain /><span className="cut">{model}</span></span>
         {!!usage?.tokens_per_second && <span data-p="1" title="Speed of the last answer"><Gauge />{usage.tokens_per_second.toFixed(0)} tok/s</span>}
@@ -90,3 +90,5 @@ export default function StatusBar({ context, toggle, hidden, hide }: { context: 
     </footer>
   )
 }
+
+declare const __APP_VERSION__: string

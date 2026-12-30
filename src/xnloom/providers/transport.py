@@ -95,6 +95,8 @@ def stream(url, **kwargs):
         from xnloom.providers.base import ProviderCallNotStarted
         raise ProviderCallNotStarted("Agent time budget exhausted before a provider request was started")
     read = float(kwargs.pop("timeout", 600))
+    if BUDGETED_CALL.get() and limit is not None:
+        read = min(read, max(0.1, limit - time.monotonic()))
     _direct_http(url, kwargs)
     with httpx.stream("POST", url, timeout=httpx.Timeout(read, connect=10.0), **kwargs) as response:
         if response.status_code >= 400:

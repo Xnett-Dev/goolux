@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.0a9 candidate
+
+- Choose Team in chat to follow workers side by side. Guide one worker or stop it without losing the others.
+- Add native Windows x64 and Apple Silicon build candidates with the same version and source checks as Linux.
+
 ## 0.1.0a8 · 30 December 2026
 
 - Update the desktop dependencies to zbus 5.19.2 and zvariant 5.15.2 for RUSTSEC-2026-0740 and RUSTSEC-2026-0741.

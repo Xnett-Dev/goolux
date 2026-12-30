@@ -262,6 +262,7 @@ class Harness:
         self.profiles = Profiles(data or configuration.data_dir())
         self.mcp = McpTools()
         self._models: dict[str, tuple[float, list, str | None]] = {}
+        self.provider_latency: dict[str, int] = {}
         self._asking: set[str] = set()      # providers whose model list is being asked for in the background
         self._era = 0                       # one more with each change of the settings: a list asked for before is not kept
         self._held: dict[str, tuple[float, list | None]] = {}     # per provider: what its server held in memory, and when that was asked
@@ -269,6 +270,7 @@ class Harness:
         self._answers: dict[str, dict] = {}        # open approvals: {"event": threading.Event, "row": shown to the client, "answer"}
         self._listeners: dict[str, set[Callable]] = {}
         self._lock = threading.RLock()
+        self.connected_team = None   # separate private store, opened only for connected Team conversations
         # A task that waits in the queue holds a thread, so there are more threads than tasks that may run at once.
         self._pool = ThreadPoolExecutor(max_workers=64, thread_name_prefix="task")
         self.scheduler = Scheduler(lambda: self.config.limits)
@@ -291,11 +293,15 @@ class Harness:
     def close(self) -> None:
         with self._lock:
             self._stop.update(r["id"] for r in self.store.rows("SELECT id FROM tasks WHERE status IN (?, ?, ?)", *LIVE))
+            if self.connected_team:
+                self._stop.update(r["id"] for r in self.connected_team.store.rows("SELECT id FROM tasks WHERE status IN (?, ?, ?)", *LIVE))
             for entry in self._answers.values():
                 entry["event"].set()
         self._pool.shutdown(wait=True)
         self._helpers.shutdown(wait=True)
         self.mcp.close()
+        if self.connected_team:
+            self.connected_team.store.close()
         self.store.close()
 
     # -- settings
@@ -303,6 +309,7 @@ class Harness:
         configuration.save(self.config)
         with self._lock:
             self._models.clear()
+            self.provider_latency.clear()
             self._era += 1
             self._vectors.clear()
         self._set_memory()
@@ -387,11 +394,12 @@ class Harness:
                 "found": found, "seconds": self.config.image_seconds}
 
     # -- models
-    def models(self, fresh: bool = False) -> tuple[list[router.Model], dict[str, str]]:
+    def models(self, fresh: bool = False, *, local_only: bool = False) -> tuple[list[router.Model], dict[str, str]]:
         """Every model that can be used now, and the providers that did not answer with why. A list older than MODELS_FRESH
         is still used, and asked for again in the background, so that a request does not wait for a provider (a second,
         for a platform with many models). Only a request with no list it may use waits."""
         def ask(row):
+            began = time.monotonic()
             try:
                 found, problem = self.connect(row.name).models(), None
             except (ProviderError, configuration.ConfigError, OSError, ValueError) as exc:
@@ -399,6 +407,7 @@ class Harness:
             with self._lock:
                 if era == self._era:        # the settings did not change meanwhile
                     self._models[row.name] = (time.monotonic(), found, problem)
+                    self.provider_latency[row.name] = round((time.monotonic() - began) * 1000)
 
         def again(row):
             try:
@@ -410,7 +419,7 @@ class Harness:
         now, wait, later = time.monotonic(), [], []
         with self._lock:
             era = self._era
-            rows = [r for r in self.config.providers if r.enabled]
+            rows = [r for r in self.config.providers if r.enabled and (not local_only or r.is_local)]
             for row in rows:
                 known = self._models.get(row.name)
                 age = now - known[0] if known else None
@@ -429,7 +438,7 @@ class Harness:
             # Saving settings clears the cache. Check the generation and take the answers together.
             answers = self._models.copy() if era == self._era else None
         if answers is None:
-            return self.models(fresh)
+            return self.models(fresh, local_only=local_only)
         for row in rows:
             _, found, problem = answers[row.name]
             if problem:
@@ -931,6 +940,8 @@ class Harness:
         turns = [t for t in self.store.turns(session["id"]) if t["id"] != task["id"]]
         messages = []
         for turn in turns:
+            if "workflow" in turn["details"] and "chat" in turn["details"]:
+                continue  # A Team result can contain workspace excerpts. Never forward it to a different model implicitly.
             if told := self._told(turn):    # a turn without an answer would leave two user messages in a row
                 messages += [_user(turn), {"role": "assistant", "content": told}]
         messages.append(_user(task))

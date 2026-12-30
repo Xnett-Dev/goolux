@@ -113,13 +113,15 @@ function Steps({ name, found }: { name: string; found?: Improvements | null }) {
 
 export default function Monitor({ showContext }: { showContext: () => void }) {
   const s = useShared()
+  const [compact, setCompact] = useKept('monitor-compact', false)
   const [hidden, setHidden] = useKept<string[]>('monitor-hidden', [])
   const [folded, setFolded] = useKept<string[]>('monitor-folded', [])
   const [open, setOpen] = useState('')
   const fold: Fold = { folded, fold: name => setFolded(folded.includes(name) ? folded.filter(f => f !== name) : [...folded, name]) }
   const show = (key: string) => !hidden.includes(key)
-  const opened = (key: string) => show(key) && !folded.includes(key)
-  const { data: here } = useData<Metrics>(opened('resources') ? '/metrics' : null, local, 3000)
+  const opened = (key: string) => !compact && show(key) && !folded.includes(key)
+  const summary = compact && show('resources') && (show('cpu') || show('ram'))
+  const { data: here } = useData<Metrics>(opened('resources') || summary ? '/metrics' : null, local, 3000)
   const can = s.can('activity')
   const wanted = can && ['resources', 'activity', 'sessions', 'performance', 'learning', 'health'].some(opened)
   const { data: found, reload } = useData<Activity>(wanted ? '/activity' : null, active, 5000)
@@ -147,9 +149,13 @@ export default function Monitor({ showContext }: { showContext: () => void }) {
   ...(found?.health ?? [])]
   const worst = health.some(h => h.state === 'failed') ? 'failed' : health.some(h => h.state === 'degraded') ? 'degraded' : 'ok'
   const sessions = work?.sessions ?? s.sessions.length
+  const memory = here && pct(here.memory_used, here.memory_total)
   return (
-    <div className="monitor" aria-label="Monitor">
-      <div className="mon-head"><span>Monitor</span>
+    <div className={compact ? 'monitor compact' : 'monitor'} aria-label="Monitor">
+      <div className="mon-head">
+        <button className="mon-toggle" aria-expanded={!compact} title={compact ? 'Expand monitor' : 'Collapse monitor'} onClick={() => setCompact(!compact)}>
+          <ChevronDown /> Monitor
+        </button>
         <Menu className="menu down right" trigger={toggle => <button className="icon" aria-label="Choose what the monitor shows" title="Choose what the monitor shows" onClick={toggle}><SlidersHorizontal /></button>}>
           <div onClick={e => e.stopPropagation()}>
             <small className="menu-title">Sections</small>
@@ -160,6 +166,11 @@ export default function Monitor({ showContext }: { showContext: () => void }) {
         </Menu>
       </div>
 
+      {compact && summary && here && <div className="mon-summary" title="This computer">
+        {show('cpu') && here.cpu != null && <span>CPU <b>{Math.round(here.cpu)}%</b></span>}
+        {show('ram') && memory != null && <span>RAM <b>{Math.round(memory)}%</b></span>}
+      </div>}
+      {!compact && <div className="mon-sections">
       {show('resources') && <Section name="resources" title="System resources" fold={fold}>
         {here && <Machine title={s.remote ? 'This computer' : 'This computer · harness'} m={here} show={show} />}
         {s.remote && found?.resources && <Machine title={`Harness · ${found.host ?? s.profile.name}`} m={found.resources} show={show} />}
@@ -231,6 +242,7 @@ export default function Monitor({ showContext }: { showContext: () => void }) {
 
       <div className="mon-foot"><span className="cut" title={found?.host}>{found?.version ? `Harness ${found.version}` : s.info ? `${serverName(s.info.server) ?? 'Harness'} ${s.info.version}` : ''}</span>
         <button className="icon" aria-label="Measure again now" title="Measure again now" onClick={reload}><RefreshCw /></button></div>
+      </div>}
     </div>
   )
 }

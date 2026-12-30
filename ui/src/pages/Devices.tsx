@@ -2,7 +2,7 @@
 import qrcode from 'qrcode-generator'
 import { Smartphone, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { ApiError, type Device, type Profile, active, isDevice, local, signOut, thisDevice, useData } from '../api'
+import { ApiError, type Device, type Profile, active, chooseDesktop, desktopLink, isDevice, local, pairDesktop, sharedDesktop, signOut, thisDevice, unlinkDesktop, useData } from '../api'
 import { NAME } from '../brand'
 import { Field } from '../parts'
 import { useShared } from '../state'
@@ -42,7 +42,65 @@ export function devicesOf(profile: Profile): { client: Client; where: string } |
 }
 
 export default function Devices() {
+  return <>
+    <CurrentDevices />
+    {window.__TAURI__ && <DesktopPairing />}
+  </>
+}
+
+function DesktopPairing() {
   const s = useShared()
+  const link = desktopLink()
+  const [edit, setEdit] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const ok = () => !s.draft || confirm('Switch profiles and discard this unsent draft?')
+  function perform(task: Promise<void>) {
+    setError('')
+    setBusy(true)
+    task.catch(e => { setError(e.message); setBusy(false) })
+  }
+  if (link) return <div className="list">
+    <div className="item wrap">
+      <Smartphone />
+      <div className="grow">
+        <b>{sharedDesktop() ? 'Shared profile' : 'Local profile'}</b>
+        <small>{link.revoked ? 'Signed out · ' : ''}{link.url} · {link.device.name}</small>
+      </div>
+      {!link.revoked && <button className="btn" disabled={busy} onClick={() => {
+        if (ok()) chooseDesktop(!sharedDesktop())
+      }}>Use {sharedDesktop() ? 'local' : 'shared'} profile</button>}
+      <button className="btn" disabled={busy} onClick={() => {
+        if (ok() && confirm('Unpair this desktop and return to the local profile?')) perform(unlinkDesktop())
+      }}>Unpair desktop</button>
+    </div>
+    {error && <p className="error" role="alert">{error}</p>}
+  </div>
+  return <>
+    <div className="row wrap">
+      <p className="soft grow">Share sessions, providers and teams with devices paired to another goolux server. Your local profile stays here.</p>
+      <button className="btn" disabled={busy} aria-expanded={edit} onClick={() => setEdit(!edit)}>Pair this desktop</button>
+    </div>
+    {edit && <form className="form" onSubmit={event => {
+      event.preventDefault()
+      if (!ok() || busy) return
+      const fields = new FormData(event.currentTarget)
+      perform(pairDesktop(String(fields.get('url')).trim(), String(fields.get('name')).trim(), String(fields.get('code')).trim()))
+    }}>
+      <Field label="Shared server" hint="Use the same HTTPS address as your phone."><input type="url" required name="url" autoComplete="off" placeholder="https://goolux.home.example/" /></Field>
+      <div className="two">
+        <Field label="Name for this desktop"><input name="name" required defaultValue="Desktop" maxLength={60} /></Field>
+        <Field label="One-time pairing code"><input name="code" required autoComplete="off" placeholder="ABCD-EFGH" maxLength={12} /></Field>
+      </div>
+      <div className="row"><button className="btn primary" disabled={busy}>Pair and switch</button></div>
+      {error && <p className="error" role="alert">{error}</p>}
+    </form>}
+  </>
+}
+
+function CurrentDevices() {
+  const s = useShared()
+  if (sharedDesktop()) return <h3 id="settings-devices">Devices</h3>
   if (isDevice()) return <ThisDevice />
   const own = devicesOf(s.profile)
   if (!own) return <>

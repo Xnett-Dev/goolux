@@ -1,6 +1,6 @@
 [package]
 name = "goolux-desktop"
-version = "0.1.0"
+version = "0.1.0-a.9"
 edition = "2021"
 publish = false
 description = "goolux desktop: the window of goolux, by Xnett"

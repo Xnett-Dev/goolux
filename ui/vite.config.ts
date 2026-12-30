@@ -9,7 +9,10 @@ const loomi = JSON.parse(readFileSync(new URL('../src/xnloom/loomi.json', import
 
 // The web app's manifest, for a phone that adds the app to its home screen. Every address in it is relative to the manifest, so
 // it works at https://host/ and behind a proxy at https://host/app/ alike.
+const version = readFileSync(new URL('../src/xnloom/__init__.py', import.meta.url), 'utf8').match(/^__version__ = "([^"]+)"/m)?.[1]
+if (!version) throw new Error('Missing application version')
 const manifest = {
+  version,
   id: './', name: brand.name, short_name: brand.name, description: `${brand.byline}. ${brand.description}`,
   start_url: './', scope: './', display: 'standalone', orientation: 'any',
   background_color: brand.colors.background, theme_color: brand.colors.background,
@@ -29,6 +32,6 @@ export default defineConfig({
   plugins: [react(),
     { name: 'brand', transformIndexHtml: html => html.replace(/%brand\.([\w.]+)%/g, (_, key: string) => key.split('.').reduce((o, k) => o[k], brand)) },
     { name: 'manifest', generateBundle() { this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify(manifest, null, 1) }) } }],
-  define: { __BRAND__: JSON.stringify(brand), __MASCOT__: JSON.stringify(loomi) },
+  define: { __APP_VERSION__: JSON.stringify(version), __BRAND__: JSON.stringify(brand), __MASCOT__: JSON.stringify(loomi) },
   build: { outDir: '../src/xnloom/server/ui', emptyOutDir: true, chunkSizeWarningLimit: 900, assetsInlineLimit: file => file.endsWith('.woff2') ? false : undefined },
 })

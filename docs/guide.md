@@ -628,3 +628,14 @@ When you copy an answer in the terminal, goolux also saves the text to a local f
 | The desktop app stays blank | `goolux serve` in a terminal shows what the server says; the log is `~/.local/share/goolux/xnett/server.log` |
 | An answer stopped in the middle | it says why under the answer; Continue goes on from there |
 | The keyring is locked | keys are then read from and written to `~/.config/goolux/xnett/secrets.json`, readable by you only |
+
+## Working with a team in chat
+
+Select Team beside the message box. Choose the coordinator model and open Team settings to pick
+workers, roles and their available tools. Submit a single request. The coordinator divides it into
+assignments and combines the results. A model configured for one concurrent call queues other workers.
+
+Use a worker tab to focus its pane. Closing a pane leaves the work running. Guide sends new instructions
+for the next checkpoint. Stop withdraws that worker. You can read the remaining reports and retry a stopped run.
+Team workers have read-only tools and cannot run terminal commands. Remote models require explicit consent
+and have no workspace tools. A connected team runs on the client host and does not inherit the remote chat history.

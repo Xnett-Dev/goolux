@@ -1,0 +1,43 @@
+.composer .tools.has-team { container: choices / inline-size; position: relative; }
+.composer .team-mode, .composer .team-config { color: var(--sky); }
+.composer .tools > .anchor:has(.team-mode) { flex: none; }
+.composer .tools > .anchor:has(.pick[aria-label="Coordinator model"]) { flex: 0 1 auto; min-width: 0; }
+.composer .pick[aria-label="Coordinator model"] { max-width: 100%; }
+.team-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.team-notice { overflow-wrap: anywhere; color: var(--soft); font-size: var(--fs-sm); margin-bottom: var(--s2); }
+.team-notice .warn, .team-notice .check { color: var(--amber); margin-top: var(--s1); }
+.team-notice .check input { flex: none; }
+.team-notice .check small { color: var(--soft); }
+.team-notice b { color: var(--sky); }
+.team-drawer[open] {
+  margin: auto 0 auto auto; width: min(100%, calc(500px * var(--zoom))); height: var(--view-height, 100dvh);
+  max-width: 100%; max-height: 100%; padding: 0; border: 0; border-left: 1px solid var(--line-2);
+  background: var(--bg); color: var(--text); box-shadow: var(--shadow); font: inherit;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.team-drawer::backdrop { background: var(--veil); }
+.team-bar { display: flex; align-items: center; gap: var(--s2); background: var(--card); padding: var(--s3) var(--s4); }
+.team-bar > svg { color: var(--sky); }
+.team-body, .team-advanced, .team-preset { display: grid; align-content: start; gap: var(--s2); }
+.team-body { padding: var(--s3); overflow-y: auto; overscroll-behavior: contain; }
+.team-body > details, .team-preset { border-top: 1px solid var(--line); padding-top: var(--s2); }
+.team-body > details > summary { color: var(--text); font-size: var(--fs); }
+.team-advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: var(--s2); }
+.team-body .wf-role-head { grid-template-columns: minmax(7em, auto) minmax(0, 1fr) auto; }
+.team-body .wf-model, .team-body .wf-model .grow { min-width: 0; }
+.team-body .wf-model > button b { display: block; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+@container workflow (max-width: 360px) {
+  .team-body .wf-role-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .team-body .wf-role-head .wf-model { grid-column: 1 / -1; grid-row: 2; }
+}
+@container choices (max-width: 610px) {
+  .composer .has-team > .anchor { position: static; }
+  .composer .has-team .menu { width: min(100%, var(--w-menu)); min-width: 0; }
+  .has-team .team-mode svg, .has-team .pick > .lucide-chevron-down, .has-team .pick[aria-label="Harness"] .cut { display: none; }
+  .has-team .pick { padding-inline: var(--s1); max-width: 100%; }
+}
+@container choices (max-width: 375px) {
+  .composer .has-team .team-mode span { display: none; }
+  .composer .has-team .team-mode > svg:first-child { display: block; }
+  .composer .has-team .pick { padding-inline: var(--s0); }
+}
