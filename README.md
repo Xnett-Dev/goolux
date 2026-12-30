@@ -94,6 +94,35 @@ A local Qwen4-35B-A3B model reads `price.txt` and calculates the cost of three i
 
 ## Benchmarks
 
+### What changes when a local task goes wrong?
+
+**OpenCode passed 23 of 24 checks, Pi-Bolt 22, Pi 21 and goolux 18.** Each standalone CLI
+ran three variants of eight tasks on one Mac with local Qwen4 35B-A3B UD-IQ4_XS.
+We tested the terminal binary in goolux 0.1.0a10. The earlier results below use different tasks.
+
+![Verified completions over 120 seconds. OpenCode reached 23 of 24, Pi-Bolt 22, Pi 21 and goolux 18. Higher is better.](docs/benchmarks/challenge/scored/completions.svg)
+
+Each step adds a verified result. Higher is better. Failures stay in the denominator.
+**Where did goolux do better than Pi?** It checked all six missing or stale deliverables
+correctly, matching OpenCode. Pi and Pi-Bolt each passed four. Both identified a stale file
+but quoted the old run ID in one case. Three variants per task limit what we can conclude.
+
+**Where did it fall short?** All four clients recovered from a failed command in 3/3 uninterrupted
+trials. In the separate interruption test, Pi and OpenCode passed 3/3, Pi-Bolt 2/3 and goolux 0/3.
+The goolux runs timed out twice and repeated an action once.
+
+The clients shared OS restrictions. Their own tool permissions differed. The goolux test operator
+rejected a valid copy command in all three controls. The CLI still reported `DONE` each time
+with the file missing. These failures count. Codex CLI could not run the copy control under
+the shared restrictions and is unscored.
+
+[Full results and timing](docs/benchmarks/challenge/scored/README.md) ·
+[Method and limitations](docs/benchmarks/challenge/README.md) ·
+[108 attempts](docs/benchmarks/challenge/scored/trials.json) ·
+[Model usage](docs/benchmarks/challenge/scored/usage.svg) ·
+[Reproduce or redraw](bench/challenge/README.md) ·
+[Interactive comparison](https://goolux.ai/benchmarks/)
+
 ### Eight tasks on the same local model
 
 **goolux 0.1.0a8 passed 22 of 24 checks.** It passed all three attempts at writing a function
