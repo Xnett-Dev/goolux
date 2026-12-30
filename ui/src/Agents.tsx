@@ -42,7 +42,7 @@ export function usePolled<T extends { at: number }>(path: string | null, quick: 
       } catch (e) {
         if (stop) return
         pause = Math.min(pause ? pause * 2 : 4000, 60_000)
-        setFound(f => ({ ...f, error: e instanceof Error ? e.message : String(e), path }))
+        setFound(f => ({ ...(f.path === path ? f : { data: null, skew: 0 }), error: e instanceof Error ? e.message : String(e), path }))
         timer = window.setTimeout(look, pause)
       }
     }
@@ -143,9 +143,9 @@ function UseAgent({ name }: { name: string }) {
   const s = useShared()
   const session = s.sessions.find(x => x.id === s.session)
   const now = session ? session.agent : s.agent
-  if (now === name) return <span className="k"><MessageSquare /> In use {session ? 'in this session' : 'for new sessions'}</span>
-  const pick = () => session ? active.patch(`/sessions/${session.id}`, { agent: name }).then(() => changed('/sessions'), s.fail) : s.pickAgent(name)
-  return <button className="btn small" onClick={pick}><MessageSquare />{session ? 'Use in this session' : 'Use for new sessions'}</button>
+  if (now === name) return <span className="k"><MessageSquare /> In use {s.session ? 'in this session' : 'for new sessions'}</span>
+  const pick = () => s.session ? active.patch(`/sessions/${s.session}`, { agent: name }).then(() => changed('/sessions'), s.fail) : s.pickAgent(name)
+  return <button className="btn small" onClick={pick}><MessageSquare />{s.session ? 'Use in this session' : 'Use for new sessions'}</button>
 }
 
 function Row({ agent, open, toggle, now, inUse }: { agent: LiveAgent; open: boolean; toggle: () => void; now: number; inUse: boolean }) {

@@ -11,8 +11,10 @@ export interface Desk { tabs: Tab[]; active: string; closed: Closed[] }
 /** What was closed, to bring it back: a whole tab, or one pane of a tab. */
 export type Closed = { tab: Tab } | { pane: Pane; from: string }
 
+// Two windows may create their first panes in the same millisecond and later share a layout.
+const windowId = crypto.getRandomValues(new Uint32Array(4)).join('-')
 let made = 0
-export const newId = (what: string) => `${what}-${Date.now().toString(36)}-${(made++).toString(36)}`
+export const newId = (what: string) => `${what}-${windowId}-${(made++).toString(36)}`
 export const isSplit = (node: Node): node is Split => 'split' in node
 export const chat = (session: string | null = null): Pane => ({ id: newId('pane'), kind: 'chat', session })
 export const newTab = (pane: Pane = chat()): Tab => ({ id: newId('tab'), root: pane, focus: pane.id })
@@ -59,6 +61,23 @@ export function remove(root: Node, id: string): Node | null {
 
 export function replace(root: Node, id: string, change: (pane: Pane) => Pane): Node {
   return map(root, node => !isSplit(node) && node.id === id ? change(node) : node)!
+}
+
+/** A reply may arrive after the sender moved, closed or selected another conversation. Never change focus. */
+export function bindSession(desk: Desk, paneId: string, expected: string | null, id: string): Desk {
+  if (!id || id === expected) return desk
+  const matches = (p: Pane) => p.id === paneId && p.kind === 'chat' && (p.session ?? null) === expected
+  const bind = (p: Pane): Pane => ({ ...p, session: id })
+  const update = (tab: Tab): Tab => ({ ...tab, root: replace(tab.root, paneId, bind) })
+  const open = findPane(desk, paneId)
+  if (open) {
+    if (!matches(open.pane) || sessionsOf(desk).includes(id)) return desk
+    return { ...desk, tabs: desk.tabs.map(t => t === open.tab ? update(t) : t) }
+  }
+  const found = desk.closed.find(c => 'tab' in c ? panes(c.tab.root).some(matches) : matches(c.pane))
+  if (!found) return desk
+  const entry = 'tab' in found ? { tab: update(found.tab) } : { ...found, pane: bind(found.pane) }
+  return { ...desk, closed: desk.closed.map(c => c === found ? entry : c) }
 }
 
 /** New sizes of a split's parts, as shares; each keeps at least a tenth. */
@@ -114,10 +133,12 @@ export function closeTab(desk: Desk, id: string): Desk {
 export function reopen(desk: Desk): Desk {
   const [last, ...rest] = desk.closed
   if (!last) return desk
-  if ('tab' in last) return { tabs: [...desk.tabs, last.tab], active: last.tab.id, closed: rest }
-  const home = desk.tabs.find(t => t.id === last.from)
-  if (!home) { const tab = newTab(last.pane); return { tabs: [...desk.tabs, tab], active: tab.id, closed: rest } }
-  return { ...desk, active: home.id, closed: rest, tabs: desk.tabs.map(t => t.id === home.id ? { ...t, root: split(t.root, t.focus, 'row', last.pane), focus: last.pane.id } : t) }
+  // Restore after all open tabs so an existing owner always wins, even if the pane came from the first tab.
+  const tab = 'tab' in last ? last.tab : newTab(last.pane)
+  const restored = restore([...desk.tabs, tab], tab, rest)
+  if ('tab' in last) return restored
+  const added = restored.tabs.find(t => t.id === tab.id)
+  return added ? move(restored, added.focus, last.from) : restored
 }
 
 /** Tabs in a new order: the dragged one put where another is. Pinned tabs stay before the others. */
@@ -140,14 +161,63 @@ export function sessionsOf(desk: Desk): string[] {
   return [...new Set(desk.tabs.flatMap(t => panes(t.root)).flatMap(p => p.kind === 'chat' && p.session ? [p.session] : []))]
 }
 
+/** Keep the first pane showing a conversation. An ID collision alone must not discard unrelated work. */
+function restore(input: Tab[], active: Tab, history: Closed[]): Desk {
+  const ids = { tab: new Set<string>(), pane: new Set<string>() }
+  const unique = (id: string, kind: keyof typeof ids) => {
+    const used = ids[kind]
+    while (used.has(id)) id = newId(kind)
+    used.add(id)
+    return id
+  }
+  const owners = new Map<string, string>()
+  let activeId = active.id
+  const restoreTab = (tab: Tab, open: boolean): Tab[] => {
+    const old = panes(tab.root)
+    const selected = old.find(p => p.id === tab.focus)
+    const zoomed = old.find(p => p.id === tab.zoom)
+    let focus: string | undefined, zoom: string | null = null
+    const root = map(tab.root, node => {
+      if (isSplit(node)) return node
+      const session = node.kind === 'chat' && node.session
+      if (open && session && owners.has(session)) return null
+      const id = unique(node.id, 'pane')
+      if (open && session) owners.set(session, id)
+      if (node === selected) focus = id
+      if (node === zoomed) zoom = id
+      return node.id === id ? node : { ...node, id }
+    })
+    if (!root) return []
+    const id = unique(tab.id, 'tab')
+    if (tab === active) activeId = id
+    const restored: Tab = { ...tab, id, root, focus: zoom ?? focus ?? panes(root)[0].id }
+    if (tab.zoom != null) restored.zoom = isSplit(root) ? zoom : null
+    return [restored]
+  }
+  const tabs = input.flatMap(t => restoreTab(t, true))
+  // A closed entry may refer to a live session. Defer that choice until it is actually reopened.
+  const closed = history.map(c => 'tab' in c ? { tab: restoreTab(c.tab, false)[0] }
+    : { ...c, pane: { ...c.pane, id: unique(c.pane.id, 'pane') } })
+  const previous = panes(active.root)
+  const selected = previous.find(p => p.id === active.zoom) ?? previous.find(p => p.id === active.focus) ?? previous[0]
+  const owner = selected?.kind === 'chat' && selected.session ? owners.get(selected.session) : undefined
+  const tab = owner ? tabs.find(t => panes(t.root).some(p => p.id === owner)) : tabs.find(t => t.id === activeId)
+  if (tab && owner && tab.focus !== owner) { tab.focus = owner; tab.zoom = null }
+  return { tabs, active: (tab ?? tabs[0]).id, closed }
+}
+
 /** A kept or saved desk, checked: anything that does not fit is left out rather than breaking the window. */
 export function read(value: unknown): Desk | null {
-  const good = (node: any): boolean => node && typeof node.id === 'string' && (Array.isArray(node.children)
-    ? (node.split === 'row' || node.split === 'column') && node.children.length > 1 && node.children.every(good) && Array.isArray(node.sizes) && node.sizes.length === node.children.length
-    : ['chat', 'terminal', 'sessions', 'queue', 'files', 'changes'].includes(node.kind))
+  const good = (node: any): boolean => node && typeof node.id === 'string' && ('split' in node
+    ? (node.split === 'row' || node.split === 'column') && Array.isArray(node.children) && node.children.length > 1 && node.children.every(good)
+      && Array.isArray(node.sizes) && node.sizes.length === node.children.length && node.sizes.every((n: number) => Number.isFinite(n) && n > 0)
+    : ['chat', 'terminal', 'sessions', 'queue', 'files', 'changes'].includes(node.kind) && (node.session == null || typeof node.session === 'string'))
+  const valid = (t: Tab) => t && typeof t.id === 'string' && good(t.root)
   const desk = value as Desk
   if (!desk || !Array.isArray(desk.tabs) || !desk.tabs.length) return null
-  const tabs = desk.tabs.filter(t => t && typeof t.id === 'string' && good(t.root)).map(t => panes(t.root).some(p => p.id === t.focus) ? t : { ...t, focus: panes(t.root)[0].id })
+  const tabs = desk.tabs.filter(valid)
   if (!tabs.length) return null
-  return { tabs, active: tabs.some(t => t.id === desk.active) ? desk.active : tabs[0].id, closed: Array.isArray(desk.closed) ? desk.closed.slice(0, CLOSED_KEPT) : [] }
+  const closed = Array.isArray(desk.closed) ? desk.closed.slice(0, CLOSED_KEPT).filter(c => c && typeof c === 'object'
+    && ('tab' in c ? valid(c.tab) : typeof c.from === 'string' && good(c.pane) && !isSplit(c.pane))) : []
+  return restore(tabs, tabs.find(t => t.id === desk.active) ?? tabs[0], closed)
 }

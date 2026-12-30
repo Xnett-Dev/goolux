@@ -31,7 +31,7 @@ export default function StatusBar({ context, toggle, hidden, hide }: { context: 
   }
   const look = useLook()
   const online = !!s.info && !s.problem
-  const { data: session } = useData<Session>(s.session ? `/sessions/${s.session}` : null)
+  const { data: session } = useData<Session>(s.session ? `/sessions/${s.session}` : null, undefined, 0, true)
   const tasks = useData<{ tasks: Working[] }>(online && s.can('tasks') ? '/tasks' : null, undefined, 4000).data?.tasks ?? []
   const last = (session?.turns as Task[] | undefined)?.at(-1)
   const usage = useLive(l => l?.usage) ?? last?.usage

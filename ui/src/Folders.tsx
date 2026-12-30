@@ -1,7 +1,7 @@
 // Opening a folder to work in: on this computer, or on another one that the window reaches over SSH.
 import { ChevronDown, CornerLeftUp, Folder, X } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
-import { type Workspace, active, changed, isDevice, local } from './api'
+import { type Workspace, active, captureActive, changed, isDevice, local } from './api'
 import { Field, Menu } from './parts'
 import { askFolder, useShared } from './state'
 import { NAME } from './brand'
@@ -24,18 +24,19 @@ export function OpenFolder({ opened }: { opened: (w: Workspace) => unknown }) {
     chooseNext = false
     if (listed) ask('folders')
   }, [s.info, listed])
-  const open = async (path: string) => {
-    const made: Workspace = await active.post('/workspaces', { path })
+  const open = async (path: string, client = captureActive()) => {
+    const made: Workspace = await client.post('/workspaces', { path })
     changed('/workspaces', '/sessions')
     ask(null)
     await opened(made)
   }
   const here = async () => {
     if (listed) return ask('folders')
+    const client = captureActive()
     const path = await askFolder()
-    if (path) await open(path)
+    if (path) await open(path, client)
   }
-  const connect = (name: string) => { chooseNext = true; s.connect(name) }
+  const connect = (name: string) => { chooseNext = s.connect(name) }
   if ((s.remote && !s.ssh) || isDevice()) return null     // a device works in the folders opened on the computer
   const others = s.settings.profiles.filter(p => p.url.startsWith('ssh://') && p.name !== s.profile.name)
   return <>

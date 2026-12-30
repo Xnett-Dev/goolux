@@ -106,7 +106,7 @@ function Catalogue({ models, remote, search, blocked }: { models: Model[]; remot
         <div className="grow"><b>{m.id}</b><small>{m.name}{m.context && ` · ${short(m.context)} context`}{m.vision && ' · sees pictures'}{m.tools === false && ' · no tools'}{m.tokens_per_second && ` · ${m.tokens_per_second.toFixed(0)} tokens/s`}{m.price && !m.local && ` · $${m.price[0]} in, $${m.price[1]} out per million tokens`}{m.success != null && ` · ${Math.round(m.success * 100)} % of your tasks completed`}{m.cached ? ` · ${Math.round(m.cached * 100)} % of input from its prompt cache` : ''}</small></div>
         <span className="badge">{remote ? 'Via harness' : m.local ? 'Local' : 'Remote service'}</span>
         {blocked && !m.local ? <span className="badge amber">Blocked by local only</span> : remote === s.remote
-          ? <button className="btn" onClick={() => { s.pickModel(m.name); s.open(null) }}>Use</button>
+          ? <button className="btn" onClick={() => { s.open(null, { model: m.name }) }}>Use</button>
           : <span className="badge">{isDevice() ? 'Local Harness or Team' : 'Desktop only'}</span>}
       </div>)}
     </div>)}

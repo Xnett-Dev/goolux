@@ -23,7 +23,7 @@ export default function Projects() {
         {s.workspaces.map(w => (
           <div className="item wrap" key={w.id}>
             <button className="grow" aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}><b>{w.name}</b><small className="mono">{w.path}</small></button>
-            <button className="btn" onClick={() => { s.pickWorkspace(w); s.open(null) }}><FolderOpen />Work here</button>
+            <button className="btn" onClick={() => { s.open(null, { workspaceId: w.id }) }}><FolderOpen />Work here</button>
             {!isDevice() && <button className="icon" aria-label={`Remove ${w.name}`} title="Remove" onClick={() => remove(w)}><Trash2 /></button>}
             {open === w.id && s.info && <div className="form">
               <fieldset className="plain"><legend>What it may do</legend>

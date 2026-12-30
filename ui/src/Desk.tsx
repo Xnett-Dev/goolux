@@ -2,8 +2,8 @@
 // the sessions and the queue. Every pane talks to the harness on its own, so a chat beside the one you type in keeps streaming.
 // Closing a tab or a pane only takes it off the screen: the work goes on in the harness, and the session is there to open again.
 import { Activity, Check, ChevronDown, Columns2, CopyPlus, Ellipsis, ExternalLink, FileDiff, FolderOpen, GripVertical, History, LayoutTemplate, ListTree, Maximize2, MessageSquare, Minimize2, Pin, Plus, Save, SquareTerminal, X } from 'lucide-react'
-import { Fragment, Suspense, createContext, lazy, type PointerEvent as Press, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, type Queue, type SavedLayout, type Workspace, WORKING, active, changed, profileKey, sharedDesktop, useData } from './api'
+import { Fragment, Suspense, lazy, type PointerEvent as Press, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ApiError, type Model, type Profile, captureActive, type Queue, type SavedLayout, type Workspace, WORKING, active, changed, profileKey, useData } from './api'
 import Chat from './Chat'
 import Home from './Home'
 import { type Desk, type Node, type Pane, type PaneKind, type Tab, changeTab, chat, closePane, closeTab, isSplit, move, newId, newTab, panes, read, reopen, reorder, replace, resize, sessionsOf, split, swap } from './layout'
@@ -20,7 +20,6 @@ const DRAG = 'application/x-goolux-pane'
 const TAB = 'application/x-goolux-tab'
 
 export type Change = (change: (desk: Desk) => Desk) => void
-const Now = createContext<Desk>(null!)
 
 /** The tab bar and the panes of the tab in front. Only that tab's panes are drawn: the others are shown again from the harness. */
 export default function DeskView({ desk, change }: { desk: Desk; change: Change }) {
@@ -28,10 +27,10 @@ export default function DeskView({ desk, change }: { desk: Desk; change: Change 
   const shown = tab.zoom ? panes(tab.root).find(p => p.id === tab.zoom) : null
   const many = panes(tab.root).length > 1
   return (
-    <Now.Provider value={desk}><div className="desk">
+    <div className="desk">
       <TabBar desk={desk} change={change} />
       <div className="desktree" key={tab.id}>{shown ? <Tile pane={shown} tab={tab} change={change} many={many} /> : <Branch node={tab.root} tab={tab} change={change} many={many} />}</div>
-    </div></Now.Provider>
+    </div>
   )
 }
 
@@ -84,16 +83,37 @@ function Branch({ node, tab, change, many }: { node: Node; tab: Tab; change: Cha
 /** One pane: its own session, model and folder, as the window's shared state for everything inside it. */
 function Tile({ pane, tab, change, many }: { pane: Pane; tab: Tab; change: Change; many: boolean }) {
   const s = useShared()
-  const desk = useContext(Now)
   const focused = tab.focus === pane.id
   const set = (values: Partial<Pane>) => change(d => ({ ...d, tabs: d.tabs.map(t => ({ ...t, root: replace(t.root, pane.id, p => ({ ...p, ...values })) })) }))
   const row = pane.session ? s.sessions.find(x => x.id === pane.session) : undefined
-  const folder = s.workspaces.find(w => w.id === (pane.kind === 'chat' ? (pane.session ? row?.workspace_id : s.workspace?.id) : pane.workspace ?? s.folder?.id)) ?? null
-  const scope = useMemo<State>(() => pane.kind !== 'chat' ? { ...s, folder } : {
-    ...s, folder, session: pane.session ?? null, ...s.draftFor(pane.id, pane.session),
-    // A session shown in another pane is brought forward there; any other opens here.
-    open: id => { const at = id ? sessionTab(desk, id) : null; if (at && at.pane !== pane.id) s.open(id); else { set({ session: id }); s.go('home') } },
-  }, [s, folder, pane.id, pane.kind, pane.session, desk]) // eslint-disable-line react-hooks/exhaustive-deps
+  const chatPane = pane.kind === 'chat'
+  const own = s.forChat(pane.id, pane.session)
+  const folder = chatPane ? own.workspace : s.workspaces.find(w => w.id === (pane.workspace ?? s.folder?.id)) ?? null
+  // Only the focused assistant's catalogue is loaded by the window.
+  const other = chatPane && s.remote && own.agent && s.catalogAgent !== own.agent
+  const catalogue = useData<{ models: Model[]; default?: string }>(other ? '/models?agent=' + encodeURIComponent(own.agent) : null, active, 60_000)
+  const scope: State = !chatPane ? { ...s, folder } : {
+    ...s, ...own, focused, folder, session: pane.session ?? null, fail: own.editor.fail,
+    ...(other ? { models: (catalogue.data?.models ?? []).filter(m => !m.embeddings), standard: catalogue.data?.default ?? 'auto' } : {}),
+  }
+  const focus = () => {
+    if (!focused) change(d => changeTab(d, tab.id, t => ({ ...t, focus: pane.id })))
+  }
+  // Materialise even the untouched side of a new chat split. A remount must not start it twice.
+  const create = chatPane && !pane.session && many
+  const editor = own.editor
+  useEffect(() => {
+    if (!create || !s.info || (!own.agent && s.can('agents')) || editor.current.opening || editor.current.sending || editor.current.error) return
+    editor.update({ opening: true })
+    captureActive().post('/sessions', {
+      ...(own.agent && { agent: own.agent }), ...(own.workspace && { workspace_id: own.workspace.id }),
+      ...(own.model !== 'auto' && { model: own.model }),
+      ...(editor.current.thinking !== 'auto' || editor.current.mode ? { settings: { thinking: editor.current.thinking, mode: editor.current.mode } } : {}),
+    }).then(row => {
+      own.bindChat(row.id)
+      changed('/sessions')
+    }, editor.fail).finally(() => editor.update({ opening: false }))
+  }, [create, !!s.info, own.agent, editor, editor.current.error])
   useAttached(pane.kind === 'chat' ? pane.session ?? null : null)
   const [over, setOver] = useState(false)
   const [Icon] = [KINDS[pane.kind][1]]
@@ -101,7 +121,7 @@ function Tile({ pane, tab, change, many }: { pane: Pane; tab: Tab; change: Chang
   const head = many || pane.kind !== 'chat'
   return (
     <div className={`tile${focused && many ? ' focused' : ''}${over ? ' over' : ''}`} data-kind={pane.kind} {...(head ? { role: 'group', 'aria-label': `${KINDS[pane.kind][0]} pane: ${title}` } : {})}
-      onMouseDownCapture={() => { if (!focused) change(d => ({ ...d, tabs: d.tabs.map(t => t.id === tab.id ? { ...t, focus: pane.id } : t) })) }}
+      data-pane-id={pane.id} data-session-id={pane.session ?? undefined} onMouseDownCapture={focus} onFocusCapture={focus}
       onDragOver={e => { if (e.dataTransfer.types.includes(DRAG)) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)}
       onDrop={e => { setOver(false); const from = e.dataTransfer.getData(DRAG); if (from && from !== pane.id) { e.preventDefault(); change(d => swap(d, from, pane.id)) } }}>
       {head && <header className="tilehead" draggable onDragStart={e => { e.dataTransfer.setData(DRAG, pane.id); e.dataTransfer.effectAllowed = 'move' }}
@@ -114,7 +134,11 @@ function Tile({ pane, tab, change, many }: { pane: Pane; tab: Tab; change: Chang
         <button className="icon" aria-label="Close this pane" title={pane.kind === 'chat' ? 'Close this pane; the session goes on in the harness' : 'Close this pane'} onClick={() => change(d => closePane(d, pane.id))}><X /></button>
       </header>}
       <Shared.Provider value={scope}>
-        <div className="scroll tilebody">{body(pane, folder, set)}</div>
+        <div className="scroll tilebody">
+          {chatPane && editor.current.error && <div role="alert" className="error">{editor.current.error}
+            <button className="btn" onClick={() => editor.update({ error: '' })}>{create ? 'Retry' : 'Dismiss'}</button></div>}
+          {create && !editor.current.sending ? (!editor.current.error && <i className="busy" />) : body(pane, folder, set)}
+        </div>
       </Shared.Provider>
     </div>
   )
@@ -164,6 +188,21 @@ export function showSession(desk: Desk, id: string, beside = false): Desk {
   return changeTab(desk, desk.active, t => ({ ...t, root: split(t.root, t.focus, 'row', pane), focus: pane.id, zoom: null }))
 }
 
+// A popup inherits a copy of sessionStorage. Give it its own client and layout, including on reload.
+// Only a marker goes in the fragment. Never route a session from an old, unscoped #open=<id> link.
+const moving = location.hash === '#open' && !!window.opener
+if (new URLSearchParams(location.hash.slice(1)).has('open')) history.replaceState(null, '', location.pathname)
+if (moving) {
+  sessionStorage.removeItem('client-id')
+  sessionStorage.setItem('desk-window', newId('window'))
+}
+const detached = sessionStorage.getItem('desk-window')
+async function windowOwner(p: Profile) {
+  const identity = profileKey(JSON.stringify([location.pathname, p.name, p.url, p.user, p.channel]))
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity))
+  return new Uint8Array(digest).join('-')
+}
+
 /** The id this window gives itself when it attaches to sessions, for as long as the window is open. */
 const me = (() => { const kept = sessionStorage.getItem('client-id'); if (kept) return kept; const made = `desktop-${newId('w')}`; sessionStorage.setItem('client-id', made); return made })()
 
@@ -173,18 +212,19 @@ function useAttached(session: string | null) {
   const can = s.can('attach')
   useEffect(() => {
     if (!session || !can) return
-    const attach = () => active.post(`/sessions/${session}/attach`, { client_id: me, kind: window.__TAURI__ ? 'desktop' : 'web' }).catch(() => {})
+    const client = captureActive()
+    const attach = () => client.post(`/sessions/${session}/attach`, { client_id: me, kind: window.__TAURI__ ? 'desktop' : 'web' }).catch(() => {})
     attach()
     const timer = setInterval(attach, 30_000)
-    return () => { clearInterval(timer); active.post(`/sessions/${session}/detach`, { client_id: me }).catch(() => {}) }
+    return () => { clearInterval(timer); client.post(`/sessions/${session}/detach`, { client_id: me }).catch(() => {}) }
   }, [session, can])
 }
 
 function SplitMenu({ at, tab, change, folder }: { at: Pane; tab: Tab; change: Change; folder: Workspace | null }) {
   const s = useShared()
-  const add = (way: 'row' | 'column', kind: PaneKind) => {
+  const add = (way: 'row' | 'column', kind: PaneKind, before = false) => {
     const pane: Pane = { id: newId('pane'), kind, ...(kind === 'chat' ? { session: null } : {}), ...(kind !== 'chat' && folder ? { workspace: folder.id } : {}) }
-    change(d => changeTab(d, tab.id, t => ({ ...t, root: split(t.root, at.id, way, pane), focus: pane.id, zoom: null })))
+    change(d => changeTab(d, tab.id, t => ({ ...t, root: split(t.root, at.id, way, pane, before), focus: pane.id, zoom: null })))
   }
   const kinds = (Object.keys(KINDS) as PaneKind[]).filter(k => k !== 'terminal' || s.shell).filter(k => !['files', 'changes'].includes(k) || s.can(k === 'files' ? 'files' : 'git'))
   return <Menu className="menu down right" trigger={toggle => <button className="icon" aria-label="Split this pane" title="Split this pane" onClick={toggle}><Columns2 /></button>}>
@@ -192,6 +232,14 @@ function SplitMenu({ at, tab, change, folder }: { at: Pane; tab: Tab; change: Ch
     {kinds.map(k => <button key={`r${k}`} onClick={() => add('row', k)}>{KINDS[k][0]}</button>)}
     <small className="menu-title">Below it</small>
     {kinds.map(k => <button key={`c${k}`} onClick={() => add('column', k)}>{KINDS[k][0]}</button>)}
+    <small className="menu-title">More chat positions</small>
+    <button onClick={() => add('row', 'chat', true)}>Chat on the left</button>
+    <button onClick={() => add('column', 'chat', true)}>Chat above</button>
+    {at.kind === 'chat' && at.session && isSplit(tab.root) && <button onClick={() => {
+      const next = chat()
+      change(d => changeTab({ ...d, closed: [{ pane: at, from: tab.id }, ...d.closed].slice(0, 20) }, tab.id,
+        t => ({ ...t, root: replace(t.root, at.id, () => next), focus: next.id, zoom: null })))
+    }}>New session here</button>}
   </Menu>
 }
 
@@ -285,8 +333,42 @@ function TabBar({ desk, change }: { desk: Desk; change: Change }) {
     if (made) { changed('/sessions'); change(d => { const tab = newTab(chat(made.id)); return { ...d, tabs: [...d.tabs, tab], active: tab.id } }) }
   }
   const window_ = (t: Tab) => {
-    const first = panes(t.root).find(p => p.kind === 'chat' && p.session)
-    if (first) { window.open(`${location.pathname}#open=${first.session}`, '_blank'); change(d => closeTab(d, t.id)) }
+    const pane = panes(t.root).find(p => p.id === (t.zoom || t.focus))
+    if (pane?.kind !== 'chat' || !pane.session) return s.fail(new Error('Select a conversation to move.'))
+    if (t.pinned && !isSplit(t.root)) return s.fail(new Error('Unpin this tab before moving it.'))
+    const session = pane.session
+    const editor = s.forChat(pane.id, session).editor
+    const pending = () => editor.current.draft || editor.current.files.length || editor.current.sending || editor.current.saving
+    if (pending()) return s.fail(new Error('Finish the draft or pending change before moving this conversation.'))
+    if (!crypto.subtle) return s.fail(new Error('Use a secure connection to move a conversation.'))
+    const child = window.open(location.pathname + '#open', '_blank')
+    if (!child) return s.fail(new Error('Allow pop-ups to move this conversation.'))
+    const owner = windowOwner(s.profile)
+    let port: MessagePort | undefined
+    const finish = (ok: boolean) => {
+      clearTimeout(timer)
+      removeEventListener('message', ready)
+      port?.close()
+      if (!ok || child.closed || !strip.current || pending()) {
+        if (!ok && !child.closed) child.close()
+        return s.fail(new Error('Conversation kept here. Check that both windows use the same connection.'))
+      }
+      change(d => {
+        const at = sessionTab(d, session)
+        return at?.tab === t.id && at.pane === pane.id ? closePane(d, pane.id) : d
+      })
+    }
+    const ready = (e: MessageEvent) => {
+      if (e.source !== child || e.origin !== location.origin || e.data?.type !== 'desk-ready' || !e.ports[0] || port) return
+      port = e.ports[0]
+      owner.then(key => {
+        if (e.data.owner !== key || !strip.current || pending()) return finish(false)
+        port!.onmessage = reply => finish(reply.data === session)
+        port!.postMessage({ owner: key, session })
+      }, () => finish(false))
+    }
+    const timer = setTimeout(() => finish(false), 20_000)
+    addEventListener('message', ready)
   }
   return (
     <div className="tabbar" role="tablist" aria-label="Open sessions">
@@ -385,23 +467,55 @@ export function useDeskKeys(desk: Desk, change: Change) {
   }, [desk, change])
 }
 
-/** The desk of this window, kept between starts. A session another window asked to show (#open=) gets a tab of its own. */
-export function useDesk(): [Desk, Change] {
-  const storage = sharedDesktop() ? profileKey('desk') : 'desk'
+/** The primary window keeps its layout between starts. A detached one keeps only its own tabs across reloads. */
+export function useDesk(profile: Profile): [Desk, Change] {
+  // A paired device and every remote connection have independent layout histories.
+  const storage = profileKey(profile.url === 'local' ? 'desk' : 'desk:' + JSON.stringify([profile.name, profile.url, profile.user, profile.channel]))
+  const windowKey = useRef('')
   const [desk, setDesk] = useState<Desk>(() => {
     let found: Desk | null = null
-    try { found = read(JSON.parse(localStorage.getItem(storage) ?? 'null')) } catch { /* a broken copy starts afresh */ }
+    try { if (!detached) found = read(JSON.parse(localStorage.getItem(storage) ?? 'null')) } catch { /* a broken copy starts afresh */ }
     found ??= { tabs: [newTab()], active: '', closed: [] }
     if (!found.active) found = { ...found, active: found.tabs[0].id }
-    const asked = new URLSearchParams(location.hash.slice(1)).get('open')
-    if (asked) { history.replaceState(null, '', location.pathname); found = openSession({ ...found, tabs: [...found.tabs, newTab()], active: '' }, asked) }
     return found
   })
+  useEffect(() => {
+    if (!detached) return
+    const client = captureActive()
+    let live = true, port: MessagePort | undefined
+    windowOwner(profile).then(owner => {
+      if (!live) return
+      windowKey.current = detached + ':' + owner
+      if (!moving || !window.opener) {
+        const saved = read(JSON.parse(sessionStorage.getItem(windowKey.current) ?? 'null'))
+        if (saved) setDesk(saved)
+        return
+      }
+      const channel = new MessageChannel()
+      port = channel.port1
+      port.onmessage = async ({ data }) => {
+        if (!live || data?.owner !== owner || typeof data.session !== 'string') return
+        window.opener = null
+        try {
+          const row = await client.get('/sessions/' + encodeURIComponent(data.session))
+          if (!live || row.id !== data.session) return
+          const tab = newTab(chat(row.id))
+          const next = { tabs: [tab], active: tab.id, closed: [] }
+          sessionStorage.setItem(windowKey.current, JSON.stringify(next))
+          setDesk(next)
+          port?.postMessage(row.id)
+        } catch { port?.postMessage(null) }
+      }
+      window.opener.postMessage({ type: 'desk-ready', owner }, location.origin, [channel.port2])
+    }).catch(() => { /* No valid saved window or handoff. Leave the original conversation open. */ })
+    return () => { live = false; port?.close() }
+  }, []) // Window is keyed by profile
   const change: Change = f => setDesk(d => {
     const next = f(d)
     if (next === d) return d
     const fixed = next.tabs.some(t => t.id === next.active) ? next : { ...next, active: next.tabs[0].id }
-    localStorage.setItem(storage, JSON.stringify(fixed))
+    if (!detached) localStorage.setItem(storage, JSON.stringify(fixed))
+    else if (windowKey.current) sessionStorage.setItem(windowKey.current, JSON.stringify(fixed))
     return fixed
   })
   return [desk, change]

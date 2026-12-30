@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { type Desk, type Split, chat, closePane, closeTab, move, newTab, panes, read, reopen, reorder, resize, split, swap } from '../src/layout'
+import { type Desk, type Split, bindSession, chat, closePane, closeTab, move, newTab, panes, read, reopen, reorder, resize, split, swap } from '../src/layout'
 
 // The tree of tabs and panes, without a browser: splits nest without limit, closing keeps the rest whole, and a kept copy is checked.
 
@@ -51,4 +51,30 @@ test('a kept desk is read back, and a broken one is not used', () => {
   expect(read(null)).toBeNull()
   expect(read({ tabs: [{ id: 'x', root: { id: 'y', kind: 'nonsense' } }] })).toBeNull()
   expect(read({ tabs: [{ id: 'x', focus: 'gone', root: { id: 'y', kind: 'chat' } }], active: 'nope' })).toMatchObject({ active: 'x', tabs: [{ focus: 'y' }] })
+})
+
+test('late session creation binds the original closed pane without taking focus or replacing a different session', () => {
+  const a = chat(), b = chat('other')
+  const original = { ...newTab(a), root: split(a, a.id, 'row', b) }
+  const closed = closePane(desk(original), a.id)
+  const bound = bindSession(closed, a.id, null, 'owned')
+  expect(bound.tabs[0].focus).toBe(b.id)
+  const shown = reopen(bound)
+  expect(panes(shown.tabs[0].root).map(p => p.session).sort()).toEqual(['other', 'owned'])
+  expect(bindSession(shown, a.id, null, 'late')).toBe(shown)
+  const again = closePane(shown, a.id)
+  const elsewhere = newTab(chat('owned'))
+  const restored = reopen({ ...again, tabs: [...again.tabs, elsewhere] })
+  expect(restored.active).toBe(elsewhere.id)
+  expect(restored.tabs.flatMap(t => panes(t.root)).map(p => p.session)).toEqual(['other', 'owned'])
+})
+
+test('restoring overlapping layouts keeps unique conversations and repairs reused pane identifiers', () => {
+  const a = chat('a'), b = { ...chat('b'), id: a.id }
+  const first = newTab(a), second = newTab(b), duplicate = newTab(chat('a'))
+  const restored = read({ ...desk(first, second, duplicate), active: duplicate.id })!
+  const shown = restored.tabs.flatMap(t => panes(t.root))
+  expect(shown.map(p => p.session)).toEqual(['a', 'b'])
+  expect(new Set(shown.map(p => p.id)).size).toBe(2)
+  expect(restored.active).toBe(first.id)
 })

@@ -9,6 +9,8 @@ declare global { interface Window { __TAURI__?: any } }
 let origin = ''
 let token = ''
 let prefix = ''
+let profileIdentity = ''
+let profileRevision = 0
 let notStarted = ''
 /** How this page signs in: the desktop app's window, a browser on this computer with the server's token (#token=), another
  * device of yours with its own secret (docs/guide.md, "On your phone"), or one that is not paired yet. */
@@ -173,6 +175,11 @@ export async function signOut(): Promise<void> {
 }
 
 export function use(profile: Profile): void {
+  const identity = JSON.stringify([profile.name, profile.url, profile.user, profile.channel, device?.id])
+  if (identity !== profileIdentity) {
+    profileIdentity = identity
+    profileRevision++
+  }
   prefix = profile.url === 'local' ? '' : `/connect/${encodeURIComponent(profile.name)}`
 }
 
@@ -180,8 +187,17 @@ export class ApiError extends Error {
   constructor(public code: string, message: string, public status: number) { super(message) }
 }
 
-async function request(base: string, method: string, path: string, body?: unknown, again = true, signal?: AbortSignal): Promise<any> {
+type Target = string | { base: string; revision: number }
+function checkedBase(target: Target): string {
+  if (typeof target === 'string') return target
+  if (target.revision !== profileRevision) throw new ApiError('profile_changed', 'The active harness changed. Check the conversation before sending again.', 409)
+  return target.base
+}
+
+async function request(target: Target, method: string, path: string, body?: unknown, again = true, signal?: AbortSignal): Promise<any> {
+  const base = checkedBase(target)
   if (notStarted && !(again && await foundAgain())) throw new ApiError('not_started', `${NAME} could not start: ${notStarted}`, 0)
+  checkedBase(target)  // Starting the local server may have yielded to a profile switch.
   let answer: Response
   const sentTo = origin, sentWith = token
   // Worth one more try when another request has found the server again meanwhile, or this one does.
@@ -193,18 +209,19 @@ async function request(base: string, method: string, path: string, body?: unknow
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    if (method === 'GET' && await renewed()) return request(base, method, path, body, false, signal)
+    if (method === 'GET' && await renewed()) return request(target, method, path, body, false, signal)
     throw new ApiError('unreachable', `${NAME} on this computer does not answer`, 0)
   }
-  if (answer.status === 401 && await renewed()) return request(base, method, path, body, false, signal)
+  if (answer.status === 401 && await renewed()) return request(target, method, path, body, false, signal)
   const data = answer.status === 204 ? null : await answer.json().catch(() => null)
   if (sharedDesktop() && !answer.ok && ['signed_out', 'profile_changed'].includes(data?.error?.code)) {
     window.dispatchEvent(new Event('goolux-disconnected'))
   }
   if (!answer.ok) throw new ApiError(data?.error?.code ?? 'error', data?.error?.message ?? `The harness answered ${answer.status}`, answer.status)
+  checkedBase(target)
   return data
 }
-const client = (base: () => string) => ({
+const client = (base: () => Target) => ({
   get: (path: string, signal?: AbortSignal) => request(base(), 'GET', path, undefined, true, signal),
   post: (path: string, body: unknown = {}) => request(base(), 'POST', path, body),
   patch: (path: string, body: unknown) => request(base(), 'PATCH', path, body),
@@ -213,6 +230,12 @@ const client = (base: () => string) => ({
 })
 export const local = client(() => '')
 export const active = client(() => prefix)
+
+/** Keep a multi-request action on its original harness, even across retries. */
+export function captureActive(): typeof active {
+  const target = { base: prefix, revision: profileRevision }
+  return client(() => target)
+}
 
 class Gone extends Error {}
 
@@ -329,13 +352,13 @@ export function useChanges() {
   }, [])
 }
 
-export function useData<T>(path: string | null, from: typeof local = active, every = 0): { data: T | null; error: string; reload: () => void } {
-  const [data, setData] = useState<T | null>(null)
-  const [error, setError] = useState('')
+export function useData<T>(path: string | null, from: typeof local = active, every = 0, forgetOnPause = false): { data: T | null; error: string; reload: () => void } {
+  const [result, setResult] = useState<{ from: typeof local; path: string; data: T | null; error: string } | null>(null)
+  const current = useRef<(() => void) | null>(null)
   const latest = useRef(0)
   const applied = useRef(0)
-  const reload = useCallback(() => {
-    if (path === null) return
+  const reload = useCallback((): void => {
+    if (path === null || current.current !== reload) return
     const serial = ++latest.current
     // An answer is not urgent: React would otherwise take an answer that comes while an event is dispatched (WebKit runs such
     // promise callbacks inside it) for part of that event, and draw at once. If the event is typing, that drawing puts the old
@@ -343,22 +366,30 @@ export function useData<T>(path: string | null, from: typeof local = active, eve
     from.get(path).then(d => {
       if (serial <= applied.current) return
       applied.current = serial
-      startTransition(() => { setData(d); setError('') })
+      startTransition(() => setResult({ from, path, data: d, error: '' }))
     }, e => {
       if (serial <= applied.current) return
       applied.current = serial
-      startTransition(() => setError(e.message))
+      startTransition(() => setResult(old => ({
+        from, path, data: old?.from === from && old.path === path ? old.data : null, error: e.message,
+      })))
     })
   }, [path, from])
   useEffect(() => {
-    if (path === null) return
+    if (path === null) {
+      if (forgetOnPause) setResult(null)
+      return
+    }
+    current.current = reload
     reload()
     const tell = (p: string) => { if (path.startsWith(p)) reload() }
     waiting.add(tell)
     const timer = every ? setInterval(() => { if (!document.hidden) reload() }, every) : 0
-    return () => { applied.current = latest.current; waiting.delete(tell); clearInterval(timer) }
-  }, [path, reload, every])
-  return { data, error, reload }
+    return () => { current.current = null; applied.current = latest.current; waiting.delete(tell); clearInterval(timer) }
+  }, [path, reload, every, forgetOnPause])
+  // Never display another session's answer while this path loads, even for the render before effects run.
+  const shown = result?.from === from && (path === null ? !forgetOnPause : result.path === path) ? result : null
+  return { data: shown?.data ?? null, error: shown?.error ?? '', reload }
 }
 
 // -- what the protocol sends

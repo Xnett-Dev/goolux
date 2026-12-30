@@ -138,7 +138,7 @@ function Agents(fold: Fold & { session?: Session }) {
   const agents = s.remote ? s.remoteAgents : s.settings.agents
   const now = fold.session ? fold.session.agent : s.agent
   if (!agents.length) return null
-  const pick = (name: string) => fold.session ? active.patch(`/sessions/${fold.session.id}`, { agent: name }).then(() => changed('/sessions'), s.fail) : s.pickAgent(name)
+  const pick = (name: string) => s.session ? active.patch(`/sessions/${s.session}`, { agent: name }).then(() => changed('/sessions'), s.fail) : s.pickAgent(name)
   return <Part name="agents" title="Assistants" aside={agents.length} {...fold}>
     <div className="agents">{agents.map(a => <button key={a.name} className={a.name === now ? 'on' : ''} aria-pressed={a.name === now} title={a.instructions || a.title} onClick={() => pick(a.name)}><i className="dot" /><span className="cut">{a.title}</span></button>)}</div>
   </Part>
@@ -147,7 +147,7 @@ function Agents(fold: Fold & { session?: Session }) {
 export default function Context({ close }: { close: () => void }) {
   const s = useShared()
   const [open, setOpen] = useState('')
-  const { data: session } = useData<Session>(s.session ? `/sessions/${s.session}` : null)
+  const { data: session } = useData<Session>(s.session ? `/sessions/${s.session}` : null, undefined, 0, true)
   const memory = useData<{ memory: unknown[]; size?: number }>(s.can('memory') ? '/memory' : null).data
   const last = (session?.turns as Task[] | undefined)?.at(-1)
   const chosen = session?.model ?? (session ? last?.model : s.model) ?? 'auto'

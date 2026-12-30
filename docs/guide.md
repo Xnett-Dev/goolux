@@ -279,6 +279,19 @@ Ctrl+K finds every command by name. Settings lists the keys.
 
 ## Several sessions at once
 
+In Desktop or the browser, choose **Split this pane** and open a **Chat** beside, below, above or to the left.
+Each chat has its own session, assistant, model, folder and permissions. **New session here** replaces the
+current split chat. Use **Reopen what was closed** to bring it back. Opening an already visible session
+focuses its pane. **Stop** cancels only that chat's current task.
+
+Switch tabs or maximise a pane without losing its draft or attachments. These stay in the window's memory
+and are discarded on reload or a change of harness. The harness keeps submitted messages and task history.
+A Team's workers still belong to their coordinator's conversation.
+
+The harness selector applies to the whole window. Each connection keeps its own layout. To move the focused
+chat to a separate browser window, use **More → Move to a new window** on HTTPS or localhost. Finish any draft
+first. The original stays open if the new window cannot open that conversation on the same connection.
+
 Sessions live in the harness, not in a window. Closing the window, the terminal or the command line leaves the work going on;
 open the session again anywhere and it shows what happened meanwhile. Several windows may show one session; **Sessions** shows where each is open.
 

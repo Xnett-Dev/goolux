@@ -1,5 +1,5 @@
 import { ArrowRight, BarChart3, Code, FlaskConical, Folder, LayoutGrid, Layers, Settings, Sparkles, Zap } from 'lucide-react'
-import { active, changed, isDevice } from './api'
+import { captureActive, changed, isDevice } from './api'
 import { BRAND } from './brand'
 import Composer from './Composer'
 import { Banner, SPEC, useMascot } from './loomi'
@@ -18,8 +18,9 @@ export default function Home() {
   const s = useShared()
   const mascot = useMascot()
   const project = async () => {
+    const client = captureActive()
     const path = await askFolder().catch(s.fail)
-    if (path) await active.post('/workspaces', { path }).then(w => { changed('/workspaces'); s.pickWorkspace(w) }, s.fail)
+    if (path) await client.post('/workspaces', { path }).then(w => { changed('/workspaces'); s.pickWorkspace(w) }, s.fail)
   }
   return (
     <div className="home chat-start">

@@ -8,7 +8,7 @@ import { type Choice, type Options, type Plan, type Providers, type Role, RoleCa
 import './TeamPicker.css'
 
 type Mode = 'Single' | 'Team' | 'Auto'
-type Preset = { mode: Mode; plan: Plan | null }
+export type Preset = { mode: Mode; plan: Plan | null }
 const modes = { Single: 'One assistant answers as usual.', Team: 'A coordinator combines work from two or three workers.',
   Auto: 'Use a team for parallel tasks. Otherwise use regular chat.' }
 
@@ -56,7 +56,7 @@ export function useTeam(session: Session | undefined, attached: boolean) {
   const { url, user, channel } = s.profile
   const storage = /^https?:/i.test(url) && !user?.trim() ? null : JSON.stringify([profile, url, user, channel])
   const [preset, setPreset] = useState<Preset>(() =>
-    (session && read(storage, session.id)) || { mode: 'Single', plan: read(storage)?.plan ?? null })
+    s.editor.current.team ?? (session && read(storage, session.id)) ?? { mode: 'Single', plan: read(storage)?.plan ?? null })
   const mode = enabled ? preset.mode : 'Single'
   const [open, show] = useState(false)
   const [context, setContext] = useState('')
@@ -115,6 +115,7 @@ export function useTeam(session: Session | undefined, attached: boolean) {
   const blocked = team && (!!problem || (remote && !allowed))
 
   function select(next: Preset) {
+    s.editor.update({ team: next })
     setPreset(next)
     setNote('')
     allow('')

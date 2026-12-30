@@ -1,6 +1,6 @@
 import { Brain, Check, ChevronDown, Gauge, Image, Paperclip, SendHorizontal, Server, SlidersHorizontal, Square, Terminal, X } from 'lucide-react'
 import { type ClipboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { type Picture, type Session, type Thinking, active, changed, isDevice, local } from './api'
+import { type Picture, type Session, type Thinking, captureActive, changed, isDevice, local } from './api'
 import { TeamNotice, TeamPicker, useTeam } from './TeamPicker'
 import { Light } from './App'
 import { useLook } from './appearance'
@@ -27,7 +27,7 @@ const base64 = (file: File) => new Promise<string>((done, fail) => {
 })
 
 type Content = { picture: Picture } | { text: string } | { error: string }
-type Attachment = { name: string; read: Promise<Content>; content?: Content }
+export type Attachment = { name: string; read: Promise<Content>; content?: Content }
 
 async function read(file: File): Promise<Content> {
   try {
@@ -46,14 +46,9 @@ async function read(file: File): Promise<Content> {
 /** The message box. Without a session it starts one; `running` is the task that can be stopped. */
 export default function Composer({ session, running, teamRunning }: { session?: Session; running?: string; teamRunning?: boolean }) {
   const s = useShared()
-  const selected = useRef<Attachment[]>([])
-  const [attachments, setAttachments] = useState(selected.current)
+  const editor = s.editor
+  const { files: attachments, sending: busy, thinking: draftThinking, saving: savingThinking } = editor.current
   const team = useTeam(session, !!attachments.length)
-  const previous = useRef<{ input: string; key: string; id: string } | null>(null)
-  const sending = useRef(false)
-  const [busy, setBusy] = useState(false)
-  const [draftThinking, setDraftThinking] = useState<Thinking>('auto')
-  const [savingThinking, setSavingThinking] = useState(false)
   const supportsThinking = s.can('thinking_modes')
   const thinking = session ? session.settings?.thinking ?? 'auto' : draftThinking
   const [drop, setDrop] = useState(false)
@@ -61,6 +56,7 @@ export default function Composer({ session, running, teamRunning }: { session?: 
   const textFile = useRef<HTMLInputElement>(null)
   const pictureFile = useRef<HTMLInputElement>(null)
   const workspace = session ? session.workspace : s.workspace
+  const permission = (session ? session.settings?.mode : editor.current.mode) ?? workspace?.mode
   const model = session ? session.model ?? 'auto' : s.model
   const agent = session ? session.agent : s.agent
   // The connected harness can answer /info before it has sent its list of assistants.
@@ -74,36 +70,34 @@ export default function Composer({ session, running, teamRunning }: { session?: 
     box.style.height = 'auto'
     box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`
   }, [s.draft, look])
-  // A card or image action can insert text. Restoring panes must not steal keyboard focus.
+  // Quick actions can insert text. Never steal the cursor when another tile is mounted.
   const previousDraft = useRef(s.draft)
   useLayoutEffect(() => {
-    if (s.draft && s.draft !== previousDraft.current) area.current!.focus()
+    if (s.focused && s.draft && s.draft !== previousDraft.current) area.current!.focus()
     previousDraft.current = s.draft
-  }, [s.draft])
+  }, [s.draft, s.focused])
 
-  // Register each read immediately. Send may happen before the next render or the preview.
-  const select = (files: Attachment[]) => {
-    selected.current = files
-    setAttachments(files)
-  }
+  // Register each read on its editor before the first await. A split may remount the composer.
+  const select = (files: Attachment[]) => editor.update({ files })
   const add = (files: FileList) => {
-    if (sending.current || team.mode === 'Team') return
+    if (editor.current.sending || team.mode === 'Team') return
     const added = Array.from(files, file => ({ name: file.name, read: read(file) }))
-    select([...selected.current, ...added])
+    select([...editor.current.files, ...added])
     for (const item of added) item.read.then(content => {
-      if (selected.current.includes(item)) select(selected.current.map(a => a === item ? { ...a, content } : a))
+      if (editor.current.files.includes(item)) select(editor.current.files.map(a => a === item ? { ...a, content } : a))
     })
   }
   const paste = (e: ClipboardEvent) => { if (e.clipboardData.files.length) { e.preventDefault(); add(e.clipboardData.files) } }
   const failed = attachments.some(a => a.content && 'error' in a.content)
 
   const send = async () => {
-    const files = selected.current
+    const files = editor.current.files
     const box = area.current
-    if (!box || waitingForAgent || sending.current || savingThinking || running || teamRunning || team.blocked || failed || (!box.value.trim() && !files.length)) return
+    if (!box || waitingForAgent || editor.current.sending || savingThinking || running || teamRunning || team.blocked || failed || (!box.value.trim() && !files.length)) return
     const draft = box.value
-    sending.current = true
-    setBusy(true)
+    if (editor.current.opening || editor.current.saving) return
+    const client = captureActive()
+    editor.update({ sending: true, error: '' })
     try {
       const plan = team.team ? team.submit(draft) : null
       if (plan && files.length) return
@@ -115,49 +109,52 @@ export default function Composer({ session, running, teamRunning }: { session?: 
         if ('picture' in content) images.push(content.picture)
         else parts.push(`File ${file.name}:\n\`\`\`\`\n${content.text}\n\`\`\`\``)
       }
-      // Changing session or harness unmounts this box. Never send into its replacement.
-      if (area.current !== box) return
       // Keep both the new chat ID and the workflow key when retrying a lost response.
       const input = plan && JSON.stringify([s.profile.name, session?.id, draft.trim(), plan])
-      const repeat = input && previous.current?.input === input ? previous.current : null
+      const repeat = input && editor.current.retry?.input === input ? editor.current.retry : null
       const folder = plan && !s.remote ? plan.workspace_id : workspace?.id
-      const id = session?.id ?? repeat?.id ?? (await active.post('/sessions', {
+      const id = session?.id ?? repeat?.id ?? (await client.post('/sessions', {
         agent: plan && !s.remote ? plan.agent : agent, ...(folder ? { workspace_id: folder } : {}), ...(model === 'auto' ? {} : { model }),
-        ...(supportsThinking && thinking !== 'auto' ? { settings: { thinking } } : {}),
+        ...((supportsThinking && thinking !== 'auto') || editor.current.mode ? {
+          settings: { thinking: supportsThinking && thinking !== 'auto' ? thinking : undefined, mode: editor.current.mode },
+        } : {}),
       })).id
-      if (area.current !== box) return
       if (plan && input) {
         const key = repeat?.key ?? crypto.randomUUID()
-        previous.current = { input, key, id }
+        editor.update({ retry: { input, key, id } })
         await local.post('/workflows', { request: draft.trim(), key, plan, chat: { profile: s.profile.name, session_id: id } })
         changed('/sessions', '/workflows')
       } else {
-        await active.post('/sessions/' + id + '/messages', { text: parts.filter(Boolean).join('\n\n'), images })
+        await client.post('/sessions/' + id + '/messages', { text: parts.filter(Boolean).join('\n\n'), images })
         changed('/sessions')
       }
-      previous.current = null
       if (plan || team.mode === 'Auto') team.sent(id)
-      if (area.current !== box) return
-      if (box.value === draft) s.setDraft('')
-      select([])
-      if (!session) s.open(id)
-    } catch (e) { s.fail(e) } finally { sending.current = false; setBusy(false) }
+      editor.update({ draft: editor.current.draft === draft ? '' : editor.current.draft, files: [], retry: undefined })
+      if (!session) s.bindChat(id)
+    } catch (e) { editor.fail(e) } finally { editor.update({ sending: false }) }
   }
-  const change = (values: object) => active.patch(`/sessions/${session!.id}`, values).then(() => changed('/sessions'), s.fail)
+  const change = async (values: object, client = captureActive()) => {
+    if (!session || editor.current.saving || editor.current.sending) return
+    editor.update({ saving: true, error: '' })
+    try {
+      await client.patch('/sessions/' + session.id, values)
+      changed('/sessions')
+    } catch (e) { editor.fail(e) } finally { editor.update({ saving: false }) }
+  }
   const pickThinking = async (value: Thinking) => {
     if (busy || running || savingThinking || value === thinking) return
-    if (!session) return setDraftThinking(value)
-    setSavingThinking(true)
-    try { await change({ settings: { thinking: value } }) } finally { setSavingThinking(false) }
+    if (!session) return editor.update({ thinking: value })
+    await change({ settings: { thinking: value } })
   }
   const pickModel = (name: string) => session ? change({ model: name }) : s.pickModel(name)
-  const pickMode = (mode: string) => active.patch(`/workspaces/${workspace!.id}`, { mode }).then(() => changed('/workspaces', '/sessions'), s.fail)
+  const pickMode = (mode: string) => session ? change({ settings: { mode } }) : editor.update({ mode })
   const folder = async () => {
+    const client = captureActive()
     const path = await askFolder()
     if (!path) return
-    const opened = await active.post('/workspaces', { path })
+    const opened = await client.post('/workspaces', { path })
     changed('/workspaces')
-    if (session) change({ workspace_id: opened.id }); else s.pickWorkspace(opened)
+    if (session) change({ workspace_id: opened.id, settings: { mode: null } }, client); else s.pickWorkspace(opened)
   }
 
   return (
@@ -170,7 +167,7 @@ export default function Composer({ session, running, teamRunning }: { session?: 
           {!content && <i className="busy" />}
           {content && 'picture' in content && <img src={`data:${content.picture.media_type};base64,${content.picture.data}`} alt="" />}
           {content && 'error' in content ? <span role="alert" className="error">{content.error}</span> : name}
-          <button type="button" disabled={busy} aria-label={`Remove ${name}`} onClick={() => select(selected.current.filter((_, n) => n !== i))}><X /></button>
+          <button type="button" disabled={busy} aria-label={`Remove ${name}`} onClick={() => select(editor.current.files.filter((_, n) => n !== i))}><X /></button>
         </span>)}
       </div>}
       <textarea ref={area} readOnly={busy} rows={1} aria-label="Message" placeholder={`Ask ${NAME} anything…`} value={s.draft} onChange={e => { team.clear(); s.setDraft(e.target.value) }} onPaste={paste}
@@ -198,13 +195,13 @@ export default function Composer({ session, running, teamRunning }: { session?: 
         {!team.team && <Menu trigger={toggle => <button type="button" className="pick" title="Assistant and folder" aria-label="Assistant and folder" onClick={toggle}><SlidersHorizontal /></button>}>
           <h4>Assistant profile</h4>
           {agents.length > 1
-            ? agents.map(a => <button type="button" key={a.name} className={a.name === agent ? 'on' : ''} onClick={() => session ? change({ agent: a.name }) : s.pickAgent(a.name)}>{a.title}</button>)
+            ? agents.map(a => <button type="button" key={a.name} className={a.name === agent ? 'on' : ''} onClick={() => session ? change({ agent: a.name, ...(s.remote && { model: 'auto' }) }) : s.pickAgent(a.name)}>{a.title}</button>)
             : <p className="menu-note dim">{agents[0]?.title ?? agent}</p>}
           {agents.length <= 1 && !s.remote && !isDevice() && <button type="button" onClick={() => s.go('settings')}>New assistant…</button>}
           {s.can('workspaces') && <>
             <h4>Folder it may work in</h4>
             {!session && <button type="button" className={workspace ? '' : 'on'} onClick={() => s.pickWorkspace(null)}>No folder</button>}
-            {s.workspaces.map(w => <button type="button" key={w.id} className={w.id === workspace?.id ? 'on' : ''} onClick={() => session ? change({ workspace_id: w.id }) : s.pickWorkspace(w)}>{w.name}<small>{w.path}</small></button>)}
+            {s.workspaces.map(w => <button type="button" key={w.id} className={w.id === workspace?.id ? 'on' : ''} onClick={() => session ? change({ workspace_id: w.id, settings: { mode: null } }) : s.pickWorkspace(w)}>{w.name}<small>{w.path}</small></button>)}
             {!s.remote && !isDevice() && <button type="button" onClick={() => folder().catch(s.fail)}>Open another folder…</button>}
           </>}
         </Menu>}
@@ -213,12 +210,12 @@ export default function Composer({ session, running, teamRunning }: { session?: 
         <input ref={pictureFile} type="file" multiple hidden accept={PICTURES.join()} onChange={e => { add(e.target.files!); e.target.value = '' }} />
         {!team.team && <button type="button" disabled={busy} className="icon" title="Attach a text file" aria-label="Attach a text file" onClick={() => textFile.current!.click()}><Paperclip /></button>}
         {!team.team && s.can('images') && <button type="button" disabled={busy} className="icon" title="Attach a picture" aria-label="Attach a picture" onClick={() => pictureFile.current!.click()}><Image /></button>}
-        {!team.team && workspace && s.info && <Menu className="menu right" trigger={toggle => <button type="button" className="icon on" title={`Files and commands in ${workspace.name}: ${MODES[workspace.mode] ?? workspace.mode}`} aria-label="Files and commands" onClick={toggle}><Terminal /></button>}>
+        {!team.team && workspace && s.info && <Menu className="menu right" trigger={toggle => <button type="button" className="icon on" title={`Files and commands in ${workspace.name}: ${MODES[permission ?? workspace.mode] ?? permission}`} aria-label="Files and commands" onClick={toggle}><Terminal /></button>}>
           <h4>Files and commands in {workspace.name}</h4>
-          {Object.entries(s.info.modes).map(([mode, text]) => <button type="button" key={mode} className={mode === workspace.mode ? 'on' : ''} onClick={() => pickMode(mode)}>{MODES[mode] ?? mode}<small>{text}</small></button>)}
+          {Object.entries(s.info.modes).map(([mode, text]) => <button type="button" key={mode} className={mode === permission ? 'on' : ''} onClick={() => pickMode(mode)}>{MODES[mode] ?? mode}<small>{text}</small></button>)}
         </Menu>}
         {running
-          ? <button type="button" className="send stop" title="Stop" aria-label="Stop" onClick={() => active.post(`/tasks/${running}/cancel`).catch(s.fail)}><Square fill="currentColor" /></button>
+          ? <button type="button" className="send stop" title="Stop" aria-label="Stop" onClick={() => captureActive().post(`/tasks/${running}/cancel`).catch(s.fail)}><Square fill="currentColor" /></button>
           : <button className="send" title="Send" aria-label="Send" disabled={busy || waitingForAgent || savingThinking || teamRunning || team.blocked || failed || !s.info}>{busy ? <i className="busy" /> : <SendHorizontal />}</button>}
       </div>
     </form>

@@ -56,10 +56,11 @@ export default function Chat() {
   }, [s.session, live, running, state])
   useEffect(() => () => { if (s.session) publish(s.session, null) }, [s.session])
   useEffect(() => {
+    if (!s.focused) return
     const keys = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'f' && !(e.target as Element).closest?.('.editor, .shell')) { e.preventDefault(); setFinding(true) } }
     addEventListener('keydown', keys)
     return () => removeEventListener('keydown', keys)
-  }, [])
+  }, [s.focused])
 
   // The view stays at the newest content while the reader is there, whatever grows or shrinks (steps, the status card, the
   // answer, the composer): the scroll box is put at its end after every change of size, before it is painted. Scrolling up
@@ -197,7 +198,7 @@ export default function Chat() {
         <button className="icon" title="Search in this session (Ctrl+F)" aria-label="Search in this session" onClick={() => setFinding(!finding)}><Search /></button>
         <button className={session.pinned ? 'icon on' : 'icon'} title={session.pinned ? 'Unpin' : 'Pin'} aria-label={session.pinned ? 'Unpin' : 'Pin'} onClick={() => change({ pinned: !session.pinned })}><Pin /></button>
       </div>
-      {finding && <Find close={() => setFinding(false)} again={`${session.id}${turns.length}`} />}
+      {finding && s.focused && <Find close={() => setFinding(false)} again={`${session.id}${turns.length}`} />}
       <div className="chat">
         {teams.error && sessionPath && <div className="row soft team-reconnect" role="status">Team history unavailable.
           <button className="link" onClick={teams.reload}>Reconnect</button></div>}
@@ -216,12 +217,13 @@ const MARK = 'found'
 /** Search in what the session shows. Every place is marked, and one after the other is brought into view. */
 function Find({ close, again }: { close: () => void; again: string }) {
   const [query, setQuery] = useState('')
+  const search = useRef<HTMLDivElement>(null)
   const [places, setPlaces] = useState<Range[]>([])
   const [at, setAt] = useState(0)
   useEffect(() => {
     const found: Range[] = []
     const wanted = query.toLowerCase()
-    const walk = document.createTreeWalker(document.querySelector('.chat')!, NodeFilter.SHOW_TEXT)
+    const walk = document.createTreeWalker(search.current!.closest('.conversation')!.querySelector('.chat')!, NodeFilter.SHOW_TEXT)
     while (wanted && walk.nextNode() && found.length < 2000) {
       const text = walk.currentNode.nodeValue!.toLowerCase()
       for (let i = text.indexOf(wanted); i >= 0; i = text.indexOf(wanted, i + wanted.length)) {
@@ -243,7 +245,7 @@ function Find({ close, again }: { close: () => void; again: string }) {
     return () => { marks?.delete(MARK); marks?.delete(`${MARK}-here`) }
   }, [places, here])
   const step = (by: number) => places.length && setAt((at + by + places.length) % places.length)
-  return <div className="find" role="search"><input autoFocus aria-label="Search in this session" placeholder="Search in this session" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') close(); if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1) } }} />
+  return <div ref={search} className="find" role="search"><input autoFocus aria-label="Search in this session" placeholder="Search in this session" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') close(); if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1) } }} />
     <span className="dim" role="status">{query && (places.length ? `${at + 1} of ${places.length}` : 'Not found')}</span>
     <button className="icon" aria-label="The one before" onClick={() => step(-1)}><ChevronUp /></button><button className="icon" aria-label="The next one" onClick={() => step(1)}><ChevronDown /></button><button className="icon" aria-label="Close the search" onClick={close}><X /></button></div>
 }

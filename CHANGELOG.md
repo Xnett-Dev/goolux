@@ -2,6 +2,9 @@
 
 ## 0.1.0a10 candidate
 
+- Keep split chats independent, including drafts, attachments, model choices and task controls.
+  Reopening a pane returns to its conversation even when a different pane is active.
+
 - Check both Mac executables with the Xcode 16 command syntax. The 0.1.0a9 tag did not ship installers.
 
 - Choose Team in chat to follow workers side by side. Guide one worker or stop it without losing the others.

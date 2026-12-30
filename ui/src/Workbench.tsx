@@ -23,7 +23,7 @@ export default function Workbench() {
   useEffect(() => setSeen(all => all.includes(tab) ? all : [...all, tab]), [tab])
   const tabs: [Tab, string, typeof File, boolean][] = [['files', 'Files', FolderOpen, s.can('files')], ['changes', 'Changes', GitBranch, s.can('git')], ['terminal', 'Terminal', Prompt, s.shell]]
   const chosen = async (opened: Workspace) => {
-    if (s.session) await active.patch(`/sessions/${s.session}`, { workspace_id: opened.id })
+    if (s.session) await active.patch(`/sessions/${s.session}`, { workspace_id: opened.id, settings: { mode: null } })
     else s.pickWorkspace(opened)
     changed('/workspaces', '/sessions')
   }

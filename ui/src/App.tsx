@@ -11,7 +11,8 @@ import { BRAND } from './brand'
 import Compare from './pages/Compare'
 import { AgentsPage } from './Agents'
 import DeskView, { openSession, showSession, useDesk, useDeskKeys } from './Desk'
-import { panes } from './layout'
+import { bindSession, newTab, panes } from './layout'
+import { useEditors } from './composition'
 import Context from './Context'
 import Monitor from './Monitor'
 import { firstPage } from './Folders'
@@ -91,34 +92,22 @@ function Window({ settings, selection, select }: { settings: Settings; selection
   const memory = useData<{ memory: unknown[] }>(online ? '/memory' : null)
   const agents = useData<{ agents: Agent[] }>(online && remote ? '/agents' : null)
   const [page, setPage] = useState<Page>(firstPage)
-  const [desk, change] = useDesk()
+  const [desk, change] = useDesk(profile)
   useDeskKeys(desk, change)
   // The session of the chat in front: the context, the status bar and the workbench show that one.
   const tab = desk.tabs.find(t => t.id === desk.active) ?? desk.tabs[0]
   const inFront = panes(tab.root).find(x => x.id === tab.focus)
-  const session = (inFront?.kind === 'chat' ? inFront : panes(tab.root).find(x => x.kind === 'chat'))?.session ?? null
-  const [workspaceId, setWorkspace] = useState<string | null>(null)
-  const [model, pickModel] = useState('auto')
-  const [agent, pickAgent] = useState(remote ? '' : settings.agents[0].name)
+  const front = inFront?.kind === 'chat' ? inFront : panes(tab.root).find(x => x.kind === 'chat')
+  const session = front?.session ?? null
+  const { editorFor, bind, unsent } = useEditors()
+  const selected = editorFor(front?.id ?? tab.id, session).current
+  const defaultAgent = remote ? agents.data?.agents[0]?.name ?? '' : settings.agents[0].name
+  const agent = selected.agent ?? defaultAgent
   // A remote harness may give each assistant its own models and tools: ask for those of the one in use.
   const inUse = (session && sessions.data?.sessions.find(x => x.id === session)?.agent) || agent || agents.data?.agents[0]?.name || ''
   const of = `?agent=${encodeURIComponent(inUse)}`
   const models = useData<{ models: Model[]; problems: Record<string, string>; default?: string }>(online && (!remote || inUse) ? `/models${of}` : null, undefined, 60_000)
   const tools = useData<{ tools: ToolRow[] }>(online && (!remote || inUse) ? `/tools${of}` : null)
-  // Drafts survive tab switches but never enter saved layouts or another harness.
-  const [drafts, setDrafts] = useState(() => new Map<string, string>())
-  const draftFor = useCallback<State['draftFor']>((pane, session) => {
-    const key = JSON.stringify([pane, session ?? null])
-    return {
-      draft: drafts.get(key) ?? '',
-      setDraft: text => setDrafts(current => {
-        const next = new Map(current)
-        if (text) next.set(key, text)
-        else next.delete(key)
-        return next
-      }),
-    }
-  }, [drafts])
   const [toast, setToast] = useState('')
   const [side, setSide] = useState(false)
   // The context is kept shown or hidden between starts; a small window starts without it, since there it covers the conversation.
@@ -139,22 +128,55 @@ function Window({ settings, selection, select }: { settings: Settings; selection
 
   // The open session's folder. A session that was just made is not in the list yet; it has the folder it was started in.
   const row = session ? sessions.data?.sessions.find(x => x.id === session) : undefined
-  const folder = workspaces.data?.workspaces.find(w => w.id === (row ? row.workspace_id : workspaceId)) ?? null
+  const folder = workspaces.data?.workspaces.find(w => w.id === (row ? row.workspace_id : selected.workspaceId)) ?? null
   const openBench = useCallback((tab: Tab | null, file?: string) => setBench(b => tab ? { tab, file: file ?? b?.file } : null), [])
 
-  const state = useMemo<State>(() => ({
-    folder, bench, openBench, pairedTeams, pairedProviders, draftFor, ...draftFor(inFront?.id ?? '', session),
-    settings, profile, remote, ssh, shell: !isDevice() && !!info?.capabilities.includes('terminal') && (!remote || ssh), info, problem, page, session, model, agent: agent || agents.data?.agents[0]?.name || '', remoteAgents: agents.data?.agents ?? [], pickModel, pickAgent: a => { pickAgent(a); if (remote) pickModel('auto') }, fail,
+  const forChat: State['forChat'] = (pane, id) => {
+    const editor = editorFor(pane, id)
+    const choice = editor.current
+    const existing = id ? sessions.data?.sessions.find(x => x.id === id) : undefined
+    return {
+      editor, draft: choice.draft, setDraft: draft => editor.update({ draft }),
+      model: existing?.model ?? choice.model ?? 'auto',
+      agent: existing?.agent ?? choice.agent ?? defaultAgent,
+      workspace: workspaces.data?.workspaces.find(w => w.id === (existing ? existing.workspace_id : choice.workspaceId)) ?? null,
+      pickModel: model => editor.update({ model }),
+      pickAgent: agent => editor.update({ agent, ...(remote ? { model: 'auto' } : {}) }),
+      pickWorkspace: w => { editor.update({ workspaceId: w?.id ?? null, mode: undefined }); changed('/workspaces') },
+      bindChat: sessionId => {
+        bind(pane, editor, sessionId)
+        change(d => bindSession(d, pane, id ?? null, sessionId))
+      },
+    }
+  }
+  const state: State = {
+    folder, bench, openBench, pairedTeams, pairedProviders,
+    settings, profile, remote, ssh, shell: !isDevice() && !!info?.capabilities.includes('terminal') && (!remote || ssh), info, problem, page, session, remoteAgents: agents.data?.agents ?? [], fail,
+    forChat, ...forChat(front?.id ?? tab.id, session), unsent, focused: true, catalogAgent: inUse,
     models: (models.data?.models ?? []).filter(m => !m.embeddings), standard: models.data?.default ?? 'auto', modelProblems: models.data?.problems ?? {},
     skills: skills.data?.skills ?? [], tools: tools.data?.tools ?? [], workspaces: workspaces.data?.workspaces ?? [], sessions: sessions.data?.sessions ?? [],
-    memoryCount: memory.data?.memory.length ?? null, workspace: workspaces.data?.workspaces.find(w => w.id === workspaceId) ?? null,
+    memoryCount: memory.data?.memory.length ?? null,
     go: p => { setPage(p); setSide(false) },
-    open: id => { change(d => openSession(d, id)); setPage('home'); setSide(false) },
+    open: (id, defaults) => {
+      if (id) change(d => openSession(d, id))
+      else if (front && !session && !selected.draft && !selected.files.length && !selected.sending) {
+        if (defaults) editorFor(front.id).update({ ...defaults, ...('workspaceId' in defaults && { mode: undefined }) })
+        change(d => openSession(d, null))
+      } else {
+        const next = newTab()
+        if (defaults) editorFor(next.focus).update(defaults)
+        change(d => ({ ...d, tabs: [...d.tabs, next], active: next.id }))
+      }
+      setPage('home'); setSide(false)
+    },
     openTab: (id, beside) => { change(d => showSession(d, id, beside)); setPage('home'); setSide(false) },
-    pickWorkspace: w => { setWorkspace(w?.id ?? null); changed('/workspaces') },
-    connect: name => { local.patch('/settings', { profile: name }).then(() => { select(name); changed('/settings', '/workflows/chat/') }, fail) },
+    connect: name => {
+      if (name !== profile.name && unsent && !confirm('Switch harnesses and discard unsent drafts and attachments in this window?')) return false
+      local.patch('/settings', { profile: name }).then(() => { select(name); changed('/settings', '/workflows/chat/') }, fail)
+      return true
+    },
     can: c => info?.capabilities.includes(c) ?? false,
-  }), [settings, profile, select, pairedTeams, pairedProviders, remote, ssh, info, problem, page, session, model, agent, draftFor, inFront?.id, fail, models.data, skills.data, tools.data, workspaces.data, sessions.data, memory.data, agents.data, workspaceId, folder, bench, openBench, change])
+  }
   // A harness that was started again has ended what ran and closed its terminals; a lost connection has not. started_at tells them apart.
   const began = useRef<number | undefined>(undefined)
   useEffect(() => {
@@ -266,7 +288,7 @@ function TitleBar() {
       <span data-tauri-drag-region className="grow"><HeaderBrand desktop /></span>
       {link && !link.revoked && <button className="profile-toggle" title={useSharedProfile ? 'Switch to the paired server' : 'Switch to this computer'}
         aria-label={useSharedProfile ? 'Use shared profile' : 'Use local profile'} onClick={() => {
-          if (!s.draft || confirm('Switch profiles and discard this unsent draft?')) chooseDesktop(useSharedProfile)
+          if (!s.unsent || confirm('Switch profiles and discard this unsent draft?')) chooseDesktop(useSharedProfile)
         }}>{useSharedProfile ? 'Local profile' : 'Shared profile'} <ChevronDown /></button>}
       <button aria-label="Minimise" onClick={() => win.minimize()}><Minus /></button>
       <button aria-label="Maximise" onClick={() => win.toggleMaximize()}><Square /></button>

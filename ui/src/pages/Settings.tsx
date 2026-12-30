@@ -109,6 +109,8 @@ export default function Settings() {
   const ssh = !!profile?.url.trim().startsWith('ssh://')
   const saveProfile = () => {
     const { name, url, user, secret } = ssh ? { ...profile!, user: '', secret: '' } : profile!
+    // Changing a secret can change the account even with the same address and user name.
+    if (name.trim() === s.profile.name && secret) return s.fail(new Error('Switch to a different harness before replacing the active connection’s credentials.'))
     if (!user) return put('profiles', name, { url, ...(secret ? { secret } : {}) }, () => setProfile(null))
     local.post(`/settings/profiles/${encodeURIComponent(name)}/login`, { url, user, password: secret }).then(() => { setProfile(null); done() }, s.fail)
   }
