@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1080 454">
+<title id="title">Model work per result · Pilot · unscored · local model</title>
+<desc id="desc">Lower is better at similar accuracy. Output includes unsuccessful attempts. Missing coverage yields N/A. See the adjacent data table for exact values.</desc>
+<rect width="1080" height="454" rx="16" fill="#0b1629"/>
+<g font-family="system-ui, sans-serif">
+<text x="34" y="44" fill="#f7fbff" font-size="28" text-anchor="start" font-weight="700">Model work per result</text>
+<text x="1046" y="43" fill="#68bdff" font-size="16" text-anchor="end" font-weight="700">Pilot · unscored · local model</text>
+<text x="34" y="78" fill="#b1c5de" font-size="16" text-anchor="start" font-weight="450">Lower is better at similar accuracy. Output includes unsuccessful attempts. Missing coverage yields N/A.</text>
+<text x="195" y="123" fill="#b1c5de" font-size="17" text-anchor="start" font-weight="450">Calls per attempt</text>
+<text x="630" y="123" fill="#b1c5de" font-size="17" text-anchor="start" font-weight="450">Output tokens per pass</text>
+<text x="34" y="170" fill="#f7fbff" font-size="19" text-anchor="start" font-weight="700">goolux</text>
+<rect x="195" y="157" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="195" y="157" width="276.00" height="12" rx="5" fill="#68bdff"/>
+<text x="601" y="170" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">6.9</text>
+<rect x="630" y="157" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="630" y="157" width="276.00" height="12" rx="5" fill="#68bdff"/>
+<text x="1036" y="170" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">1,321</text>
+<text x="34" y="240" fill="#f7fbff" font-size="19" text-anchor="start" font-weight="700">Pi</text>
+<rect x="195" y="227" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="195" y="227" width="120.44" height="12" rx="5" fill="#68bdff"/>
+<text x="601" y="240" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">3.0</text>
+<rect x="630" y="227" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="630" y="227" width="13.37" height="12" rx="5" fill="#68bdff"/>
+<text x="1036" y="240" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">64</text>
+<text x="34" y="310" fill="#f7fbff" font-size="19" text-anchor="start" font-weight="700">Pi-Bolt</text>
+<rect x="195" y="297" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="195" y="297" width="250.91" height="12" rx="5" fill="#68bdff"/>
+<text x="601" y="310" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">6.2</text>
+<rect x="630" y="297" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="630" y="297" width="116.17" height="12" rx="5" fill="#68bdff"/>
+<text x="1036" y="310" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">556</text>
+<text x="34" y="380" fill="#f7fbff" font-size="19" text-anchor="start" font-weight="700">OpenCode</text>
+<rect x="195" y="367" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="195" y="367" width="200.73" height="12" rx="5" fill="#68bdff"/>
+<text x="601" y="380" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">5.0</text>
+<rect x="630" y="367" width="276" height="12" rx="5" fill="#243958"/>
+<rect x="630" y="367" width="53.49" height="12" rx="5" fill="#68bdff"/>
+<text x="1036" y="380" fill="#68bdff" font-size="20" text-anchor="end" font-weight="700">256</text>
+<text x="34" y="436" fill="#b1c5de" font-size="15" text-anchor="start" font-weight="450">Each scale starts at zero and ends at its largest value.</text>
+</g>
+</svg>

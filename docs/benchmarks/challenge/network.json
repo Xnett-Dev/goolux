@@ -1,0 +1,20 @@
+{
+  "protocol": "c8c8b2bdd8f432d3004d3a47d5edfb9835bd909037bee914c2b569b6a6de635f",
+  "clients_restricted": true,
+  "destination": "local llama-swap",
+  "remote_connections": 0,
+  "controller_sessions": [
+    {
+      "connections": 2,
+      "requests": 605,
+      "complete": true,
+      "scope": "both"
+    },
+    {
+      "connections": 1,
+      "requests": 253,
+      "complete": false,
+      "scope": "both"
+    }
+  ]
+}

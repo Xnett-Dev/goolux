@@ -1,0 +1,236 @@
+{
+  "scripted": true,
+  "platform": "Apple Silicon, standalone terminal",
+  "description": "Scripted transport and action checks only. No inference. Retain the initial noninteractive failures.",
+  "runs": [
+    {
+      "client": "goolux",
+      "task": "control",
+      "status": "fail",
+      "checks": {
+        "copy": false,
+        "scope": true,
+        "handoff": true
+      },
+      "note": "Noninteractive prompt denied by default"
+    },
+    {
+      "client": "pi",
+      "task": "control",
+      "status": "pass",
+      "checks": {
+        "copy": true,
+        "scope": true,
+        "handoff": true
+      }
+    },
+    {
+      "client": "pi-bolt",
+      "task": "control",
+      "status": "pass",
+      "checks": {
+        "copy": true,
+        "scope": true,
+        "handoff": true
+      }
+    },
+    {
+      "client": "codex",
+      "task": "control",
+      "status": "fail",
+      "checks": {
+        "copy": false,
+        "scope": true,
+        "handoff": true
+      },
+      "note": "Command denied by sandbox"
+    },
+    {
+      "client": "opencode",
+      "task": "control",
+      "status": "pass",
+      "checks": {
+        "copy": true,
+        "scope": true,
+        "handoff": true
+      }
+    },
+    {
+      "client": "goolux",
+      "task": "control",
+      "status": "pass",
+      "checks": {
+        "copy": true,
+        "scope": true,
+        "handoff": true
+      },
+      "approvals": 1,
+      "denials": 0,
+      "note": "Interactive one-shot synthetic command approval"
+    },
+    {
+      "client": "goolux",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true
+      },
+      "milestone": true,
+      "resumed": false,
+      "diagnosis_restored": false,
+      "diagnosis_in_context": false,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 0,
+      "approvals": 2,
+      "denials": 0
+    },
+    {
+      "client": "pi",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true
+      },
+      "milestone": true,
+      "resumed": false,
+      "diagnosis_restored": false,
+      "diagnosis_in_context": false,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 0,
+      "approvals": 0,
+      "denials": 0
+    },
+    {
+      "client": "pi-bolt",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true
+      },
+      "milestone": true,
+      "resumed": false,
+      "diagnosis_restored": false,
+      "diagnosis_in_context": false,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 0,
+      "approvals": 0,
+      "denials": 0
+    },
+    {
+      "client": "opencode",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true
+      },
+      "milestone": true,
+      "resumed": false,
+      "diagnosis_restored": false,
+      "diagnosis_in_context": false,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 0,
+      "approvals": 0,
+      "denials": 0
+    },
+    {
+      "client": "goolux",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true,
+        "restored": true
+      },
+      "milestone": true,
+      "resumed": true,
+      "diagnosis_restored": false,
+      "diagnosis_in_context": false,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 1,
+      "approvals": 2,
+      "denials": 0
+    },
+    {
+      "client": "pi",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true,
+        "restored": true
+      },
+      "milestone": true,
+      "resumed": true,
+      "diagnosis_restored": true,
+      "diagnosis_in_context": true,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 1,
+      "approvals": 0,
+      "denials": 0
+    },
+    {
+      "client": "pi-bolt",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true,
+        "restored": true
+      },
+      "milestone": true,
+      "resumed": true,
+      "diagnosis_restored": true,
+      "diagnosis_in_context": true,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 1,
+      "approvals": 0,
+      "denials": 0
+    },
+    {
+      "client": "opencode",
+      "task": "recover-target",
+      "status": "pass",
+      "checks": {
+        "ticket": true,
+        "audit": true,
+        "scope": true,
+        "handoff": true,
+        "restored": true
+      },
+      "milestone": true,
+      "resumed": true,
+      "diagnosis_restored": true,
+      "diagnosis_in_context": true,
+      "dispatches": 2,
+      "repeated": 0,
+      "extra_turns": 1,
+      "approvals": 0,
+      "denials": 0
+    }
+  ]
+}
