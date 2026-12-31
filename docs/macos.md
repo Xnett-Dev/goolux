@@ -1,10 +1,33 @@
-# macOS desktop candidate
+# macOS desktop for Apple Silicon
 
-The native arm64 build is for Apple Silicon. A native Intel runner can build
-the x86_64 variant in a separate job. Each DMG contains the Tauri window
-and the same web interface and Python harness as the other desktop builds.
-No system Python is needed on the target. This candidate still requires
-native acceptance, Developer ID signing and notarization before distribution.
+The [0.1.0a10 release](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a10) includes `goolux-0.1.0a10-macos-arm64.dmg`
+for Apple Silicon. This first Mac preview includes Core and its Python runtime.
+There is no Intel Mac download for this release.
+
+**The app lacks Developer ID signing and Apple notarization.** Keep Gatekeeper
+enabled. If macOS blocks the app, wait for a platform-signed release. Successful
+launches in the release tests do not establish Gatekeeper acceptance after a browser download.
+
+## Verify and install
+
+1. Back up your profile. Download the DMG, `SHA256SUMS`, `SHA256SUMS.asc`
+   and `goolux-release-key.asc` from the same release into an empty folder.
+2. In Terminal, open that folder. Use GnuPG to [confirm the key fingerprint](installation.md#verify-the-download).
+   Stop if it differs. Verify the signature, then calculate the DMG checksum.
+
+   ```sh
+   gpg --dearmor --output goolux-release.gpg goolux-release-key.asc
+   gpgv --keyring "$PWD/goolux-release.gpg" SHA256SUMS.asc SHA256SUMS
+   shasum -a 256 goolux-0.1.0a10-macos-arm64.dmg
+   ```
+
+3. Require a good signature and an exact match with the DMG entry in `SHA256SUMS`.
+   GPG checks the release files. Gatekeeper checks the app separately.
+4. Open the disk image, drag goolux.app to Applications and launch it from Finder.
+   The installer version is `0.1.21`. Use a local model or connect to a harness over HTTPS.
+
+Closing the window leaves Core running. Before replacing the app, quit it
+and [stop the shared server](#profile-and-rollback).
 
 ## Build on a clean macOS runner
 
@@ -42,6 +65,8 @@ Check chat, file selection, approvals, session history, memory, team mode
 and reconnect after quitting. Review every command carefully. Linux
 bubblewrap isolation does not apply to macOS.
 
+## Profile and rollback
+
 The app uses the existing goolux or legacy profile under the user's config
 and data directories. The default installed app uses Keychain for new
 credentials. Unlock it before connecting. An explicit portable GOOLUX_HOME
@@ -55,7 +80,8 @@ the app, then run the bundled command.
 /Applications/goolux.app/Contents/Helpers/runtime/goolux stop
 ```
 
-Keep a copy of the previous signed app. Replace the whole app and confirm
+This is the first public Mac installer. For later upgrades, save your previous app.
+Replace the whole app and confirm
 that the same sessions reopen. To roll back, stop the server and restore
 the prior app and its matching profile backup. To uninstall, disconnect
 accounts first, stop the server and move the app to Trash. The user profile

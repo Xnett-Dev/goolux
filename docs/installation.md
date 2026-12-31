@@ -7,13 +7,21 @@
 | Fedora 45, x86-64 | `goolux`, `goolux-desktop` (RPM) | command line, terminal interface, local server, desktop app |
 | AlmaLinux / RHEL 10, x86-64 | `goolux` (RPM) | command line, terminal interface, local server |
 | Debian 13, Ubuntu 24.04 and 26.04, amd64 | `goolux`, `goolux-desktop` (.deb, one pair for each release) | command line, terminal interface, local server, desktop app |
+| [Apple Silicon Mac](macos.md) | arm64 DMG | desktop app with bundled Core |
+| [Windows x64](windows.md) | x64 EXE | desktop app with bundled Core |
 | anything with Python 3.12 or newer | from source | command line and server; see [Development](development.md) |
 
-[Apple Silicon](macos.md) and [Windows x64](windows.md) installers are under test.
-Only download packages listed on a published release. Local test builds may lack platform signatures.
-Do not disable operating system security checks. AppImage and Flatpak packages are unavailable.
+Download [0.1.0a10 and read the release notes](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a10). The native installer version is
+`0.1.21`. These are the first public Mac and Windows previews. AppImage and Flatpak are unavailable.
 
-The packages carry their own Python libraries and need no development tools. `goolux` needs `bubblewrap` for the sandbox and
+**Before installing**, back up your profile and [verify your download](#verify-the-download).
+The Windows installer has no Authenticode signature. Apple has not notarized the Mac app and
+it lacks Developer ID signing. Keep SmartScreen and Gatekeeper enabled. If blocked, wait for a
+platform-signed release.
+
+### Linux dependencies
+
+The Linux packages carry their own Python libraries and need no development tools. `goolux` needs `bubblewrap` for the sandbox and
 recommends `ripgrep` (fast search) and `git-core` (the Git tools); `goolux-desktop` needs `webkit2gtk4.1`. The .deb packages
 need the same from Debian and Ubuntu (`bubblewrap`, `libwebkit2gtk-4.1-0`; `ripgrep` and `git` recommended), and the Python of
 the release they were built for: a package for Ubuntu 24.04 does not install on Debian 13, and the other way round.
@@ -22,7 +30,9 @@ the release they were built for: a package for Ubuntu 24.04 does not install on 
 
 Upgrading an existing installation? Follow [the migration steps](#upgrading-from-xnloom) before installing.
 
-For the [0.1.0a8 alpha](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a8), use a fresh download folder. Choose the two files for your distribution from the same
+For [macOS](macos.md) or [Windows](windows.md), follow the platform guide for the installer and verification steps.
+
+On Linux, use a fresh download folder. Choose the two files for your distribution from the same
 release, or only the core package on EL10. For a terminal-only installation, omit the desktop package.
 Check the files against SHA256SUMS before installation. The download names use dots where the package
 manager displays a tilde. A historical development package may sort above an alpha. Check the proposed
@@ -31,7 +41,8 @@ transaction before continuing and back up your data. Avoid forcing a downgrade.
 ### Verify the download
 
 Get `goolux-release-key.asc`, `SHA256SUMS` and `SHA256SUMS.asc` from the same release as your packages.
-Use a fresh directory. Check that the key file contains a single primary key with this fingerprint.
+Use a fresh directory. Confirm the release fingerprint independently before trusting the key.
+Check that the key file contains a single primary key with this fingerprint.
 
 ```text
 AA97 8CE8 6CF1 B58B E83E  955C BA90 F1D4 4254 4BEC
@@ -41,7 +52,8 @@ AA97 8CE8 6CF1 B58B E83E  955C BA90 F1D4 4254 4BEC
 gpg --show-keys --fingerprint goolux-release-key.asc
 ```
 
-Stop if the fingerprint differs. With GnuPG installed, verify the signed checksum list and the files you downloaded.
+Stop if the fingerprint differs. The Mac and Windows guides include platform-specific commands.
+On Linux, use GnuPG and the following commands to check the signed list and your downloads.
 
 ```sh
 gpg --dearmor --output goolux-release.gpg goolux-release-key.asc
