@@ -4,12 +4,12 @@
 
 # goolux
 
-**Run an AI assistant on your own Linux machine.** Open a project, ask a question, review a proposed
+**Run an AI assistant on your own computer.** Open a project, ask a question, review a proposed
 patch and check the test results before accepting the answer. goolux is an Apache-2.0 project from
 [Xnett-Dev](https://github.com/Xnett-Dev). Bring a model server or choose a supported provider.
 
 **[Official website — goolux.ai](https://goolux.ai/)** ·
-**[Download 0.1.0a8 for Linux](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a8)** ·
+**[Download 0.1.0a10 for Linux, macOS or Windows](https://github.com/Xnett-Dev/goolux/releases/tag/v0.1.0a10)** ·
 **[Desktop demo (35 s)](https://goolux.ai/captures/desktop-a8.mp4)** ·
 [Quick start](#quick-start) · [Screenshots](#how-it-looks) · [Benchmarks](#benchmarks) ·
 [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
@@ -23,13 +23,26 @@ patch and check the test results before accepting the answer. goolux is an Apach
 
 ## Quick start
 
-**Linux alpha · x86-64 only.** Use a project you can restore. Already installed?
+**Alpha preview.** Back up your profile and use a project you can restore. Already installed?
 Read the [upgrade and rollback guide](docs/installation.md#version-upgrade-and-rollback)
 and [migration steps for xnloom](docs/installation.md#upgrading-from-xnloom) before you change packages.
 
+### Desktop previews
+
+| System | Download | Installation |
+|---|---|---|
+| Apple Silicon Mac | `goolux-0.1.0a10-macos-arm64.dmg` | [macOS guide](docs/macos.md) |
+| Windows x64 | `goolux-0.1.0a10-windows-x64.exe` | [Windows guide](docs/windows.md) |
+
+Verify the [signed checksums](docs/installation.md#verify-the-download) first. The Windows EXE lacks
+an Authenticode signature. The Mac app lacks Developer ID signing and notarization. Keep SmartScreen
+and Gatekeeper enabled. If either blocks installation, wait for a platform-signed build.
+
+### Linux x86-64
+
 For Fedora 45, Debian 13 or Ubuntu 24.04 and 26.04, download the matching **goolux** and
 **goolux-desktop** packages. For a terminal-only installation use just **goolux**.
-EL10 ships the terminal, CLI and server only. There are no macOS, Windows or ARM packages in this release.
+EL10 ships the terminal, CLI and server only.
 
 Download the files for **one** distribution into an empty folder and
 [verify the signing key, signature and checksums](docs/installation.md#verify-the-download).
@@ -259,7 +272,7 @@ See the [phone guide](docs/guide.md#on-your-phone) for network and pairing detai
 
 ## Build from source
 
-Use the [tagged source](https://github.com/Xnett-Dev/goolux/tree/v0.1.0a8) and Python 3.12 or later.
+Use the [tagged source](https://github.com/Xnett-Dev/goolux/tree/v0.1.0a10) and Python 3.12 or later.
 The following builds the CLI and server in a virtual environment, then builds the browser UI with Node.js 22.
 
 ```sh
